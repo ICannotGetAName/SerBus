@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import config from "../config.js";
 import { kindStyle, legStyle } from "../constants.js";
 import { iconSvg } from "./Icon.jsx";
+import { SOUVENIR_THEME_BY_ID } from "@shared/souvenirs.js";
 
 function pinIcon(item, selected) {
   const classes = ["pin"];
@@ -105,7 +106,7 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
   const selectedItem = items.find((item) => item.id === selectedId) || null;
   const selectedLegs = selectedItem?.legs;
   const selectedFinds = selectedItem?.finds;
-  const findsKey = (selectedFinds || []).map((f) => `${f.lat},${f.lon},${f.collected}`).join("|");
+  const findsKey = (selectedFinds || []).map((f) => `${f.lat},${f.lon},${f.collected},${f.category},${f.name}`).join("|");
   useEffect(() => {
     const group = detail.current;
     if (!group) return;
@@ -132,10 +133,11 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     L.marker([last.lat, last.lon], { icon: endIcon("B"), interactive: false }).addTo(group);
     // Events along the route: a question mark until the message has passed them.
     for (const find of selectedFinds || []) {
+      const theme = SOUVENIR_THEME_BY_ID[find.category] || SOUVENIR_THEME_BY_ID.together;
       const marker = L.marker([find.lat, find.lon], {
         icon: L.divIcon({
           className: "",
-          html: `<div class="${find.collected ? "star star--found" : "star"}">${find.collected ? iconSvg("star", 16, true) : "?"}</div>`,
+          html: `<div class="${find.collected ? "star star--found" : "star"}" style="--souvenir-ink:${theme.color}">${find.collected ? iconSvg("star", 16, true) : "?"}</div>`,
           iconSize: [30, 30],
           iconAnchor: [15, 15],
         }),
@@ -156,7 +158,9 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     const points = relevant.flatMap((item) => item.legs.flatMap((leg) => leg.path));
     if (points.length === 0) return;
     m.invalidateSize();
-    m.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15 });
+    // A route preview can unmount immediately after Send. Fit synchronously so
+    // Leaflet has no pending zoom callback targeting that removed map.
+    m.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15, animate: false });
     // Only refit when the caller says the set of routes changed, not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);

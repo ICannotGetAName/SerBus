@@ -12,16 +12,26 @@ function munichDay(ms) {
 }
 
 let cache = null;
+let cachedVersion = null;
 
 function snapshot() {
-  if (!cache) {
-    try {
+  try {
+    const stat = fs.statSync(config.EVENTS_FILE);
+    const version = `${stat.mtimeMs}:${stat.size}`;
+    if (!cache || cachedVersion !== version) {
       cache = JSON.parse(fs.readFileSync(config.EVENTS_FILE, "utf8")).events || [];
-    } catch {
-      cache = [];
+      cachedVersion = version;
     }
+  } catch {
+    return cache || [];
   }
   return cache;
+}
+
+// Used only to update presentation for already-collected souvenirs; dates,
+// itinerary, selected items and collection progress remain stored on a message.
+export function eventByUrl(url) {
+  return snapshot().find((event) => event.url === url) || null;
 }
 
 // Events that take place on the given day, without duplicates.

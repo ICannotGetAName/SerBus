@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MapView from "./MapView.jsx";
 import RouteOptions from "./RouteOptions.jsx";
+import SouvenirPicker from "./SouvenirPicker.jsx";
 import { sendMessage, fetchOptions, fetchMeta } from "../api/messageApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -13,6 +14,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
   const [note, setNote] = useState("Looking for routes…");
   const [demo, setDemo] = useState(false);
   const [pickUp, setPickUp] = useState(true);
+  const [souvenirCategories, setSouvenirCategories] = useState(["surprise"]);
   const [demoSeconds, setDemoSeconds] = useState(15);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,7 +60,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
     setBusy(true);
     setError("");
     try {
-      const data = await sendMessage({ optionId: selected.id, body, demo, pickUp });
+      const data = await sendMessage({ optionId: selected.id, body, demo, pickUp, souvenirCategories });
       onSent(data.message);
     } catch (err) {
       setError(err.message);
@@ -102,13 +104,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
           <p className="hint">Live timetable is unavailable; public transport shows a recorded trip.</p>
         )}
 
-        <label className="check">
-          <input type="checkbox" checked={pickUp} onChange={(e) => setPickUp(e.target.checked)} />
-          <span>
-            <strong>Pick something up on the way</strong>
-            <small>The message brings along one or two things happening in Munich today near its route.</small>
-          </span>
-        </label>
+        <SouvenirPicker enabled={pickUp} onEnabledChange={setPickUp} value={souvenirCategories} onChange={setSouvenirCategories} disabled={busy} />
         <label className="check">
           <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
           <span>

@@ -13,6 +13,7 @@ function toMessage(row) {
     legs: JSON.parse(row.legs),
     clock: JSON.parse(row.clock),
     finds: JSON.parse(row.finds),
+    souvenirCategories: JSON.parse(row.souvenir_categories),
     demo: row.demo === 1,
     recorded: row.recorded === 1,
     replyTo: row.reply_to,
@@ -30,8 +31,8 @@ const Message = {
       .prepare(
         `INSERT INTO messages
           (sender_id, recipient_id, body, mode, origin_name, dest_name, legs, clock,
-           demo, recorded, reply_to, created_at, finds)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           demo, recorded, reply_to, created_at, finds, souvenir_categories)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         m.senderId,
@@ -46,7 +47,8 @@ const Message = {
         m.recorded ? 1 : 0,
         m.replyTo ?? null,
         m.createdAt ?? Date.now(),
-        JSON.stringify(m.finds ?? [])
+        JSON.stringify(m.finds ?? []),
+        JSON.stringify(m.souvenirCategories ?? [])
       );
     return Message.findById(Number(result.lastInsertRowid));
   },

@@ -2,6 +2,7 @@ import Icon from "../components/Icon.jsx";
 import { useMemo, useState } from "react";
 import MapView from "../components/MapView.jsx";
 import Journey from "../components/Journey.jsx";
+import SouvenirCollection from "../components/SouvenirCollection.jsx";
 import { delayMessage } from "../api/messageApi.js";
 import { MODE_BY_ID } from "../constants.js";
 import { clockTime, untilText } from "../utils/format.js";
@@ -120,35 +121,7 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
           </button>
         )}
 
-        {state.finds.length > 0 && (
-          <div className="finds">
-            <p className="finds__title">Picked up on the way</p>
-            {state.finds.map((find, i) =>
-              find.collected ? (
-                <a key={i} className="find" href={find.url} target="_blank" rel="noreferrer">
-                  <Icon className="find__icon find__icon--found" name="star" size={22} filled />
-                  <span className="find__text">
-                    <strong>{find.name}</strong>
-                    <span>
-                      {find.venue}
-                      {find.startTime && ` · today ${find.startTime}${find.endTime ? `–${find.endTime}` : ""}`}
-                    </span>
-                  </span>
-                  <span className="find__go" aria-hidden="true">›</span>
-                </a>
-              ) : (
-                <div key={i} className="find find--hidden">
-                  <Icon className="find__icon" name="question" size={22} />
-                  <span className="find__text">
-                    <strong>Something is happening up ahead</strong>
-                    <span>Revealed when the message passes it</span>
-                  </span>
-                </div>
-              )
-            )}
-            <p className="hint">Events from muenchen.de</p>
-          </div>
-        )}
+        <SouvenirCollection finds={state.finds} enabled={message.souvenirCategories?.length > 0} arrived={state.arrived} />
 
         <Journey legs={message.legs} activeIndex={state.legIndex} arrived={state.arrived} />
         {message.recorded && (

@@ -6,7 +6,7 @@ import Message from "./models/Message.js";
 import Friendship from "./models/Friendship.js";
 import { planPath } from "./services/routingService.js";
 import { recordedLegs } from "./services/mvgService.js";
-import { findsAlong } from "./services/eventService.js";
+import { souvenirsAlong } from "./services/souvenirService.js";
 import { fixedSpeedLeg, REAL_CLOCK } from "../../shared/tripEngine.js";
 
 const MIN = 60000;
@@ -38,7 +38,8 @@ function save({ from, to, body, mode, trip, createdAt }) {
     clock: REAL_CLOCK,
     demo: false,
     recorded: trip.recorded,
-    finds: findsAlong(legs, Date.now()),
+    finds: souvenirsAlong(legs, Date.now(), ["surprise"]),
+    souvenirCategories: ["surprise"],
     createdAt,
   });
 }

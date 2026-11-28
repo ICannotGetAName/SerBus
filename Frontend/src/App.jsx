@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { useMessages, useNow, useRoute } from "./utils/hooks.js";
 import { liveState } from "./utils/trip.js";
@@ -22,16 +22,31 @@ function Shell() {
 
   // Friends are the people a message can be sent to. Someone else adding me
   // makes them my friend too, so the list is refreshed regularly.
-  const [friends, setFriends] = useState([]);
   const userId = user?.id;
+  const [friendList, setFriendList] = useState({ userId: null, friends: [], loaded: false, error: "" });
+  const currentUserId = useRef(userId);
+  currentUserId.current = userId;
+  // An empty list before loading (or after an error) says nothing about whether
+  // this person is a friend. Keep that separate from confirmed membership.
+  const friends = friendList.userId === userId ? friendList.friends : [];
+  const friendsLoaded = friendList.userId === userId && friendList.loaded;
+  const friendsError = friendList.userId === userId ? friendList.error : "";
   const loadFriends = useCallback(async () => {
+    if (userId == null) return;
     try {
       const data = await fetchFriends();
-      setFriends(data.friends);
-    } catch {
-      // Keep the list we have; the next refresh tries again.
+      if (currentUserId.current !== userId) return;
+      setFriendList({ userId, friends: data.friends, loaded: true, error: "" });
+    } catch (err) {
+      if (currentUserId.current !== userId) return;
+      setFriendList((previous) => ({
+        userId,
+        friends: previous.userId === userId ? previous.friends : [],
+        loaded: previous.userId === userId && previous.loaded,
+        error: err.message || "Could not load your friends",
+      }));
     }
-  }, []);
+  }, [userId]);
   useEffect(() => {
     if (userId == null) return undefined;
     loadFriends();
@@ -93,9 +108,13 @@ function Shell() {
     const friend = friends.find((f) => String(f.id) === route.param) || null;
     page = (
       <ChatPage
+        key={`${userId}:${route.param}`}
         chat={chat}
         friend={friend}
         name={friend?.username ?? chat?.user.username ?? ""}
+        friendsLoaded={friendsLoaded}
+        friendsError={friendsError}
+        onRefreshFriends={loadFriends}
         onBack={() => navigate("home")}
         onOpen={open}
         onProfile={() => navigate("profile")}
@@ -118,6 +137,8 @@ function Shell() {
         live={live}
         loaded={loaded}
         error={error}
+        friendsError={friendsError}
+        onRefreshFriends={loadFriends}
         onOpenChat={openChat}
         onFriendsChanged={loadFriends}
       />

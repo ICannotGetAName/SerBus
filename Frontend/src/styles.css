@@ -898,9 +898,9 @@ p {
 }
 
 .star--found {
-  color: var(--stamp);
-  border: 3px solid var(--stamp);
-  box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3.5px var(--stamp);
+  color: var(--souvenir-ink, var(--stamp));
+  border: 3px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3.5px var(--souvenir-ink, var(--stamp));
 }
 
 .stars .icon-wrap {
@@ -1343,6 +1343,19 @@ p {
   cursor: default;
 }
 
+.chat__contact {
+  padding: 16px;
+  border: 2px solid var(--rule);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
 /* ---------- the map on its own page ---------- */
 
 .map-wrap--full {
@@ -1421,4 +1434,112 @@ p {
   color: var(--stamp);
   font: 700 16px var(--sign);
   transform: rotate(-1.5deg);
+}
+
+/* ---------- little pieces of Munich brought home by a message ---------- */
+.souvenir-picker {
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.souvenir-picker__themes {
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.souvenir-picker__themes legend {
+  padding: 0 0 10px;
+  font: 700 21px var(--sign);
+}
+
+.souvenir-choice {
+  display: grid;
+  grid-template-columns: 20px 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 11px 10px;
+  border: 2px solid var(--rule);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.souvenir-choice--selected {
+  border-color: var(--blue);
+  background: #eef6fc;
+}
+
+.souvenir-choice:focus-within {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.souvenir-choice input {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+}
+
+.souvenir-choice > .icon-wrap { color: var(--blue); }
+.souvenir-choice strong { display: block; font: 700 20px/1.15 var(--sign); }
+.souvenir-choice small { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.souvenir-picker__themes > .hint { margin-top: 3px; }
+.souvenir-picker__themes:disabled .souvenir-choice { opacity: 0.65; cursor: default; }
+
+.souvenirs { gap: 12px; }
+.souvenirs__heading { display: flex; align-items: center; gap: 8px; color: var(--stamp); }
+.souvenirs__heading .finds__title { flex: 1; color: var(--ink); line-height: 1.1; }
+.souvenirs__count { font: 700 18px var(--sign); }
+
+.souvenir {
+  --souvenir-ink: var(--stamp);
+  position: relative;
+  padding: 16px;
+  border: 2px solid var(--souvenir-ink);
+  border-radius: var(--radius);
+  background: var(--card);
+  animation: stamp 0.2s ease-out;
+}
+
+.souvenir__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--souvenir-ink); }
+.souvenir__theme { display: inline-flex; align-items: center; gap: 6px; font: 700 17px var(--sign); }
+.souvenir__stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: -5px;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+
+.souvenir__title { margin: 10px 0 6px; font: 700 26px/1.1 var(--sign); overflow-wrap: anywhere; }
+.souvenir__place { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.souvenir__when { margin-top: 5px; color: var(--muted); font-size: 14px; }
+.souvenir__story { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+.souvenir__facts { margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.souvenir__facts > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; }
+.souvenir__facts dt { color: var(--muted); }
+.souvenir__facts dd { margin: 0; }
+.souvenir__footer { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.souvenir__footer a { color: var(--blue); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.souvenir--sealed { display: flex; align-items: center; gap: 14px; border-style: dashed; border-color: var(--rule); color: var(--muted); background: transparent; animation: none; }
+.souvenir--sealed strong { font: 700 21px var(--sign); }
+.souvenir--sealed p { margin-top: 3px; font-size: 14px; line-height: 1.4; }
+.peek .souvenirs { margin: 8px 0; }
+.peek .souvenir { padding: 12px; }
+.peek .souvenir__title { font-size: 23px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .souvenir { animation: none; }
 }

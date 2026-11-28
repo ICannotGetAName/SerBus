@@ -6,6 +6,7 @@ import { MODE_BY_ID } from "../constants.js";
 import { clockTime, untilText } from "../utils/format.js";
 import { statusText } from "../utils/trip.js";
 import { shownAt } from "../utils/chat.js";
+import { addFriend } from "../api/friendApi.js";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
@@ -35,7 +36,7 @@ function Bubble({ message, state, onOpen }) {
           )}
           {state.finds.length > 0 && (
             <span className="bubble__stars">
-              <Icon name="star" size={12} filled /> {found}/{state.finds.length}
+              <Icon name="star" size={12} filled /> {found}/{state.finds.length} souvenirs
             </span>
           )}
         </span>
@@ -45,8 +46,12 @@ function Bubble({ message, state, onOpen }) {
 }
 
 // Every message exchanged with one person, as chat bubbles.
-export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile }) {
+export default function ChatPage({ chat, friend, name, friendsLoaded, friendsError, onRefreshFriends, onBack, onOpen, onSent, onProfile }) {
   const [text, setText] = useState("");
+  const [addedFriend, setAddedFriend] = useState(null);
+  const [friendBusy, setFriendBusy] = useState(false);
+  const [friendError, setFriendError] = useState("");
+  const contact = friend || addedFriend;
   // The text being sent while its route is chosen; null when the sheet is closed.
   const [sending, setSending] = useState(null);
   // The message whose trip preview is open, if any.
@@ -61,7 +66,31 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
 
   const submit = (e) => {
     e.preventDefault();
-    if (text.trim() && friend) setSending(text.trim());
+    if (text.trim() && contact) setSending(text.trim());
+  };
+
+  const retryFriends = async () => {
+    setFriendBusy(true);
+    try {
+      await onRefreshFriends();
+    } finally {
+      setFriendBusy(false);
+    }
+  };
+
+  const addContact = async () => {
+    setFriendBusy(true);
+    setFriendError("");
+    try {
+      const data = await addFriend(name);
+      // Use the confirmed response immediately; don't wait for a list poll.
+      setAddedFriend(data.friend);
+      await onRefreshFriends();
+    } catch (err) {
+      setFriendError(err.message);
+    } finally {
+      setFriendBusy(false);
+    }
   };
 
   let lastDay = "";
@@ -74,8 +103,19 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
       </header>
 
       <section className="chat">
-        {!friend && <p className="empty">{name ? `${name} is not in your friends. Add them from the chat list to write.` : "This chat does not exist."}</p>}
-        {friend && entries.length === 0 && <p className="empty">No messages with {name} yet. Write the first one below.</p>}
+        {!contact && (
+          <div className="chat__contact" role="status">
+            {friendsError ? (
+              <><p>Could not check your friends. Your draft is safe.</p><p className="error">{friendsError}</p><button type="button" className="link" disabled={friendBusy} onClick={retryFriends}>{friendBusy ? "Checking…" : "Try again"}</button></>
+            ) : !friendsLoaded ? (
+              <p>Checking your friends… You can write your message below.</p>
+            ) : name ? (
+              <><p>Add {name} as a friend to send your reply.</p><button type="button" className="button" disabled={friendBusy} onClick={addContact}>{friendBusy ? "Adding…" : `Add ${name} and reply`}</button></>
+            ) : <p>This chat does not exist.</p>}
+            {friendError && <p className="error">{friendError}</p>}
+          </div>
+        )}
+        {contact && entries.length === 0 && <p className="empty">No messages with {name} yet. Write the first one below.</p>}
         {entries.map(({ message, state }) => {
           const day = dayFormat.format(new Date(shownAt(message)));
           const showDay = day !== lastDay;
@@ -103,16 +143,15 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
           onChange={(e) => setText(e.target.value)}
           placeholder="Message"
           aria-label="Message"
-          disabled={!friend}
         />
-        <button type="submit" className="chatbar__send" aria-label="Choose how it travels" disabled={!friend || !text.trim()}>
+        <button type="submit" className="chatbar__send" aria-label="Choose how it travels" disabled={!contact || !text.trim()}>
           <Icon name="send" size={20} />
         </button>
       </form>
 
       {sending && (
         <RouteSheet
-          friend={friend}
+          friend={contact}
           body={sending}
           onClose={() => setSending(null)}
           onProfile={onProfile}

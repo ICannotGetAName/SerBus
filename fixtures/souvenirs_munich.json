@@ -1,0 +1,102 @@
+{
+  "reviewedOn": "2026-11-28",
+  "note": "Short editorial summaries of the linked official city pages, not live events or AI-generated recommendations. Coordinates are approximate points for route matching. Check each source for current access and programmes.",
+  "souvenirs": [
+    {
+      "id": "isartor-backwards-clock",
+      "category": "history",
+      "kind": "story",
+      "name": "Isartor: medieval gate and tower clocks",
+      "venue": "Isartor",
+      "description": "Built in 1337, Isartor is one of Munich's three surviving medieval city gates. Its two current tower clocks were installed in 2005: the west-facing clock runs counterclockwise; the east-facing clock runs clockwise.",
+      "url": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/isartor",
+      "sourceLabel": "muenchen.de · Official city portal",
+      "lat": 48.1337,
+      "lon": 11.5828
+    },
+    {
+      "id": "alter-hof-courtyard",
+      "category": "history",
+      "kind": "story",
+      "name": "Alter Hof: a medieval Wittelsbach residence",
+      "venue": "Alter Hof",
+      "description": "The Alter Hof formed part of the Wittelsbachs' first imperial castle in Munich, dating from the 13th century. Its Burgstock and Zwingerstock buildings survive in restored form.",
+      "url": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/alter-hof",
+      "sourceLabel": "muenchen.de · Official city portal",
+      "lat": 48.1384,
+      "lon": 11.5791
+    },
+    {
+      "id": "viktualienmarkt-comedians",
+      "category": "history",
+      "kind": "story",
+      "name": "Viktualienmarkt memorial fountains",
+      "venue": "Viktualienmarkt",
+      "description": "Six fountain figures at Viktualienmarkt commemorate Munich performers, including Karl Valentin and Liesl Karlstadt.",
+      "url": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/viktualienmarkt",
+      "sourceLabel": "muenchen.de · Official city portal",
+      "lat": 48.1351,
+      "lon": 11.5762
+    },
+    {
+      "id": "old-botanical-garden",
+      "category": "nature",
+      "kind": "place",
+      "name": "Alter Botanischer Garten",
+      "venue": "Alter Botanischer Garten",
+      "description": "The Alter Botanischer Garten is a city-centre park near Munich Hauptbahnhof.",
+      "url": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/alter-botanischer-garten",
+      "sourceLabel": "muenchen.de · Official city portal",
+      "lat": 48.1421,
+      "lon": 11.5634
+    },
+    {
+      "id": "hofgarten-pause",
+      "category": "nature",
+      "kind": "place",
+      "name": "Hofgarten",
+      "venue": "Hofgarten",
+      "description": "The Hofgarten lies beside the Residenz. The garden has gravel paths, fountains, flower beds and a round pavilion.",
+      "url": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/hofgarten",
+      "sourceLabel": "muenchen.de · Official city portal",
+      "lat": 48.1431,
+      "lon": 11.5805
+    },
+    {
+      "id": "isar-restoration",
+      "category": "green",
+      "kind": "story",
+      "name": "Isar river restoration",
+      "venue": "Isar · near Reichenbachbrücke",
+      "description": "Munich's Isar-Plan restored sections of the river towards a more natural landscape, replacing stretches of reinforced banks.",
+      "url": "https://stadt.muenchen.de/infos/isar.html",
+      "sourceLabel": "City of Munich",
+      "lat": 48.1291,
+      "lon": 11.5804
+    },
+    {
+      "id": "halle-2-second-chances",
+      "category": "green",
+      "kind": "place",
+      "name": "Halle 2: municipal secondhand shop",
+      "venue": "Halle 2 · Pasing",
+      "description": "Halle 2 is the City of Munich's secondhand shop in Pasing. It sells reusable goods collected at municipal recycling centres.",
+      "url": "https://www.awm-muenchen.de/vermeiden/halle-2",
+      "sourceLabel": "AWM · City of Munich",
+      "lat": 48.1576,
+      "lon": 11.4626
+    },
+    {
+      "id": "einewelthaus-sharing",
+      "category": "community",
+      "kind": "place",
+      "name": "EineWeltHaus: cultural exchange and sustainability",
+      "venue": "EineWeltHaus",
+      "description": "The EineWeltHaus offers cultural exchange and sustainability programmes, including swaps, exhibitions and urban gardening.",
+      "url": "https://bne.muenchen.de/uebersicht-lernorte/einewelthaus.html",
+      "sourceLabel": "Munich sustainability education portal",
+      "lat": 48.1368,
+      "lon": 11.5554
+    }
+  ]
+}

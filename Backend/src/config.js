@@ -12,6 +12,7 @@ const config = Object.freeze({
   FRONTEND_DIST: path.resolve(root, "..", "Frontend", "dist"),
   // Snapshot of today's events in Munich, written by `npm run fetch-events`.
   EVENTS_FILE: process.env.EVENTS_FILE || path.resolve(root, "..", "fixtures", "events_muenchen.json"),
+  SOUVENIRS_FILE: process.env.SOUVENIRS_FILE || path.resolve(root, "..", "fixtures", "souvenirs_munich.json"),
   // How long a list of offered trips can be chosen from.
   OPTION_TTL_MS: 10 * 60000,
   // Sender and recipient closer together than this have no trip between them.

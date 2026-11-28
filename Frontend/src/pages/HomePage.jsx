@@ -5,7 +5,7 @@ import { statusText } from "../utils/trip.js";
 import { conversations, shownAt } from "../utils/chat.js";
 
 // One chat per friend, and a field to add more friends.
-export default function HomePage({ user, friends, live, loaded, error, onOpenChat, onProfile, onFriendsChanged }) {
+export default function HomePage({ user, friends, live, loaded, error, friendsError, onRefreshFriends, onOpenChat, onProfile, onFriendsChanged }) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,6 +42,7 @@ export default function HomePage({ user, friends, live, loaded, error, onOpenCha
       </header>
       <section className="list">
         {error && <p className="error">{error}</p>}
+        {friendsError && <p className="error" role="status">Could not load friends. <button type="button" className="link" onClick={onRefreshFriends}>Try again</button></p>}
         {!user.location && (
           <button type="button" className="notice" onClick={onProfile}>
             <strong>Set where you are</strong>
