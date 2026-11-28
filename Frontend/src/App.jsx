@@ -11,6 +11,7 @@ import HomePage from "./pages/HomePage.jsx";
 import MapPage from "./pages/MapPage.jsx";
 import MessagePage from "./pages/MessagePage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
+import FriendsPage from "./pages/FriendsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 
 function Shell() {
@@ -20,14 +21,16 @@ function Shell() {
   const now = useNow();
   const serverNow = now + offset;
 
-  // Friends are the people a message can be sent to. Someone else adding me
-  // makes them my friend too, so the list is refreshed regularly.
+  // Friends are the people a message can be sent to. Requests arrive and get
+  // answered on other devices, so the list is refreshed regularly.
   const [friends, setFriends] = useState([]);
+  const [requests, setRequests] = useState({ incoming: [], outgoing: [] });
   const userId = user?.id;
   const loadFriends = useCallback(async () => {
     try {
       const data = await fetchFriends();
       setFriends(data.friends);
+      setRequests({ incoming: data.incoming, outgoing: data.outgoing });
     } catch {
       // Keep the list we have; the next refresh tries again.
     }
@@ -107,6 +110,8 @@ function Shell() {
     );
   } else if (route.page === "map") {
     page = <MapPage live={live} loaded={loaded} onOpen={open} />;
+  } else if (route.page === "friends") {
+    page = <FriendsPage friends={friends} requests={requests} onChanged={loadFriends} onOpenChat={openChat} />;
   } else if (route.page === "profile") {
     page = <ProfilePage />;
   } else {
@@ -119,7 +124,7 @@ function Shell() {
         loaded={loaded}
         error={error}
         onOpenChat={openChat}
-        onFriendsChanged={loadFriends}
+        onFriends={() => navigate("friends")}
       />
     );
   }
@@ -128,7 +133,7 @@ function Shell() {
     <div className="phone">
       {page}
       {route.page !== "chat" && (
-        <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} />
+        <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} badges={{ friends: requests.incoming.length }} />
       )}
     </div>
   );

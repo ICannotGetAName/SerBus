@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MapView from "./MapView.jsx";
+import IconButton from "./IconButton.jsx";
 import RouteOptions from "./RouteOptions.jsx";
-import { sendMessage, fetchOptions, fetchMeta } from "../api/messageApi.js";
+import { sendMessage, fetchOptions } from "../api/messageApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 // Slides up inside a chat once a message is written: pick the route it takes
@@ -10,26 +11,19 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
   const { user } = useAuth();
   const [options, setOptions] = useState(null);
   const [optionId, setOptionId] = useState(null);
-  const [note, setNote] = useState("Looking for routes…");
+  const [note, setNote] = useState("…");
   const [demo, setDemo] = useState(false);
   const [pickUp, setPickUp] = useState(true);
-  const [demoSeconds, setDemoSeconds] = useState(15);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const hasTicket = user.hasTicket;
   const myPlace = user.location?.name ?? null;
 
-  useEffect(() => {
-    fetchMeta()
-      .then((meta) => setDemoSeconds(meta.demoSeconds))
-      .catch(() => {});
-  }, []);
-
   // The routes on offer between the two people right now.
   const loadOptions = useCallback(async () => {
     setOptions(null);
     setOptionId(null);
-    setNote("Looking for routes…");
+    setNote("…");
     try {
       const data = await fetchOptions(friend.id);
       setOptions(data.options);
@@ -73,10 +67,9 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
       <button type="button" className="sheet-wrap__shade" aria-label="Back to the chat" onClick={onClose} />
       <div className="routesheet">
         <div className="routesheet__head">
-          <h2 className="routesheet__title">How should it travel to {friend.username}?</h2>
-          <button type="button" className="link" onClick={onClose}>Cancel</button>
+          <p className="routesheet__quote">{body}</p>
+          <IconButton icon="x" label="Cancel" onClick={onClose} />
         </div>
-        <p className="routesheet__quote">{body}</p>
 
         {note && (
           <p className="hint">
@@ -99,27 +92,25 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
           />
         )}
         {options?.some((o) => o.recorded && o.needsTicket) && (
-          <p className="hint">Live timetable is unavailable; public transport shows a recorded trip.</p>
+          <p className="hint">Recorded timetable</p>
         )}
 
         <label className="check">
           <input type="checkbox" checked={pickUp} onChange={(e) => setPickUp(e.target.checked)} />
           <span>
             <strong>Pick something up on the way</strong>
-            <small>The message brings along one or two things happening in Munich today near its route.</small>
           </span>
         </label>
         <label className="check">
           <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
           <span>
             <strong>Demo mode</strong>
-            <small>The whole trip takes about {demoSeconds} seconds, and you can make it late by hand.</small>
           </span>
         </label>
 
         {error && <p className="error">{error}</p>}
         <button className="button" type="button" onClick={send} disabled={busy || !selected}>
-          {busy ? "Sending…" : "Send it on its way"}
+          {busy ? "…" : "Send"}
         </button>
       </div>
     </div>

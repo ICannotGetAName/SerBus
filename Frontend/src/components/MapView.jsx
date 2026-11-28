@@ -23,7 +23,8 @@ function iconKey(item, selected) {
 }
 
 // Map with one moving pin and one route per message.
-// items: [{ id, legs, lat, lon, kind, status }]
+// items: [{ id, legs, lat, lon, kind, status, version }]; a new `version`
+// means the legs changed and the route is drawn again.
 // fitKey: when this value changes, the map zooms to show the relevant routes.
 export default function MapView({ items, selectedId = null, onSelect, fitKey }) {
   const element = useRef(null);
@@ -55,6 +56,13 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
       seen.add(item.id);
       const selected = item.id === selectedId;
       let entry = layers.current.get(item.id);
+      // A message that changed course gets its route drawn again.
+      if (entry && entry.version !== item.version) {
+        entry.group.remove();
+        entry.marker?.remove();
+        layers.current.delete(item.id);
+        entry = null;
+      }
       if (!entry) {
         const lines = item.legs.map((leg) => {
           const style = legStyle(leg);
@@ -73,7 +81,7 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
           marker.on("click", () => onSelectRef.current?.(item.id));
           marker.addTo(m);
         }
-        entry = { group, lines, marker, key: iconKey(item, selected), styleKey: "" };
+        entry = { group, lines, marker, key: iconKey(item, selected), styleKey: "", version: item.version };
         layers.current.set(item.id, entry);
       }
       entry.marker?.setLatLng([item.lat, item.lon]);

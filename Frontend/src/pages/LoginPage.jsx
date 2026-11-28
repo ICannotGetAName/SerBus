@@ -26,25 +26,24 @@ export default function LoginPage() {
       <div className="login__hero"><Icon name="tram" size={52} /><Icon name="mail" size={52} /></div>
       <h1 className="login__title">{config.APP_NAME}</h1>
       <p className="login__tagline">
-        Your message rides Munich's real public transport to its reader, and picks up what is happening along the way.
+        Messages that take the scenic route.
       </p>
       <form className="login__form" onSubmit={submit}>
-        <label className="field__label" htmlFor="username">Pick a username</label>
         <input
           id="username"
           className="input"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="e.g. anna"
+          placeholder="Username"
+          aria-label="Username"
           autoComplete="username"
           autoCapitalize="none"
           autoFocus
         />
         {error && <p className="error">{error}</p>}
         <button className="button" type="submit" disabled={busy || username.trim().length < 2}>
-          {busy ? "One moment…" : "Get on board"}
+          {busy ? "…" : "Get on board"}
         </button>
-        <p className="hint">No password. A new name creates a new account; an existing name logs you in.</p>
       </form>
     </main>
   );

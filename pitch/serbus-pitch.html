@@ -2,333 +2,310 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,500&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
-  /* Layout: a 1600x900 film stage drawn like a transit network diagram. Everything is flat ink on
-     signage white, left-aligned to one margin at x=120. The one loud idea: the message is an
-     envelope that collects a rubber stamp from every event it passes. Single light look on purpose. */
+  /* Layout: the whole pitch is one transit line on a very wide map. Every slide is a station;
+     moving on makes the camera, and the message, ride to the next one. Flat ink on signage white,
+     MVG colours. The one loud idea: the pitch is itself a message taking the scenic route, and half
+     way along its reader moves and the line is re-planned in front of the audience. */
   :root {
     color-scheme: light;
-    --paper: #f4f6f8;      /* signage white */
-    --ink: #15181c;        /* diagram black */
-    --blue: #0b5cad;       /* station sign blue */
-    --yellow: #f5b400;     /* S8 yellow */
-    --stamp: #d0214a;      /* rubber stamp ink */
-    --rail: #c9ced4;       /* other lines, quiet */
-    --tram: #d6331f;
+    --paper: #f4f6f8;
+    --ink: #15181c;
+    --blue: #0065ae;
+    --yellow: #ffcb06;
+    --stamp: #d0214a;
+    --rail: #c9ced4;
+    --tram: #e30613;
     --sign: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
     --text: "Barlow", "Helvetica Neue", Arial, sans-serif;
     --move: cubic-bezier(0.3, 0, 0.1, 1);
+    --ride: cubic-bezier(0.6, 0, 0.2, 1);
   }
   html, body { height: 100%; }
   body {
-    background: var(--ink);
-    color: var(--ink);
-    font-family: var(--text);
-    overflow: hidden;
+    background: var(--ink); color: var(--ink); font-family: var(--text); overflow: hidden;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
     display: flex; align-items: center; justify-content: center;
   }
   #fit { position: relative; flex: none; }
-  #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: var(--paper); }
-  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s linear; pointer-events: none; }
-  .scene.on { opacity: 1; }
-  svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: var(--paper); cursor: pointer; }
+  /* The map. The camera moves it; everything on it is placed in map coordinates. */
+  #world { position: absolute; left: 0; top: 0; width: 19400px; height: 2700px; transform-origin: 0 0; transition: transform 1.5s var(--ride); will-change: transform; }
+  #world svg { position: absolute; left: 0; top: 0; overflow: visible; }
 
   /* ---- type ---- */
   .big { font-family: var(--sign); font-weight: 700; letter-spacing: -0.01em; line-height: 0.95; }
-  /* Text is unrolled left to right, like a destination blind. */
-  .wipe { clip-path: inset(-10% 100% -10% 0); transition: clip-path 0.8s var(--move); }
+  .wipe { clip-path: inset(-10% 100% -10% 0); transition: clip-path 0.7s var(--move); }
   .wipe.in { clip-path: inset(-10% 0 -10% 0); }
-  .cap { position: absolute; left: 120px; max-width: 860px; transition: opacity 0.35s linear; }
-  .cap.out { opacity: 0; }
-  .cap .big { font-size: 78px; }
-  .cap p { margin: 18px 0 0; font-size: 27px; font-weight: 500; line-height: 1.3; max-width: 30em; }
+  .panel { position: absolute; width: 1360px; height: 590px; opacity: 0; transition: opacity 0.4s linear; }
+  .panel.on { opacity: 1; transition-delay: 0.5s; }
+  .panel h2 { margin: 0; font: 700 112px/0.95 var(--sign); letter-spacing: -0.01em; }
+  .panel p { margin: 22px 0 0; font-size: 31px; font-weight: 500; line-height: 1.3; max-width: 23em; }
 
-  /* ---- lines ---- */
-  .draw { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--move), opacity 0.5s linear, stroke-width 0.4s var(--move); }
-  .draw.in { stroke-dashoffset: 0; }
-  .node { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--paper); border: 6px solid var(--ink); transform: scale(0); transition: transform 0.3s var(--move), background 0.2s linear; }
-  .node.in { transform: none; }
+  /* ---- the line ---- */
+  .future { fill: none; stroke: var(--rail); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+  .live { fill: none; stroke: var(--ink); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+  .core { fill: none; stroke: var(--yellow); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .branch { fill: none; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--move), opacity 0.5s linear; }
+  .branch.in { stroke-dashoffset: 0; }
+  .branch.dim { opacity: 0.25; }
+  /* Where the line was going before its reader moved, and where it goes now. */
+  #oldTail { transition: opacity 0.6s linear; }
+  #newTail { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s var(--move); }
+  .rerouted #oldTail { opacity: 0.35; stroke-dasharray: 4 30; }
+  .rerouted #newTail { stroke-dashoffset: 0; }
+  .node { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--paper); border: 8px solid var(--ink); box-sizing: border-box; transition: background 0.3s linear; }
   .node.hit { background: var(--yellow); }
-  .node span { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); white-space: nowrap; font: 600 23px var(--sign); letter-spacing: 0.01em; }
-  .node.above span { top: -44px; }
-  .badge { display: inline-block; min-width: 54px; padding: 2px 12px 3px; border-radius: 22px; font: 700 26px var(--sign); text-align: center; color: #fff; }
+  .node.event { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 6px solid var(--stamp); }
+  .node.event span { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap; font: 600 30px var(--sign); color: var(--stamp); }
+  .buffer { position: absolute; left: 18990px; top: 1440px; width: 22px; height: 120px; background: var(--ink); border-radius: 4px; }
+  #rider { position: absolute; width: 100px; height: 70px; margin: -35px 0 0 -50px; background: #fff; border: 5px solid var(--ink); border-radius: 8px; box-shadow: 7px 7px 0 var(--ink); z-index: 5; }
+  #rider.held { animation: held 0.45s linear infinite; }
+  @keyframes held { 0%, 100% { margin-left: -50px; } 50% { margin-left: -42px; } }
+  .badge { display: inline-block; min-width: 54px; padding: 2px 14px 4px; border-radius: 24px; font: 700 34px var(--sign); text-align: center; color: #fff; }
   .badge.s8 { background: var(--ink); color: var(--yellow); }
-  .badge.u { background: var(--blue); border-radius: 6px; }
-  .badge.bus { background: #1a7f8c; border-radius: 6px; }
-  .badge.tram { background: var(--tram); border-radius: 6px; }
+  .badge.sq { border-radius: 8px; }
+  .opt { position: absolute; display: flex; align-items: center; gap: 12px; white-space: nowrap; font: 700 46px var(--sign); opacity: 0; transition: opacity 0.4s linear; }
+  .opt.in { opacity: 1; }
+  .opt.dim { opacity: 0.25; }
 
-  /* ---- scene 1 ---- */
-  #h1 { position: absolute; left: 120px; top: 210px; font-size: 168px; }
-  #h1 div { white-space: nowrap; }
+  /* ---- station signs ---- */
+  .sign { position: absolute; inset: 0; border-radius: 18px; background: var(--blue); color: #fff; padding: 46px 60px; }
+  .sign h1 { margin: 0; font: 700 300px/0.86 var(--sign); letter-spacing: -0.02em; }
+  .sign .tagline { margin-top: 26px; font: 600 60px var(--sign); }
+  .sign .small { position: absolute; left: 62px; bottom: 34px; font-size: 24px; font-weight: 500; }
 
-  /* ---- phone: drawn flat, like a pictogram ---- */
-  .phone { position: absolute; left: 120px; top: 90px; width: 350px; height: 720px; border: 5px solid var(--ink); border-radius: 46px; background: #fff; overflow: hidden; display: flex; flex-direction: column; transform: translateY(840px); transition: transform 0.9s var(--move); }
-  .phone.in { transform: none; }
-  .chat-head { padding: 26px 22px 16px; border-bottom: 3px solid var(--ink); font: 700 30px var(--sign); display: flex; align-items: center; gap: 12px; }
-  .who { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 22px var(--sign); }
-  .msgs { flex: 1; padding: 20px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .bub { max-width: 82%; padding: 11px 15px 12px; border-radius: 20px; font-size: 20px; line-height: 1.25; transform: scale(0); transition: transform 0.28s var(--move), background 0.3s linear; }
+  /* ---- phone ---- */
+  .phone { position: absolute; width: 310px; height: 570px; border: 5px solid var(--ink); border-radius: 42px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  .chat-head { padding: 22px 20px 14px; border-bottom: 3px solid var(--ink); font: 700 28px var(--sign); display: flex; align-items: center; gap: 10px; }
+  .who { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 20px var(--sign); }
+  .msgs { flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .bub { max-width: 84%; padding: 9px 13px 10px; border-radius: 18px; font-size: 18px; line-height: 1.25; transform: scale(0); transition: transform 0.28s var(--move); }
   .bub.in { transform: none; }
-  .bub.them { align-self: flex-start; background: #e4e8ec; border-bottom-left-radius: 4px; transform-origin: 0 100%; }
+  .bub.them { align-self: flex-start; background: #fff; border: 2px solid var(--ink); border-bottom-left-radius: 4px; transform-origin: 0 100%; }
   .bub.me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; transform-origin: 100% 100%; }
-  .bub.riding { background: #fff; color: var(--ink); border: 3px dashed var(--ink); }
-  .bub small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; opacity: 0.8; }
-  .composer { margin: 0 14px 18px; padding: 10px 10px 10px 16px; min-height: 52px; border: 3px solid var(--ink); border-radius: 28px; font-size: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .bub.riding { background: #fff; color: var(--ink); border: 2px dashed var(--ink); }
+  .composer { margin: 0 12px 16px; padding: 8px 8px 8px 14px; min-height: 48px; border: 3px solid var(--ink); border-radius: 26px; font-size: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .ph { color: #8b939b; }
-  .caret { display: inline-block; width: 3px; height: 22px; background: var(--ink); margin-left: 2px; vertical-align: -4px; animation: blink 0.9s steps(2) infinite; }
+  .caret { display: inline-block; width: 3px; height: 20px; background: var(--ink); margin-left: 2px; vertical-align: -4px; animation: blink 0.9s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .send { width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--ink); transition: transform 0.12s linear; }
-  .send.tap { transform: scale(0.75); }
+  .send { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--blue); }
 
-  /* ---- scene 2: the routes branch off like lines on the network map ---- */
-  #capRoute { left: 620px; top: 96px; }
-  .opt { position: absolute; left: 1176px; display: flex; align-items: center; gap: 10px; white-space: nowrap; opacity: 0; transform: translateX(-14px); transition: opacity 0.3s linear, transform 0.4s var(--move); }
-  .opt.in { opacity: 1; transform: none; }
-  .opt b { font: 700 44px var(--sign); margin-left: 8px; }
-  .opt i { font: 600 25px var(--sign); font-style: normal; }
-  .opt.dim, .draw.dim { opacity: 0.22; }
-  .draw.pick { stroke-width: 22; }
-
-  /* ---- scene 3: the ride ---- */
-  .board { position: absolute; right: 120px; top: 70px; width: 372px; padding: 16px 20px 14px; background: var(--blue); color: #fff; border-radius: 8px; transform: translateY(-200px); transition: transform 0.6s var(--move); }
-  .board.in { transform: none; }
-  .board .row { display: flex; align-items: center; gap: 12px; font: 600 34px var(--sign); }
+  /* ---- departure board ---- */
+  .board { position: absolute; width: 400px; padding: 16px 20px 14px; background: var(--blue); color: #fff; border-radius: 8px; }
+  .board .row { display: flex; align-items: center; gap: 12px; font: 600 36px var(--sign); }
   .board .row b { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .board .state { margin-top: 6px; font: 600 23px var(--sign); height: 28px; overflow: hidden; }
-  .board .state div { transition: transform 0.35s var(--move); }
+  .board .state { margin-top: 6px; font: 600 25px var(--sign); height: 30px; overflow: hidden; }
+  .board .state div { height: 30px; transition: transform 0.35s var(--move); }
   .board .state .late { color: var(--yellow); }
-  .board.late .state div { transform: translateY(-28px); }
-  #letter { position: absolute; width: 74px; height: 52px; margin: -26px 0 0 -37px; background: #fff; border: 4px solid var(--ink); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); transform: scale(0); transition: transform 0.3s var(--move); }
-  #letter.in { transform: none; }
-  #letter.held { animation: held 0.45s linear infinite; }
-  @keyframes held { 0%, 100% { margin-left: -37px; } 50% { margin-left: -31px; } }
-  .ping { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 5px solid var(--stamp); opacity: 0; }
-  .ping.in { animation: ping 0.7s var(--move) 1; }
-  @keyframes ping { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(4.5); } }
+  .board.late .state div { transform: translateY(-30px); }
 
-  /* The envelope that fills with stamps. */
-  .envelope { position: absolute; background: #fff; border: 5px solid var(--ink); border-radius: 10px; box-shadow: 10px 10px 0 var(--ink); }
-  #env { left: 1050px; top: 560px; width: 430px; height: 262px; transform: translateY(420px) rotate(-3deg); transition: transform 0.7s var(--move); }
-  #env.in { transform: rotate(-3deg); }
-  .envelope .to { position: absolute; left: 30px; bottom: 26px; font: italic 500 30px var(--text); }
-  .envelope .to u { display: block; text-decoration: none; margin-top: 8px; width: 190px; border-top: 3px solid var(--ink); }
+  /* ---- the reader, who moves ---- */
+  #reader { position: absolute; left: 12200px; top: 300px; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 62px var(--sign); border: 8px solid var(--paper); box-shadow: 0 0 0 6px var(--ink); z-index: 4; transition: left 1.1s var(--move), top 1.1s var(--move); }
+  .rerouted #reader { left: 12400px; top: 1500px; }
+  #readerTag { position: absolute; left: 12290px; top: 250px; font: 700 64px var(--sign); white-space: nowrap; transition: opacity 0.3s linear; }
+  .rerouted #readerTag { opacity: 0; }
+
+  /* ---- envelopes and stamps ---- */
+  .envelope { position: absolute; background: #fff; border: 5px solid var(--ink); border-radius: 10px; box-shadow: 9px 9px 0 var(--ink); }
+  .envelope .to { position: absolute; left: 26px; bottom: 22px; font: italic 500 28px var(--text); }
   .stampmark {
-    position: absolute; width: 132px; height: 132px; border-radius: 50%; color: var(--stamp);
+    position: absolute; width: 138px; height: 138px; border-radius: 50%; color: var(--stamp);
     border: 5px solid currentColor; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 8px currentColor;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-    font: 700 18px/1.02 var(--sign); text-transform: uppercase; letter-spacing: 0.03em;
+    font: 700 19px/1.02 var(--sign); text-transform: uppercase; letter-spacing: 0.03em;
     opacity: 0; transform: rotate(var(--r)) scale(2.6); transition: opacity 0.08s linear, transform 0.16s cubic-bezier(0.6, 0, 1, 1);
   }
   .stampmark.in { opacity: 0.92; transform: rotate(var(--r)) scale(1); }
   .stampmark em { font-style: normal; font-weight: 600; font-size: 13px; margin-top: 5px; letter-spacing: 0.05em; }
 
-  /* ---- scene 4 ---- */
-  #capD { left: 620px; top: 96px; }
-  #env2 { left: 650px; top: 430px; width: 560px; height: 330px; transform: rotate(-2deg) scale(0); transform-origin: 0 100%; transition: transform 0.5s var(--move); }
-  #env2.in { transform: rotate(-2deg); }
-  #env2 .stampmark { width: 150px; height: 150px; font-size: 21px; }
-  #env2 .stampmark em { font-size: 15px; }
-
-  /* ---- scene 5 and poster: a station sign ---- */
-  .sign { position: absolute; inset: 0; background: var(--blue); color: #fff; }
-  .sign h1 { position: absolute; left: 120px; top: 150px; margin: 0; font: 700 330px/0.9 var(--sign); letter-spacing: -0.02em; }
-  .sign .tagline { position: absolute; left: 126px; top: 490px; font: 600 62px var(--sign); }
-  .sign .credit { position: absolute; left: 126px; bottom: 60px; font-size: 25px; font-weight: 500; transition: opacity 0.8s linear; }
-  #credit { opacity: 0; }
-  #credit.in { opacity: 1; }
-  .track { position: absolute; left: 0; right: 0; top: 660px; height: 14px; background: #fff; }
-  .track i { position: absolute; top: -8px; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); border: 6px solid #fff; }
-  #endLetter { position: absolute; top: 628px; left: -100px; width: 74px; height: 52px; background: #fff; border: 4px solid var(--ink); border-radius: 6px; }
-  #endLetter.in { animation: glide 9s linear forwards; }
-  @keyframes glide { to { left: 1700px; } }
-
-  #poster { z-index: 20; transition: opacity 0.4s linear; }
-  #poster.gone { opacity: 0; pointer-events: none; }
-  #play { position: absolute; left: 126px; top: 600px; padding: 16px 52px 18px; border: 0; border-radius: 8px; background: #fff; color: var(--blue); font: 700 42px var(--sign); cursor: pointer; }
-  #play:focus-visible, #again:focus-visible { outline: 5px solid var(--yellow); outline-offset: 4px; }
-  #again { position: absolute; right: 28px; bottom: 24px; z-index: 21; padding: 8px 22px 10px; border: 0; border-radius: 8px; background: #fff; color: var(--blue); font: 700 26px var(--sign); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.3s linear; }
-  #stage.idle #again { opacity: 1; pointer-events: auto; }
-
-  /* ---- pitch deck: slides the presenter steps through ---- */
-  .sign .demo { font-size: 250px; top: 190px; }
-  .slide-title { position: absolute; left: 120px; top: 90px; font: 700 112px/0.95 var(--sign); letter-spacing: -0.01em; }
-  .why { position: absolute; top: 500px; width: 400px; }
-  .why .big { font-size: 50px; line-height: 1; }
-  .why p { margin: 16px 0 0; font-size: 25px; font-weight: 500; line-height: 1.3; }
-  .src { position: absolute; left: 120px; display: flex; align-items: center; gap: 36px; }
-  .src .name { width: 360px; flex: none; }
-  .src .name span { display: inline-block; padding: 4px 18px 7px; border-radius: 8px; background: var(--ink); color: #fff; font: 700 44px var(--sign); }
-  .src .what { font: 600 46px var(--sign); }
-  .src.wipe { transition-duration: 0.6s; }
-  .foot { position: absolute; left: 120px; bottom: 96px; font-size: 27px; font-weight: 500; max-width: 34em; }
-  #backup { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--ink); object-fit: contain; }
-  #novideo { position: absolute; left: 120px; top: 360px; font: 700 64px/1.05 var(--sign); color: #fff; max-width: 1200px; display: none; }
-  #sv { background: var(--ink); }
-  #sv.missing #backup { display: none; }
-  #sv.missing #novideo { display: block; }
-  .scene.on { pointer-events: auto; }
-  /* Where we are in the talk: one station per slide. */
-  #rail { position: absolute; right: 44px; bottom: 30px; z-index: 30; display: flex; align-items: center; }
-  #rail i { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); box-sizing: border-box; }
-  #rail i + i { margin-left: 16px; position: relative; }
-  #rail i + i::before { content: ""; position: absolute; right: 11px; top: 2.5px; width: 16px; height: 3px; background: var(--ink); }
-  #rail i.here { background: var(--yellow); }
-  #clock { position: absolute; left: 44px; bottom: 24px; z-index: 30; padding: 0 8px 2px; border-radius: 4px; background: var(--ink); color: var(--yellow); font: 700 24px var(--sign); font-variant-numeric: tabular-nums; display: none; }
+  /* ---- things that stay on screen while the map moves ---- */
+  #next { position: absolute; left: 40px; top: 30px; z-index: 30; display: flex; align-items: baseline; gap: 12px; padding: 6px 18px 9px; border-radius: 8px; background: var(--ink); color: #fff; font: 700 30px var(--sign); transition: opacity 0.3s linear; }
+  #next small { font: 600 21px var(--sign); color: var(--yellow); }
+  #next.off { opacity: 0; }
+  #pocket { position: absolute; right: 40px; top: 30px; width: 270px; height: 160px; z-index: 30; transform: translateY(-240px) rotate(3deg); transition: transform 0.6s var(--move); }
+  #pocket.on { transform: rotate(3deg); }
+  #pocket .stampmark { width: 82px; height: 82px; font-size: 11px; border-width: 3px; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px currentColor; }
+  #pocket .stampmark em { display: none; }
+  #pocket .to { font-size: 19px; left: 16px; bottom: 12px; }
+  #clock { position: absolute; left: 40px; bottom: 24px; z-index: 30; padding: 0 8px 2px; border-radius: 4px; background: var(--ink); color: var(--yellow); font: 700 24px var(--sign); font-variant-numeric: tabular-nums; display: none; }
   #clock.on { display: block; }
+  #video { position: absolute; inset: 0; z-index: 40; background: var(--ink); display: none; cursor: default; }
+  #video.on { display: block; }
+  #backup { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #novideo { position: absolute; left: 120px; top: 360px; font: 700 64px/1.05 var(--sign); color: #fff; max-width: 1200px; display: none; }
+  #video.missing #backup { display: none; }
+  #video.missing #novideo { display: block; }
+  .why { position: absolute; top: 250px; width: 400px; }
+  .why .big { font-size: 52px; line-height: 1; }
+  .why p { margin-top: 14px; font-size: 25px; }
+  .src { display: flex; align-items: center; gap: 36px; margin-top: 30px; }
+  .src span { flex: none; width: 370px; }
+  .src b { display: inline-block; padding: 4px 18px 7px; border-radius: 8px; background: var(--ink); color: #fff; font: 700 44px var(--sign); }
+  .src i { font: 600 46px var(--sign); font-style: normal; }
 </style>
 
 <div id="fit">
 <div id="stage">
+<div id="world">
+  <svg width="19400" height="2700">
+    <!-- the Isar and a few other lines, for the feel of a network map -->
+    <path d="M9900 -100 L9700 600 V1300 L9500 2800" fill="none" stroke="#d3e4f1" stroke-width="70" stroke-linejoin="round"/>
+    <g fill="none" stroke="#dde1e5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1500 -100 V900 L2100 1500 V2800"/>
+      <path d="M3000 2800 L4200 1600 H4700 L5600 700 V-100"/>
+      <path d="M7800 2800 V1700 L8400 1100 H9100 L9800 400"/>
+      <path d="M13000 -100 V700 L13500 1200 H14600 L15400 2000 V2800"/>
+      <path d="M16300 -100 L16900 500 V1300 L17700 2100 H19500"/>
+    </g>
+    <!-- the other ways it could have travelled -->
+    <path id="b2" class="branch" pathLength="1" d="M5600 1500 H6850" stroke="#0065ae"/>
+    <path id="b3" class="branch" pathLength="1" d="M5600 1500 H6000 L6300 1800 H6850" stroke="#e30613"/>
+    <path id="b4" class="branch" pathLength="1" d="M5600 1500 H6000 L6500 2000 H6850" stroke="#8b939b"/>
+    <!-- the planned line, before and after the reader moves -->
+    <path class="future" d="M800 1500 H6000 L6600 900 H10800"/>
+    <path id="oldTail" class="future" d="M10800 900 H11200 L11800 300 H12200"/>
+    <path id="newTail" class="future" pathLength="1" d="M10800 900 L11400 1500 H19000"/>
+    <path id="b1" class="branch" pathLength="1" d="M5600 1500 H6000 L6600 900 H7400" stroke="#15181c"/>
+    <!-- the part already travelled -->
+    <path id="live" class="live" d="M800 1500 H6000 L6600 900 H10800 L11400 1500 H19000"/>
+    <path id="core" class="core" d="M800 1500 H6000 L6600 900 H10800 L11400 1500 H19000"/>
+  </svg>
+  <div id="nodes"></div>
+  <div class="buffer"></div>
+  <div class="node event" style="left:8500px;top:900px"><span>Tollwood</span></div>
+  <div class="node event" style="left:8750px;top:900px"><span>Eiszauber</span></div>
+  <div class="node event" style="left:9000px;top:900px"><span>Christkindlmarkt</span></div>
+  <div id="readerTag">Ben</div>
+  <div id="reader">B</div>
+  <div id="rider"><svg width="90" height="60" viewBox="0 0 90 60" fill="none" stroke="#15181c" stroke-width="5" stroke-linejoin="round"><path d="M0 2 L45 34 L90 2"/></svg></div>
 
-  <!-- title -->
-  <div class="scene on" id="s0">
-    <div class="sign">
-      <h1>Serbus</h1>
-      <div class="tagline">Messages that take the scenic route.</div>
-      <div class="track"><i style="left:300px"></i><i style="left:860px"></i><i style="left:1380px"></i></div>
-      <div class="credit">Space or the right arrow moves on, the left arrow goes back. F for fullscreen, T for a timer.</div>
-    </div>
+  <!-- 0: title -->
+  <div class="panel" data-s="0" style="left:120px;top:820px">
+    <div class="sign"><h1>Serbus</h1><div class="tagline">Messages that take the scenic route.</div>
+      <div class="small">Space or the right arrow rides to the next stop, the left arrow rides back. F fullscreen, T timer.</div></div>
   </div>
 
   <!-- 1: the question -->
-  <div class="scene" id="s1">
-    <div class="big" id="h1"><div class="wipe" id="h1a">What if a message</div><div class="wipe" id="h1b">took the scenic route?</div></div>
-    <svg width="1600" height="900"><path id="l1" class="draw" pathLength="1" d="M-20 720 H1620" stroke="#15181c" stroke-width="14"/></svg>
-    <div class="node" id="n1" style="left:300px;top:720px"></div>
+  <div class="panel" data-s="1" style="left:1720px;top:900px">
+    <div class="big" style="font-size:170px"><div class="wipe" id="q1" style="white-space:nowrap">What if a message</div><div class="wipe" id="q2" style="white-space:nowrap">took the scenic route?</div></div>
   </div>
 
-  <!-- 2: write it, then choose its line -->
-  <div class="scene" id="s2">
-    <div class="phone" id="phoneA">
+  <!-- 2: it starts in a chat -->
+  <div class="panel" data-s="2" style="left:3320px;top:820px">
+    <h2 class="wipe" id="c1" style="margin-top:110px;max-width:900px">It starts in a chat.</h2>
+    <p class="wipe" id="c2">Between friends who said yes to each other.</p>
+    <div class="phone" style="left:1010px;top:0">
       <div class="chat-head"><div class="who">B</div>Ben</div>
       <div class="msgs">
         <div class="bub them" id="a1">Free tonight?</div>
-        <div class="bub me riding" id="a2">Meet me at the Christkindlmarkt<small>Waiting for the S8 at Pasing</small></div>
+        <div class="bub me riding" id="a2">Meet me at the Christkindlmarkt</div>
       </div>
-      <div class="composer"><span id="typed"><span class="ph">Message</span></span><div class="send" id="sendbtn"></div></div>
+      <div class="composer"><span id="typed"><span class="ph">Message</span></span><div class="send"></div></div>
     </div>
-    <div class="cap" id="capRoute"><div class="big wipe" id="capRouteT">Choose how it travels.</div></div>
-    <svg width="1600" height="900">
-      <path id="b4" class="draw" pathLength="1" d="M640 500 H780 L960 680 H1150" stroke="#8b939b" stroke-width="12"/>
-      <path id="b3" class="draw" pathLength="1" d="M640 500 H780 L840 560 H1150" stroke="#d6331f" stroke-width="14"/>
-      <path id="b2" class="draw" pathLength="1" d="M640 500 H780 L840 440 H1150" stroke="#0b5cad" stroke-width="14"/>
-      <path id="b1" class="draw" pathLength="1" d="M640 500 H780 L960 320 H1150" stroke="#15181c" stroke-width="14"/>
-    </svg>
-    <div class="node" id="n2" style="left:640px;top:500px"><span>You, in Pasing</span></div>
-    <div class="opt" id="o1" style="top:292px"><span class="badge s8">S8</span><i>then a short walk</i><b>19 min</b></div>
-    <div class="opt" id="o2" style="top:412px"><span class="badge u">U6</span><span class="badge bus">58</span><b>24 min</b></div>
-    <div class="opt" id="o3" style="top:532px"><span class="badge tram">19</span><i>then a walk</i><b>31 min</b></div>
-    <div class="opt" id="o4" style="top:652px"><i>By bike</i><b>41 min</b></div>
   </div>
 
-  <!-- 3: the ride -->
-  <div class="scene" id="s3">
-    <svg width="1600" height="900">
-      <path d="M1290 -20 L1190 250 V520 L1090 920" fill="none" stroke="#d3e4f1" stroke-width="44" stroke-linejoin="round"/>
-      <g fill="none" stroke="#c9ced4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M790 -20 V200 L940 350 V430 L1020 510 V920"/>
-        <path d="M420 -20 L640 200 H900 L1050 350 H1620"/>
-        <path d="M-20 250 H330 L470 390 H620"/>
-      </g>
-      <path id="routeBase" fill="none" stroke="#c9ced4" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M130 470 H470 L590 350 H1080 L1200 470 H1470"/>
-      <path id="routeLive" fill="none" stroke="#15181c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M130 470 H470 L590 350 H1080 L1200 470 H1470"/>
-      <path id="routeCore" fill="none" stroke="#f5b400" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M130 470 H470 L590 350 H1080 L1200 470 H1470"/>
-    </svg>
-    <div id="stops"></div>
-    <div class="ping" id="p1"></div><div class="ping" id="p2"></div><div class="ping" id="p3"></div>
-    <div id="letter"><svg width="66" height="44" viewBox="0 0 66 44" fill="none" stroke="#15181c" stroke-width="4" stroke-linejoin="round"><path d="M0 2 L33 26 L66 2"/></svg></div>
-    <div class="board" id="board">
-      <div class="row"><span class="badge s8">S8</span>Ostbahnhof<b id="eta">18:42</b></div>
+  <!-- 3: choose its route -->
+  <div class="panel" data-s="3" style="left:5130px;top:960px;width:900px">
+    <h2 class="wipe" id="r1" style="font-size:150px">You choose its route.</h2>
+    <p class="wipe" id="r2" style="font-size:42px;max-width:19em">Real connections, leaving now.</p>
+  </div>
+  <div class="opt" id="o1" style="left:6700px;top:940px"><span class="badge s8">S8</span>19 min</div>
+  <div class="opt" id="o2" style="left:6890px;top:1466px"><span class="badge sq" style="background:#0065ae">U6</span><span class="badge sq" style="background:#00586a">58</span>24 min</div>
+  <div class="opt" id="o3" style="left:6890px;top:1766px"><span class="badge sq" style="background:#e30613">19</span>31 min</div>
+  <div class="opt" id="o4" style="left:6890px;top:1966px">Bike, 41 min</div>
+
+  <!-- 4: the ride -->
+  <div class="panel" data-s="4" style="left:6720px;top:220px">
+    <h2 class="wipe" id="d1" style="margin-top:60px;max-width:880px">It rides Munich&rsquo;s real public transport.</h2>
+    <p class="wipe" id="d2">Live timetable. Real stops. Real delays.</p>
+    <div class="board" id="board" style="left:940px;top:250px">
+      <div class="row"><span class="badge s8" style="font-size:28px">S8</span>Ostbahnhof<b id="eta">18:42</b></div>
       <div class="state"><div>on time</div><div class="late">3 min late</div></div>
     </div>
-    <div class="cap" id="capA" style="top:566px"><div class="big wipe" id="capAT">It rides Munich&rsquo;s real public transport.</div><p class="wipe" id="capAP">Real lines, real stops, the live timetable.</p></div>
-    <div class="cap out" id="capB" style="top:566px"><div class="big wipe" id="capBT">Every event it passes leaves a stamp.</div><p class="wipe" id="capBP">Markets, ice rinks, festivals: whatever is on along the line today.</p></div>
-    <div class="cap out" id="capC" style="top:566px"><div class="big wipe" id="capCT">Train late? Then so is your message.</div></div>
-    <div class="envelope" id="env">
-      <div class="stampmark" id="st1" style="left:22px;top:18px;--r:-12deg">Tollwood<em>Theresienwiese</em></div>
-      <div class="stampmark" id="st2" style="left:150px;top:42px;--r:7deg">Eiszauber<em>Stachus</em></div>
-      <div class="stampmark" id="st3" style="left:276px;top:14px;--r:-5deg">Christkindl-<br>markt<em>Marienplatz</em></div>
-      <div class="to">For Ben<u></u></div>
-    </div>
   </div>
 
-  <!-- 4: the arrival -->
-  <div class="scene" id="s4">
-    <div class="phone" id="phoneB">
+  <!-- 5: stamps -->
+  <div class="panel" data-s="5" style="left:8520px;top:220px">
+    <h2 class="wipe" id="e1" style="margin-top:20px;max-width:1100px">Every event it passes leaves a stamp.</h2>
+    <p class="wipe" id="e2">Christmas markets, ice rinks, festivals: whatever is on along the line today.</p>
+  </div>
+
+  <!-- 6: the reader moves -->
+  <div class="panel" data-s="6" style="left:9900px;top:240px;width:1700px">
+    <h2 class="wipe" id="f1" style="font-size:190px">Its reader moves.</h2>
+    <h2 class="wipe" id="f2" style="font-size:190px">The message follows.</h2>
+    <p class="wipe" id="f3" style="font-size:60px;margin-top:40px;max-width:25em">Re-planned from the next stop, for as long as they keep moving.</p>
+  </div>
+
+  <!-- 7: arrival -->
+  <div class="panel" data-s="7" style="left:11720px;top:820px">
+    <h2 class="wipe" id="g1" style="max-width:900px">It arrives as a surprise.</h2>
+    <p class="wipe" id="g2">Until then its reader sees nothing at all.</p>
+    <div class="envelope" id="env" style="left:0;top:345px;width:560px;height:245px;transform:rotate(-2deg) scale(0);transform-origin:0 100%;transition:transform 0.45s var(--move)">
+      <div class="stampmark" id="t1" style="left:26px;top:20px;--r:-12deg">Tollwood<em>Theresienwiese</em></div>
+      <div class="stampmark" id="t2" style="left:196px;top:48px;--r:7deg">Eiszauber<em>Stachus</em></div>
+      <div class="stampmark" id="t3" style="left:370px;top:16px;--r:-5deg">Christkindl-<br>markt<em>Marienplatz</em></div>
+      <div class="to">For Ben</div>
+    </div>
+    <div class="phone" style="left:1010px;top:0">
       <div class="chat-head"><div class="who">A</div>Anna</div>
       <div class="msgs">
         <div class="bub me in">Free tonight?</div>
-        <div class="bub them" id="bb">Meet me at the Christkindlmarkt<small>Pasing to Ostbahnhof, arrived 18:45</small></div>
+        <div class="bub them" id="bb">Meet me at the Christkindlmarkt</div>
       </div>
       <div class="composer"><span class="ph">Message</span><div class="send"></div></div>
     </div>
-    <div class="cap" id="capD"><div class="big wipe" id="capDT">It arrives as a surprise.</div><p class="wipe" id="capDP">Stamped with three reasons to go out tonight.</p></div>
-    <div class="envelope" id="env2">
-      <div class="stampmark" id="t1" style="left:30px;top:24px;--r:-12deg">Tollwood<em>Theresienwiese</em></div>
-      <div class="stampmark" id="t2" style="left:200px;top:58px;--r:7deg">Eiszauber<em>Stachus</em></div>
-      <div class="stampmark" id="t3" style="left:372px;top:20px;--r:-5deg">Christkindl-<br>markt<em>Marienplatz</em></div>
-      <div class="to">For Ben<u></u></div>
-    </div>
   </div>
 
-  <!-- hand over to the real app -->
-  <div class="scene" id="s6">
-    <div class="sign">
-      <h1 class="demo wipe" id="demoT">Live demo</h1>
-      <div class="tagline wipe" id="demoP">Two phones, real routes, today&rsquo;s events.</div>
-      <div class="track"><i style="left:300px"></i><i style="left:860px"></i><i style="left:1380px"></i></div>
-      <div class="credit">If the network lets us down, B plays the recording.</div>
-    </div>
+  <!-- 8: live demo -->
+  <div class="panel" data-s="8" style="left:13320px;top:820px">
+    <div class="sign"><h1 style="font-size:260px">Live demo</h1><div class="tagline">Two phones. Real routes. Today&rsquo;s events.</div>
+      <div class="small">If the network lets us down, B plays the recording.</div></div>
   </div>
 
-  <!-- why it fits the challenge -->
-  <div class="scene" id="s7">
-    <div class="slide-title wipe" id="whyT">Why it makes Munich happier</div>
-    <svg width="1600" height="900"><path id="whyL" class="draw" pathLength="1" d="M-20 420 H1620" stroke="#15181c" stroke-width="14"/></svg>
-    <div class="node" id="wn1" style="left:140px;top:420px"></div>
-    <div class="node" id="wn2" style="left:620px;top:420px"></div>
-    <div class="node" id="wn3" style="left:1100px;top:420px"></div>
-    <div class="why" style="left:120px"><div class="big wipe" id="w1">Waiting turns into looking forward.</div><p class="wipe" id="w1p">A message on its way is something to watch, not something to refresh.</p></div>
-    <div class="why" style="left:600px"><div class="big wipe" id="w2">Every message shows you your city.</div><p class="wipe" id="w2p">It arrives with what is on today along its route: markets, concerts, ice rinks.</p></div>
-    <div class="why" style="left:1080px"><div class="big wipe" id="w3">It gets people out, by public transport.</div><p class="wipe" id="w3p">Each stamp is somewhere you can go tonight.</p></div>
+  <!-- 9: why -->
+  <div class="panel" data-s="9" style="left:14920px;top:820px">
+    <h2 class="wipe" id="w0">Why it makes Munich happier</h2>
+    <div class="why" style="left:0"><div class="big wipe" id="w1">Waiting turns into looking forward.</div><p class="wipe" id="w1p">A message on its way is something to watch.</p></div>
+    <div class="why" style="left:480px"><div class="big wipe" id="w2">Every message shows you your city.</div><p class="wipe" id="w2p">It arrives with what is on today, along its route.</p></div>
+    <div class="why" style="left:960px"><div class="big wipe" id="w3">It gets people out, by public transport.</div><p class="wipe" id="w3p">Each stamp is somewhere to go tonight.</p></div>
   </div>
 
-  <!-- what it is built on -->
-  <div class="scene" id="s8">
-    <div class="slide-title wipe" id="dataT">Built on Munich&rsquo;s public data</div>
-    <div class="src wipe" id="d1" style="top:330px"><div class="name"><span>MVG</span></div><div class="what">Live departures, delays and route planning</div></div>
-    <div class="src wipe" id="d2" style="top:450px"><div class="name"><span>muenchen.de</span></div><div class="what">What is on in the city today</div></div>
-    <div class="src wipe" id="d3" style="top:570px"><div class="name"><span>OpenStreetMap</span></div><div class="what">Walking, cycling and driving routes, and the map</div></div>
-    <div class="foot wipe" id="d4">Routes, delays and events come from live sources. For the demo the clock is sped up, and one delay is triggered by hand.</div>
+  <!-- 10: data -->
+  <div class="panel" data-s="10" style="left:16520px;top:820px">
+    <h2 class="wipe" id="s0">Built on Munich&rsquo;s public data</h2>
+    <div class="src wipe" id="s1" style="margin-top:50px"><span><b>MVG</b></span><i>Live departures, delays, route planning</i></div>
+    <div class="src wipe" id="s2"><span><b>muenchen.de</b></span><i>What is on in the city today</i></div>
+    <div class="src wipe" id="s3"><span><b>OpenStreetMap</b></span><i>Walking, cycling and driving routes, the map</i></div>
   </div>
 
-  <!-- end card -->
-  <div class="scene" id="s5">
-    <div class="sign">
-      <h1 class="wipe" id="logo">Serbus</h1>
-      <div class="tagline wipe" id="tag">Messages that take the scenic route.</div>
-      <div class="track"><i style="left:300px"></i><i style="left:860px"></i><i style="left:1380px"></i></div>
-      <div id="endLetter"></div>
-      <div class="credit" id="credit">Built at hackaTUM for the City of Munich challenge, Happy vibes Munich</div>
-    </div>
+  <!-- 11: the end of the line -->
+  <div class="panel" data-s="11" style="left:18120px;top:820px">
+    <div class="sign"><h1>Serbus</h1><div class="tagline">Endstation. Bitte alle aussteigen.</div>
+      <div class="small">Built at hackaTUM for the City of Munich challenge, Happy vibes Munich</div></div>
   </div>
+</div>
 
-  <!-- backup recording, reached with B -->
-  <div class="scene" id="sv">
+  <div id="next"><small>Next stop</small><span id="nextName"></span></div>
+  <div class="envelope" id="pocket">
+    <div class="stampmark" id="p1" style="left:10px;top:10px;--r:-12deg">Tollwood</div>
+    <div class="stampmark" id="p2" style="left:94px;top:22px;--r:7deg">Eiszauber</div>
+    <div class="stampmark" id="p3" style="left:178px;top:8px;--r:-5deg">Christkindl-<br>markt</div>
+    <div class="to">For Ben</div>
+  </div>
+  <div id="clock">0:00</div>
+  <div id="video">
     <video id="backup" src="demo-backup.mp4" controls playsinline preload="metadata"></video>
     <div id="novideo">No recording found. Save one as demo-backup.mp4 next to this file.</div>
   </div>
-
-  <div id="rail"></div>
-  <div id="clock">0:00</div>
 </div>
 </div>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const stage = $("stage"), fit = $("fit");
+  const stage = $("stage"), fit = $("fit"), world = $("world");
 
   // Scale the 1600x900 stage to the window.
   function resize() {
@@ -340,142 +317,125 @@
   window.addEventListener("resize", resize);
   resize();
 
-  // Route geometry: stops sit at fractions of the line's length.
-  const live = $("routeLive"), core = $("routeCore");
+  // Every slide is a station: where it is on the map, how far along the line
+  // (in map pixels), where the camera looks, and what the next-stop sign calls it.
+  const DIAG = Math.hypot(600, 600);
+  const AT_CLIMB = 5200, AT_TOP = AT_CLIMB + DIAG, AT_TURN = AT_TOP + 4200, AT_BOTTOM = AT_TURN + DIAG;
+  const STATIONS = [
+    { name: "Serbus", x: 800, y: 1500, len: 0 },
+    { name: "A question", x: 2400, y: 1500, len: 1600 },
+    { name: "A chat", x: 4000, y: 1500, len: 3200 },
+    { name: "Its route", x: 5600, y: 1500, len: 4800, cam: [6200, 1420, 0.72] },
+    { name: "The ride", x: 7400, y: 900, len: AT_TOP + 800 },
+    { name: "Stamps", x: 9200, y: 900, len: AT_TOP + 2600 },
+    { name: "The chase", x: 10800, y: 900, len: AT_TURN, cam: [11400, 900, 0.5] },
+    { name: "Arrival", x: 12400, y: 1500, len: AT_BOTTOM + 1000 },
+    { name: "Live demo", x: 14000, y: 1500, len: AT_BOTTOM + 2600 },
+    { name: "Why", x: 15600, y: 1500, len: AT_BOTTOM + 4200 },
+    { name: "The data", x: 17200, y: 1500, len: AT_BOTTOM + 5800 },
+    { name: "Endstation", x: 18800, y: 1500, len: AT_BOTTOM + 7400 },
+  ];
+  // The three events between "The ride" and "Stamps", and their stamps.
+  const EVENTS = [[AT_TOP + 1900, "p1"], [AT_TOP + 2150, "p2"], [AT_TOP + 2400, "p3"]];
+
+  const live = $("live"), core = $("core");
   const LEN = live.getTotalLength();
   for (const path of [live, core]) path.style.strokeDasharray = LEN;
-  const at = (f) => live.getPointAtLength(LEN * f);
-  const STOPS = [
-    [0, "Pasing", 0], [0.139, "Laim", 0], [0.396, "Hackerbr\u00fccke", 1], [0.493, "Hauptbahnhof", 0],
-    [0.583, "Stachus", 1], [0.667, "Marienplatz", 0], [0.84, "Isartor", 1], [1, "Ostbahnhof", 0],
-  ];
-  const stopEls = STOPS.map(([f, name, above]) => {
-    const p = at(f), el = document.createElement("div");
-    el.className = above ? "node above" : "node";
-    el.style.left = p.x + "px"; el.style.top = p.y + "px";
-    el.innerHTML = `<span>${name}</span>`;
-    $("stops").appendChild(el);
+  const nodes = STATIONS.map((st) => {
+    const el = document.createElement("div");
+    el.className = "node";
+    el.style.left = st.x + "px"; el.style.top = st.y + "px";
+    $("nodes").appendChild(el);
     return el;
   });
-  // Where the three events are: the message is stamped as it passes each one.
-  const STAMPS = [[0.396, "st1", "p1"], [0.583, "st2", "p2"], [0.667, "st3", "p3"]];
-  for (const [f, , ping] of STAMPS) {
-    const p = at(f);
-    $(ping).style.left = p.x + "px"; $(ping).style.top = p.y + "px";
-  }
+  const panels = [...document.querySelectorAll(".panel")];
 
-  // How far along the line the message is, t seconds into the ride slide.
-  // It sets off at 2.5 and is held between two stations from 10.5 to 12.5.
-  const RIDE = [[2.5, 0], [10.5, 0.75], [12.5, 0.75], [16, 1]];
-  function progress(t) {
-    if (t <= RIDE[0][0]) return 0;
-    for (let i = 1; i < RIDE.length; i++) {
-      const [t1, f1] = RIDE[i], [t0, f0] = RIDE[i - 1];
-      if (t <= t1) {
-        const u = (t - t0) / (t1 - t0);
-        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        return f0 + (f1 - f0) * e;
-      }
-    }
-    return 1;
-  }
-  function placeLetter(t) {
-    const started = t >= RIDE[0][0];
-    const f = progress(t), p = at(f);
-    $("letter").style.left = p.x + "px"; $("letter").style.top = p.y + "px";
-    // The black line is laid down behind the message as it goes.
-    const drawn = started ? f : 0;
-    for (const path of [live, core]) {
-      path.style.strokeDashoffset = LEN * (1 - drawn);
-      path.style.opacity = drawn > 0 ? 1 : 0;
-    }
-    STOPS.forEach(([sf], i) => stopEls[i].classList.toggle("hit", started && f >= sf - 0.004));
-    for (const [sf, stamp, ping] of STAMPS) {
-      const passed = started && f >= sf;
-      $(stamp).classList.toggle("in", passed);
-      $(ping).classList.toggle("in", passed);
-    }
-  }
-
-  // --- slides: each plays its own short sequence, then waits for the presenter ---
+  // --- what happens at each station, in seconds after the ride there starts ---
   const added = [];
   const on = (id, cls = "in") => { const el = typeof id === "string" ? $(id) : id; el.classList.add(cls); added.push([el, cls]); };
-  const off = (id, cls) => $(id).classList.remove(cls);
   const TEXT = "Meet me at the Christkindlmarkt";
-  const typing = [...TEXT].map((_, i) => [1.6 + i * 0.075, () => {
+  const typing = [...TEXT].map((_, i) => [2.4 + i * 0.07, () => {
     $("typed").innerHTML = TEXT.slice(0, i + 1) + '<span class="caret"></span>';
   }]);
-
-  const SLIDES = [
-    { id: "s0", cues: [] },
-    { id: "s1", cues: [[0.3, () => on("h1a")], [1.1, () => on("h1b")], [2.2, () => on("l1")], [2.9, () => on("n1")]] },
-    { id: "s2", cues: [
-      [0.1, () => on("phoneA")], [0.9, () => on("a1")],
-      ...typing,
-      [4.3, () => on("sendbtn", "tap")],
-      [4.45, () => { off("sendbtn", "tap"); $("typed").innerHTML = '<span class="ph">Message</span>'; on("a2"); }],
-      [5.2, () => on("n2")], [5.4, () => on("capRouteT")],
-      [5.7, () => on("b1")], [6.0, () => on("b2")], [6.3, () => on("b3")], [6.6, () => on("b4")],
-      [6.7, () => on("o1")], [7.0, () => on("o2")], [7.3, () => on("o3")], [7.6, () => on("o4")],
-      [9.0, () => { on("b1", "pick"); ["b2", "b3", "b4", "o2", "o3", "o4"].forEach((id) => on(id, "dim")); }],
-    ] },
-    { id: "s3", ride: true, cues: [
-      ...STOPS.map((_, i) => [0.2 + i * 0.07, () => on(stopEls[i])]),
-      [0.8, () => on("board")], [1.0, () => on("capAT")], [1.5, () => on("capAP")],
-      [1.7, () => on("env")], [2.2, () => on("letter")],
-      [5.6, () => { on("capA", "out"); off("capB", "out"); }],
-      [5.9, () => on("capBT")], [6.4, () => on("capBP")],
-      [10.5, () => { on("letter", "held"); on("board", "late"); $("eta").textContent = "18:45"; on("capB", "out"); off("capC", "out"); }],
-      [10.7, () => on("capCT")],
-      [12.5, () => off("letter", "held")],
-    ] },
-    { id: "s4", cues: [
-      [0.1, () => on("phoneB")], [1.3, () => on("bb")], [1.9, () => on("capDT")], [2.5, () => on("capDP")],
-      [3.2, () => on("env2")], [4.0, () => on("t1")], [4.6, () => on("t2")], [5.2, () => on("t3")],
-    ] },
-    { id: "s6", cues: [[0.2, () => on("demoT")], [0.9, () => on("demoP")]] },
-    { id: "s7", cues: [
-      [0.2, () => on("whyT")], [0.9, () => on("whyL")],
-      [1.5, () => on("wn1")], [1.7, () => on("w1")], [2.2, () => on("w1p")],
-      [3.6, () => on("wn2")], [3.8, () => on("w2")], [4.3, () => on("w2p")],
-      [5.7, () => on("wn3")], [5.9, () => on("w3")], [6.4, () => on("w3p")],
-    ] },
-    { id: "s8", cues: [[0.2, () => on("dataT")], [1.0, () => on("d1")], [1.7, () => on("d2")], [2.4, () => on("d3")], [3.6, () => on("d4")]] },
-    { id: "s5", cues: [[0.3, () => on("logo")], [0.8, () => on("endLetter")], [1.6, () => on("tag")], [3.0, () => on("credit")]] },
+  const A = 1.3; // the ride takes about this long; text appears as the train pulls in
+  const CUES = [
+    [],
+    [[A, () => on("q1")], [A + 0.8, () => on("q2")]],
+    [[A, () => on("c1")], [A + 0.5, () => on("c2")], [1.8, () => on("a1")], ...typing,
+      [4.9, () => { $("typed").innerHTML = '<span class="ph">Message</span>'; on("a2"); }]],
+    [[A, () => on("r1")], [A + 0.6, () => on("r2")],
+      [2.2, () => { on("b1"); on("b2"); on("b3"); on("b4"); }],
+      [2.9, () => on("o1")], [3.1, () => on("o2")], [3.3, () => on("o3")], [3.5, () => on("o4")],
+      [5.2, () => ["b2", "b3", "b4", "o2", "o3", "o4"].forEach((id) => on(id, "dim"))]],
+    [[A, () => on("d1")], [A + 0.6, () => on("d2")],
+      [4.0, () => { on("board", "late"); $("eta").textContent = "18:45"; on("rider", "held"); }],
+      [6.0, () => $("rider").classList.remove("held")]],
+    [[A + 0.3, () => on("e1")], [A + 0.9, () => on("e2")]],
+    [[A, () => on("f1")], [3.2, () => world.classList.add("rerouted")], [4.2, () => on("f2")], [5.0, () => on("f3")]],
+    [[A, () => on("g1")], [A + 0.5, () => on("g2")], [2.6, () => on("bb")],
+      [3.2, () => { $("env").style.transform = "rotate(-2deg)"; }],
+      [3.9, () => on("t1")], [4.4, () => on("t2")], [4.9, () => on("t3")]],
+    [],
+    [[A, () => on("w0")], [2.1, () => on("w1")], [2.5, () => on("w1p")], [3.9, () => on("w2")], [4.3, () => on("w2p")],
+      [5.7, () => on("w3")], [6.1, () => on("w3p")]],
+    [[A, () => on("s0")], [2.1, () => on("s1")], [2.8, () => on("s2")], [3.5, () => on("s3")]],
+    [],
   ];
-
-  // One station per slide, bottom right.
-  const dots = SLIDES.map(() => $("rail").appendChild(document.createElement("i")));
+  for (const cues of CUES) cues.sort((a, b) => a[0] - b[0]);
 
   let cur = 0, t0 = performance.now(), next = 0, talkStart = null, inVideo = false;
+  let riderLen = 0, rideFrom = 0, rideTo = 0, rideStart = 0;
+  const RIDE_MS = 1500;
 
-  function show(id) {
-    document.querySelectorAll(".scene").forEach((el) => el.classList.toggle("on", el.id === id));
+  function placeRider(len) {
+    riderLen = len;
+    const p = live.getPointAtLength(len);
+    $("rider").style.left = p.x + "px"; $("rider").style.top = p.y + "px";
+    // The black line is laid down behind the message as it goes.
+    for (const path of [live, core]) path.style.strokeDashoffset = LEN - len;
+    STATIONS.forEach((st, i) => nodes[i].classList.toggle("hit", len >= st.len - 2));
+    for (const [at, stamp] of EVENTS) $(stamp).classList.toggle("in", len >= at);
   }
 
-  function go(n) {
-    cur = Math.max(0, Math.min(SLIDES.length - 1, n));
-    // Every slide starts from scratch, also when coming back to it.
+  function go(n, instant = false) {
+    n = Math.max(0, Math.min(STATIONS.length - 1, n));
+    // Every station starts from scratch, also when riding back to it.
     for (const [el, cls] of added.splice(0)) el.classList.remove(cls);
-    ["capB", "capC"].forEach((id) => $(id).classList.add("out"));
-    $("capA").classList.remove("out");
-    $("letter").classList.remove("held");
+    $("rider").classList.remove("held");
     $("eta").textContent = "18:42";
     $("typed").innerHTML = '<span class="ph">Message</span>';
-    placeLetter(0);
-    show(SLIDES[cur].id);
-    dots.forEach((dot, i) => dot.classList.toggle("here", i === cur));
+    $("env").style.transform = "rotate(-2deg) scale(0)";
+    // Beyond "The chase" the line has already been re-planned; before it, not yet.
+    world.classList.toggle("rerouted", n > 6);
+
+    cur = n;
+    const st = STATIONS[n];
+    const [cx, cy, s] = st.cam || [st.x, st.y - 310, 1];
+    world.style.transitionDuration = instant ? "0s" : "";
+    world.style.transform = `translate(${800 - cx * s}px, ${450 - cy * s}px) scale(${s})`;
+    panels.forEach((panel) => panel.classList.toggle("on", Number(panel.dataset.s) === n));
+    const upcoming = STATIONS[n + 1];
+    $("next").classList.toggle("off", !upcoming);
+    if (upcoming) $("nextName").textContent = upcoming.name;
+    // The message is in the pocket from the moment it is sent until it arrives.
+    $("pocket").classList.toggle("on", n >= 4 && n <= 6);
+
     t0 = performance.now();
     next = 0;
-    if (cur > 0 && talkStart == null) talkStart = t0;
+    rideFrom = instant ? st.len : riderLen;
+    rideTo = st.len;
+    rideStart = t0;
+    if (n > 0 && talkStart == null) talkStart = t0;
   }
 
   function frame(now) {
-    const slide = SLIDES[cur];
     if (!inVideo) {
+      const cues = CUES[cur];
       const t = (now - t0) / 1000;
-      while (next < slide.cues.length && slide.cues[next][0] <= t) slide.cues[next++][1]();
-      if (slide.ride) placeLetter(t);
+      while (next < cues.length && cues[next][0] <= t) cues[next++][1]();
+      const u = Math.min((now - rideStart) / RIDE_MS, 1);
+      const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      placeRider(rideFrom + (rideTo - rideFrom) * eased);
     }
     if (talkStart != null) {
       const s = Math.floor((now - talkStart) / 1000);
@@ -484,22 +444,20 @@
     requestAnimationFrame(frame);
   }
 
-  // The backup recording sits outside the sequence; B opens and closes it.
+  // The backup recording sits outside the line; B opens and closes it.
   const video = $("backup");
-  video.addEventListener("error", () => $("sv").classList.add("missing"));
+  video.addEventListener("error", () => $("video").classList.add("missing"));
   function toggleVideo() {
     inVideo = !inVideo;
+    $("video").classList.toggle("on", inVideo);
     if (inVideo) {
-      show("sv");
       video.currentTime = 0;
       video.play().catch(() => {});
     } else {
       video.pause();
-      go(cur);
     }
   }
 
-  for (const slide of SLIDES) slide.cues.sort((a, b) => a[0] - b[0]);
   document.addEventListener("keydown", (e) => {
     if (e.code === "KeyB") return toggleVideo();
     if (e.code === "KeyF") return void document.documentElement.requestFullscreen?.().catch(() => {});
@@ -508,10 +466,10 @@
     if (["Space", "ArrowRight", "PageDown", "Enter"].includes(e.code)) { e.preventDefault(); go(cur + 1); }
     if (["ArrowLeft", "PageUp", "Backspace"].includes(e.code)) { e.preventDefault(); go(cur - 1); }
   });
-  stage.addEventListener("click", (e) => { if (!inVideo && e.target !== video) go(cur + 1); });
+  stage.addEventListener("click", (e) => { if (!inVideo && !e.target.closest("#video")) go(cur + 1); });
 
   window.__go = go;
-  go(0);
+  go(0, true);
   requestAnimationFrame(frame);
 })();
 </script>

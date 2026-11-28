@@ -1,12 +1,14 @@
 import { useState } from "react";
+import Icon from "../components/Icon.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import PlaceSearch from "../components/PlaceSearch.jsx";
 
+// Shown under the GPS switch only when GPS is wanted but not working.
 const GPS_NOTE = {
-  asking: "Waiting for your device to share its position…",
-  denied: "Your browser did not allow access to your position. Your preferred address is used instead.",
-  unavailable: "Your position is not available here (it needs https or localhost). Your preferred address is used instead.",
-  off: "Off. Your preferred address is used instead.",
+  asking: "…",
+  denied: "Not allowed by the browser",
+  unavailable: "Needs https",
+  off: "",
 };
 
 export default function ProfilePage() {
@@ -34,43 +36,37 @@ export default function ProfilePage() {
       <div className="form">
         <div className="profile">
           <span className="profile__avatar" aria-hidden="true">{user.username.slice(0, 1).toUpperCase()}</span>
-          <span className="profile__name">{user.username}</span>
+          <span className="profile__who">
+            <span className="profile__name">{user.username}</span>
+            <span className="profile__place">
+              <Icon name="pin" size={15} /> {user.location ? user.location.name : "No location set"}
+            </span>
+          </span>
         </div>
-
-        <h2 className="list__title">Where you are</h2>
-        <p className="hint">
-          Your messages set off from here, and messages to you travel here.
-          {user.location ? <> Right now: <strong>{user.location.name}</strong>.</> : " Nothing is set yet, so you cannot send or receive messages."}
-        </p>
 
         <label className="check check--card">
           <input type="checkbox" checked={gpsWanted} onChange={(e) => setGpsEnabled(e.target.checked)} />
           <span>
-            <strong>Use my GPS position</strong>
-            <small>{gpsStatus === "on" ? `On. ${user.gps?.name ?? "Position shared"}.` : GPS_NOTE[gpsStatus]}</small>
+            <strong>GPS</strong>
+            {gpsStatus !== "on" && GPS_NOTE[gpsStatus] && <small>{GPS_NOTE[gpsStatus]}</small>}
           </span>
         </label>
 
         <PlaceSearch
-          label="Preferred address (used when GPS is off or not allowed)"
+          label="Preferred address"
           value={user.home}
           onChange={(place) => run(() => updateProfile({ home: place }))}
         />
 
-        <h2 className="list__title">Ticket</h2>
         <label className="check check--card">
           <input type="checkbox" checked={user.hasTicket} onChange={(e) => run(() => setTicket(e.target.checked))} disabled={busy} />
           <span>
-            <strong>I have a Deutschlandticket</strong>
-            <small>
-              Unlocks U-Bahn, tram, bus, S-Bahn and trains for your messages. Without it they can walk, cycle or drive.
-              For now you confirm this yourself.
-            </small>
+            <strong>Deutschlandticket</strong>
           </span>
         </label>
         {error && <p className="error">{error}</p>}
 
-        <button type="button" className="button button--ghost" onClick={logout}>Log out</button>
+        <button type="button" className="button button--ghost button--icon" onClick={logout}><Icon name="logout" size={20} /> Log out</button>
       </div>
     </main>
   );

@@ -67,11 +67,11 @@ export default function RouteOptions({ options, selectedId, onSelect, hasTicket,
             </span>
             <span className="routeopt__bottom">
               <span>
-                {option.needsTicket ? `${clockTime(option.departsAt)} – ${clockTime(option.arrivesAt)}` : `arrives ${clockTime(option.arrivesAt)}`}
-                {option.delayMin > 0 && <span className="late">+{option.delayMin} min</span>}
+                {option.needsTicket ? `${clockTime(option.departsAt)} – ${clockTime(option.arrivesAt)}` : clockTime(option.arrivesAt)}
+                {option.delayMin > 0 && <span className="late">+{option.delayMin}</span>}
               </span>
               {locked ? (
-                <span className="routeopt__tag"><Icon name="lock" size={12} /> needs Deutschlandticket</span>
+                <span className="routeopt__tag"><Icon name="lock" size={12} /> Deutschlandticket</span>
               ) : (
                 option.arrivesAt === fastest && <span className="routeopt__tag routeopt__tag--fast">fastest</span>
               )}

@@ -13,6 +13,7 @@ import {
   addDelay,
   setLiveDelay,
   demoClock,
+  demoClockFrom,
   tripTime,
   realTimeFor,
   decodePolyline,
@@ -20,6 +21,7 @@ import {
   pointAlong,
   passPoint,
   cleanPath,
+  divertAt,
   pathLengthM,
   REAL_CLOCK,
 } from "./tripEngine.js";
@@ -241,4 +243,67 @@ test("a detour in the path that the vehicle does not make is cut out", () => {
   const nonsense = [...line(a, far), ...line(far, c)];
   assert.deepEqual(cleanPath(nonsense, stops), [a, b, c]);
   assert.deepEqual(cleanPath([], stops), [a, b, c]);
+});
+
+test("a trip on a train can only change course at the next stop", () => {
+  const legs = u5();
+  const tl = timeline(legs);
+  const t = tl[0].dep + (tl[0].arr - tl[0].dep) * 0.4;
+  const before = stateAt(legs, t);
+  const { kept, from, at } = divertAt(legs, t);
+  assert.equal(from.name, before.nextStop);
+  assert.ok(at > t && at < tl[0].arr);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].to.name, before.nextStop);
+  assert.ok(kept[0].stops.length < legs[0].stops.length);
+  // Until then nothing changes: same place now, and at that stop when the full trip is.
+  const now = stateAt(kept, t);
+  assert.ok(haversineM([before.lat, before.lon], [now.lat, now.lon]) < 30);
+  const there = stateAt(legs, at);
+  assert.ok(haversineM([there.lat, there.lon], [from.lat, from.lon]) < 150);
+  assert.equal(stateAt(kept, at).status, "arrived");
+
+  // A new leg can be attached and the trip carries on from the stop.
+  const onward = fixedSpeedLeg({ kind: "WALK", from, to: MARIENPLATZ, distanceM: 600, startMs: at });
+  const whole = [...kept, onward];
+  assert.equal(arrivalTime(whole), at + onward.plannedArr - onward.plannedDep);
+  assert.equal(stateAt(whole, at + 60000).kind, "WALK");
+});
+
+test("a trip on foot changes course right where it is, and a waiting one where it waits", () => {
+  const start = 1_000_000;
+  const walk = fixedSpeedLeg({ kind: "WALK", from: HBF, to: MARIENPLATZ, distanceM: 1000, startMs: start });
+  const t = start + 4 * MIN;
+  const before = stateAt([walk], t);
+  const { kept, from, at } = divertAt([walk], t);
+  assert.equal(at, t);
+  assert.ok(haversineM([before.lat, before.lon], [from.lat, from.lon]) < 2);
+  assert.equal(arrivalTime(kept), t);
+  assert.ok(Math.abs(kept[0].distanceM - 1000 * (4 / 12)) < 60);
+
+  // Walk, then S2: while still walking the train is dropped altogether.
+  const legs = s2();
+  const tl = timeline(legs);
+  const early = divertAt(legs, tl[0].dep + 1000);
+  assert.equal(early.kept.length, 1);
+  assert.equal(early.kept[0].kind, "WALK");
+  // Waiting on the platform: the walk is kept whole, the train is dropped.
+  if (tl[1].dep > tl[0].arr) {
+    const waiting = divertAt(legs, (tl[0].arr + tl[1].dep) / 2);
+    assert.equal(waiting.kept.length, 1);
+    assert.equal(waiting.from.name, legs[1].from.name);
+  }
+  // Before the very first leg nothing is kept; after arrival there is nothing to change.
+  assert.deepEqual(divertAt(legs, tl[0].dep - MIN).kept, []);
+  assert.equal(divertAt(legs, arrivalTime(legs)), null);
+});
+
+test("a demo clock restarted mid-trip carries on without a jump and ends on time", () => {
+  const legs = s2();
+  const first = demoClock(legs, 1_000_000, 15);
+  const realNow = 1_006_000;
+  const t = tripTime(first, realNow);
+  const next = demoClockFrom(legs, t, realNow, 10);
+  assert.equal(tripTime(next, realNow), t);
+  assert.ok(Math.abs(realTimeFor(next, arrivalTime(legs)) - (realNow + 10000)) < 1);
 });

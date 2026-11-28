@@ -11,24 +11,18 @@ export default function MapPage({ live, loaded, onOpen }) {
         legs: message.legs,
         lat: state.lat,
         lon: state.lon,
-        kind: state.kind,
+        kind: state.kind, version: message.reroutes,
         status: state.status,
       })),
     [onTheWay]
   );
-  const fitKey = onTheWay.map((l) => l.message.id).sort().join(",");
+  const fitKey = onTheWay.map((l) => `${l.message.id}.${l.message.reroutes}`).sort().join(",");
 
   return (
     <main className="page page--map">
       <section className="map-wrap map-wrap--full">
         <MapView items={items} onSelect={onOpen} fitKey={fitKey} />
-        {loaded && (
-          <div className="map-empty">
-            {onTheWay.length === 0
-              ? "Nothing on the way right now"
-              : `${onTheWay.length} ${onTheWay.length === 1 ? "message" : "messages"} on the way`}
-          </div>
-        )}
+        {loaded && onTheWay.length === 0 && <div className="map-empty">Nothing on the way</div>}
       </section>
     </main>
   );
