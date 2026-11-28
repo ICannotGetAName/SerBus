@@ -39,11 +39,3 @@ export function legStyle(leg) {
   const base = kindStyle(leg.kind);
   return { ...base, color: LINE_COLOR[leg.label] || base.color, ink: leg.label === "S8" ? "#ffcb06" : "#ffffff" };
 }
-
-// Stations offered as shortcuts when choosing a place.
-export const QUICK_PLACES = [
-  { name: "München Hbf", lat: 48.14122, lon: 11.559961, id: "de:09162:100" },
-  { name: "Marienplatz", lat: 48.137245, lon: 11.575421, id: "de:09162:2" },
-  { name: "Ostbahnhof", lat: 48.127492, lon: 11.605209, id: "de:09162:5" },
-  { name: "Karlsplatz (Stachus)", lat: 48.13938, lon: 11.56571, id: "de:09162:1" },
-];

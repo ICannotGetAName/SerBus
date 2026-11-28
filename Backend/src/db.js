@@ -35,6 +35,13 @@ db.exec(`
     last_live_check INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL
   );
+  -- A friendship is stored once in each direction.
+  CREATE TABLE IF NOT EXISTS friendships (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    friend_id INTEGER NOT NULL REFERENCES users(id),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, friend_id)
+  );
 `);
 
 // Columns added after the first version; ignored when they already exist.

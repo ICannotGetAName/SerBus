@@ -3,6 +3,7 @@
 // Trips run at real speed, so run this shortly before a demo: `npm run seed`.
 import User from "./models/User.js";
 import Message from "./models/Message.js";
+import Friendship from "./models/Friendship.js";
 import { planPath } from "./services/routingService.js";
 import { recordedLegs } from "./services/mvgService.js";
 import { findsAlong } from "./services/eventService.js";
@@ -44,12 +45,17 @@ function save({ from, to, body, mode, trip, createdAt }) {
 
 async function seed() {
   Message.deleteAll();
+  Friendship.deleteAll();
   User.deleteAll();
 
   const anna = User.create("anna", true, PLACES.marienplatz);
   const ben = User.create("ben", true, PLACES.ostbahnhof);
   const clara = User.create("clara", false, PLACES.chinesischerTurm);
   const david = User.create("david", true, PLACES.pasing);
+
+  // anna knows everyone; ben and clara know each other; david only knows anna.
+  for (const friend of [ben, clara, david]) Friendship.add(anna.id, friend.id);
+  Friendship.add(ben.id, clara.id);
 
   const now = Date.now();
 

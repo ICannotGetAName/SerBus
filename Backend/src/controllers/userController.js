@@ -5,14 +5,6 @@ export function me(req, res) {
   res.json({ user: req.user });
 }
 
-// Everyone who has registered; the client uses this as the contact list.
-// Other people's positions are not included, only whether they have one.
-export function listUsers(req, res) {
-  res.json({
-    users: User.all().map((u) => ({ id: u.id, username: u.username, hasLocation: Boolean(u.location) })),
-  });
-}
-
 function readCoordinates(value) {
   if (!value || typeof value !== "object") return null;
   const lat = Number(value.lat);

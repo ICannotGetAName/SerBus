@@ -1,36 +1,45 @@
-import { useMemo } from "react";
-import MapView from "../components/MapView.jsx";
+import { useMemo, useState } from "react";
+import { addFriend } from "../api/friendApi.js";
 import { clockTime } from "../utils/format.js";
 import { statusText } from "../utils/trip.js";
 import { conversations, shownAt } from "../utils/chat.js";
 
-// Map of my messages that are on their way, with one row per chat underneath.
-export default function HomePage({ user, onProfile, live, loaded, error, onOpen, onOpenChat, onCompose }) {
-  const onTheWay = useMemo(() => live.filter((l) => !l.state.arrived), [live]);
-  const chats = useMemo(() => conversations(live), [live]);
-  const items = useMemo(
-    () =>
-      onTheWay.map(({ message, state }) => ({
-        id: message.id,
-        legs: message.legs,
-        lat: state.lat,
-        lon: state.lon,
-        kind: state.kind,
-        status: state.status,
-      })),
-    [onTheWay]
-  );
-  const fitKey = onTheWay.map((l) => l.message.id).sort().join(",");
+// One chat per friend, and a field to add more friends.
+export default function HomePage({ user, friends, live, loaded, error, onOpenChat, onProfile, onFriendsChanged }) {
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // Chats with messages first, newest on top; then friends not written to yet.
+  const rows = useMemo(() => {
+    const chats = conversations(live);
+    const chatting = new Set(chats.map((c) => c.user.id));
+    const quiet = friends.filter((f) => !chatting.has(f.id)).map((f) => ({ user: f, last: null, onTheWay: 0 }));
+    return [...chats, ...quiet];
+  }, [live, friends]);
+
+  const add = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setBusy(true);
+    setNote("");
+    try {
+      const data = await addFriend(name.trim());
+      setName("");
+      setNote(data.already ? `${data.friend.username} is already your friend.` : `${data.friend.username} added.`);
+      await onFriendsChanged();
+    } catch (err) {
+      setNote(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <main className="page page--home">
-      <section className="map-wrap">
-        <MapView items={items} onSelect={onOpen} fitKey={fitKey} />
-        {loaded && onTheWay.length === 0 && (
-          <div className="map-empty">Nothing on the way right now</div>
-        )}
-      </section>
-
+      <header className="topbar">
+        <span className="topbar__title"><strong>Chats</strong></span>
+      </header>
       <section className="list">
         {error && <p className="error">{error}</p>}
         {!user.location && (
@@ -39,29 +48,47 @@ export default function HomePage({ user, onProfile, live, loaded, error, onOpen,
             <span>Allow GPS or choose a preferred address, so messages can travel to and from you.</span>
           </button>
         )}
-        {loaded && chats.length === 0 && (
-          <div className="empty">
-            <p>No messages yet.</p>
-            <button type="button" className="button" onClick={onCompose}>Send your first message</button>
-          </div>
+
+        {loaded && rows.length === 0 && (
+          <p className="hint">No friends yet. Add one by username below, then write to them.</p>
         )}
-        {chats.length > 0 && <h2 className="list__title">Chats</h2>}
-        {chats.map(({ user, last, onTheWay: travelling }) => (
-          <button key={user.id} type="button" className="chatrow" onClick={() => onOpenChat(user.id)}>
-            <span className="avatar">{user.username.slice(0, 1).toUpperCase()}</span>
+        {rows.map(({ user: other, last, onTheWay: travelling }) => (
+          <button key={other.id} type="button" className="chatrow" onClick={() => onOpenChat(other.id)}>
+            <span className="avatar">{other.username.slice(0, 1).toUpperCase()}</span>
             <span className="chatrow__main">
-              <strong>{user.username}</strong>
+              <strong>{other.username}</strong>
               <span className="chatrow__preview">
-                {last.message.direction === "out" && "You: "}
-                {last.state.arrived ? last.message.body ?? "New message" : `${last.message.body} · ${statusText(last.state)}`}
+                {!last
+                  ? "No messages yet"
+                  : (last.message.direction === "out" ? "You: " : "") +
+                    (last.state.arrived ? last.message.body ?? "New message" : `${last.message.body} · ${statusText(last.state)}`)}
               </span>
             </span>
-            <span className="chatrow__side">
-              <span className="chatrow__time">{clockTime(shownAt(last.message))}</span>
-              {travelling > 0 && <span className="chatrow__badge">{travelling} on the way</span>}
-            </span>
+            {last && (
+              <span className="chatrow__side">
+                <span className="chatrow__time">{clockTime(shownAt(last.message))}</span>
+                {travelling > 0 && <span className="chatrow__badge">{travelling} on the way</span>}
+              </span>
+            )}
           </button>
         ))}
+
+        <form className="addfriend" onSubmit={add}>
+          <label className="field__label" htmlFor="friend-name">Add a friend</label>
+          <div className="addfriend__row">
+            <input
+              id="friend-name"
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Their username"
+              autoCapitalize="none"
+              autoComplete="off"
+            />
+            <button type="submit" className="button addfriend__button" disabled={busy || !name.trim()}>Add</button>
+          </div>
+          {note && <p className="hint">{note}</p>}
+        </form>
       </section>
     </main>
   );

@@ -1,8 +1,8 @@
 import Icon from "./Icon.jsx";
 // Bottom tab bar.
 const TABS = [
-  { page: "home", label: "Map", icon: "map" },
-  { page: "compose", label: "New", icon: "mail" },
+  { page: "home", label: "Chats", icon: "mail" },
+  { page: "map", label: "Map", icon: "map" },
   { page: "profile", label: "Me", icon: "user" },
 ];
 

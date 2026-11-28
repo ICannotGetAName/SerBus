@@ -5,6 +5,7 @@ import path from "node:path";
 import config from "./config.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import friendRoutes from "./routes/friendRoutes.js";
 import locationRoutes from "./routes/locationRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 
@@ -16,6 +17,7 @@ app.use(express.json({ limit: "100kb" }));
 // API route modules.
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/friends", friendRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/messages", messageRoutes);
 app.get("/api/meta", (req, res) => {

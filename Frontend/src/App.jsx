@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { useMessages, useNow, useRoute } from "./utils/hooks.js";
 import { liveState } from "./utils/trip.js";
 import { conversations, otherUser } from "./utils/chat.js";
-import { fetchUsers } from "./api/userApi.js";
+import { fetchFriends } from "./api/friendApi.js";
+import config from "./config.js";
 import Navbar from "./components/Navbar.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import ComposePage from "./pages/ComposePage.jsx";
+import MapPage from "./pages/MapPage.jsx";
 import MessagePage from "./pages/MessagePage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -18,23 +19,27 @@ function Shell() {
   const { messages, offset, error, loaded, refresh } = useMessages(Boolean(user));
   const now = useNow();
   const serverNow = now + offset;
-  // What the compose page starts with: the recipient, and the text typed in a chat.
-  const [draft, setDraft] = useState(null);
-  const [draftKey, setDraftKey] = useState(0);
-  const startDraft = (value) => {
-    setDraft(value);
-    setDraftKey((k) => k + 1);
-    navigate("compose");
-  };
-  // Names for chats that have no messages yet.
-  const [users, setUsers] = useState([]);
+
+  // Friends are the people a message can be sent to. Someone else adding me
+  // makes them my friend too, so the list is refreshed regularly.
+  const [friends, setFriends] = useState([]);
   const userId = user?.id;
+  const loadFriends = useCallback(async () => {
+    try {
+      const data = await fetchFriends();
+      setFriends(data.friends);
+    } catch {
+      // Keep the list we have; the next refresh tries again.
+    }
+  }, []);
   useEffect(() => {
-    if (userId == null) return;
-    fetchUsers()
-      .then((data) => setUsers(data.users))
-      .catch(() => {});
-  }, [userId, route.page]);
+    if (userId == null) return undefined;
+    loadFriends();
+    const timer = setInterval(loadFriends, config.FRIENDS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [userId, route.page, loadFriends]);
+
+  const [cameFromMap, setCameFromMap] = useState(false);
 
   const live = useMemo(
     () => messages.map((message) => ({ message, state: liveState(message, serverNow) })),
@@ -63,11 +68,12 @@ function Shell() {
 
   if (!user) return <LoginPage />;
 
-  const open = (id) => navigate("message", String(id));
-  const go = (page) => {
-    if (page === "compose") return startDraft(null);
-    navigate(page);
+  // Remember where a message was opened from, so Back returns there.
+  const open = (id) => {
+    setCameFromMap(route.page === "map");
+    navigate("message", String(id));
   };
+  const openChat = (id) => navigate("chat", String(id));
 
   let page;
   if (route.page === "message") {
@@ -76,51 +82,44 @@ function Shell() {
       <MessagePage
         entry={entry}
         loaded={loaded}
-        onBack={() => (entry ? navigate("chat", String(otherUser(entry.message).id)) : navigate("home"))}
+        onBack={() => (cameFromMap ? navigate("map") : entry ? openChat(otherUser(entry.message).id) : navigate("home"))}
         onChanged={refresh}
-        onReply={(message) => {
-          startDraft({ recipientId: message.sender.id, replyTo: message.id });
-        }}
+        // A reply is written in the chat with that person.
+        onReply={(message) => openChat(message.sender.id)}
       />
     );
-  } else if (route.page === "compose") {
+  } else if (route.page === "chat") {
+    const chat = conversations(live).find((c) => String(c.user.id) === route.param) || null;
+    const friend = friends.find((f) => String(f.id) === route.param) || null;
     page = (
-      <ComposePage
-        key={draftKey}
-        draft={draft}
-        onNeedTicket={() => navigate("profile")}
+      <ChatPage
+        chat={chat}
+        friend={friend}
+        name={friend?.username ?? chat?.user.username ?? ""}
+        onBack={() => navigate("home")}
+        onOpen={open}
+        onProfile={() => navigate("profile")}
         onSent={async (message) => {
-          setDraft(null);
           await refresh();
           open(message.id);
         }}
       />
     );
-  } else if (route.page === "chat") {
-    const chat = conversations(live).find((c) => String(c.user.id) === route.param) || null;
-    const name = chat?.user.username ?? users.find((u) => String(u.id) === route.param)?.username ?? "";
-    page = (
-      <ChatPage
-        chat={chat}
-        name={name}
-        onBack={() => navigate("home")}
-        onOpen={open}
-        onWrite={(body) => startDraft({ recipientId: Number(route.param), body })}
-      />
-    );
+  } else if (route.page === "map") {
+    page = <MapPage live={live} loaded={loaded} onOpen={open} />;
   } else if (route.page === "profile") {
     page = <ProfilePage />;
   } else {
     page = (
       <HomePage
         user={user}
+        friends={friends}
         onProfile={() => navigate("profile")}
         live={live}
         loaded={loaded}
         error={error}
-        onOpen={open}
-        onOpenChat={(id) => navigate("chat", String(id))}
-        onCompose={() => go("compose")}
+        onOpenChat={openChat}
+        onFriendsChanged={loadFriends}
       />
     );
   }
@@ -129,7 +128,7 @@ function Shell() {
     <div className="phone">
       {page}
       {route.page !== "chat" && (
-        <Navbar page={route.page === "message" ? "home" : route.page} onNavigate={go} />
+        <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} />
       )}
     </div>
   );

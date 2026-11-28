@@ -1,7 +1,6 @@
 import Icon from "./Icon.jsx";
 import { useEffect, useRef, useState } from "react";
 import { searchLocations } from "../api/locationApi.js";
-import { QUICK_PLACES } from "../constants.js";
 
 const TYPE_ICON = { STATION: "tram", ADDRESS: "pin", POI: "star" };
 
@@ -82,15 +81,6 @@ export default function PlaceSearch({ label, value, onChange }) {
         </ul>
       )}
       {note && <p className="hint">{note}</p>}
-      {!value && (
-        <div className="chips">
-          {QUICK_PLACES.map((place) => (
-            <button key={place.id} type="button" className="chip" onClick={() => pick(place)}>
-              {place.name}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

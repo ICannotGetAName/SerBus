@@ -1,6 +1,7 @@
 import config from "../config.js";
 import User from "../models/User.js";
 import Message from "../models/Message.js";
+import Friendship from "../models/Friendship.js";
 import { tripOptions, TRANSIT_MODE } from "../services/tripService.js";
 import { liveDelay } from "../services/mvgService.js";
 import { keepOption, takeOption } from "../services/optionStore.js";
@@ -129,6 +130,9 @@ function endpoints(sender, recipient) {
 export async function options(req, res) {
   const recipient = User.findById(Number(req.query.recipientId));
   if (!recipient) return res.status(400).json({ message: "Choose who to send it to" });
+  if (!Friendship.exists(req.user.id, recipient.id)) {
+    return res.status(403).json({ message: `Add ${recipient.username} as a friend first` });
+  }
   const ends = endpoints(req.user, recipient);
   if (ends.message) return res.status(ends.status).json({ message: ends.message });
 

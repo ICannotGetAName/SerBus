@@ -6,6 +6,8 @@ const config = Object.freeze({
   API_BASE_URL: "/api",
   // How often the message list is refreshed from the server.
   POLL_MS: 3000,
+  // How often the friend list is refreshed.
+  FRIENDS_POLL_MS: 8000,
   // How often positions on the map are recomputed.
   TICK_MS: 200,
   // How often the device position is checked again while sharing is on.

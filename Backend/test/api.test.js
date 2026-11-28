@@ -71,6 +71,11 @@ before(async () => {
   // Messages travel between people: anna lives at the main station, ben at Ostbahnhof.
   users.anna = (await call("PATCH", "/users/me", { as: users.anna, body: { home: HBF } })).data.user;
   users.ben = (await call("PATCH", "/users/me", { as: users.ben, body: { home: OST } })).data.user;
+  // anna is friends with ben and clara; ben and clara are not friends with each other.
+  for (const name of ["ben", "clara"]) {
+    const added = await call("POST", "/friends", { as: users.anna, body: { username: name } });
+    assert.equal(added.status, 201);
+  }
 });
 
 after(() => server.close());
@@ -85,12 +90,26 @@ test("login returns the same account the second time", async () => {
 
 test("requests without a login are rejected", async () => {
   assert.equal((await call("GET", "/messages")).status, 401);
-  assert.equal((await call("GET", "/users")).status, 401);
+  assert.equal((await call("GET", "/friends")).status, 401);
 });
 
-test("contact list contains every registered user", async () => {
-  const { data } = await call("GET", "/users", { as: users.anna });
-  assert.deepEqual(data.users.map((u) => u.username), ["anna", "ben", "clara"]);
+test("friends are added by username and the friendship is mutual", async () => {
+  const mine = await call("GET", "/friends", { as: users.anna });
+  assert.deepEqual(mine.data.friends.map((u) => u.username), ["ben", "clara"]);
+  // ben did nothing, but anna added him, so he has her too.
+  const bens = await call("GET", "/friends", { as: users.ben });
+  assert.deepEqual(bens.data.friends.map((u) => u.username), ["anna"]);
+
+  const again = await call("POST", "/friends", { as: users.anna, body: { username: "BEN" } });
+  assert.equal(again.status, 200);
+  assert.equal(again.data.already, true);
+  assert.equal((await call("POST", "/friends", { as: users.anna, body: { username: "nobody" } })).status, 404);
+  assert.equal((await call("POST", "/friends", { as: users.anna, body: { username: "anna" } })).status, 400);
+  assert.equal((await call("POST", "/friends", { as: users.anna, body: {} })).status, 400);
+
+  // Messages only go to friends.
+  const stranger = await call("GET", `/messages/options?recipientId=${users.clara.id}`, { as: users.ben });
+  assert.equal(stranger.status, 403);
 });
 
 test("station search falls back to recorded stations", async () => {
@@ -225,8 +244,8 @@ test("a message travels from the sender's place to the recipient's place", async
   assert.equal(toClara.status, 409);
   const fromClara = await post(users.clara, { ...body, recipientId: users.anna.id });
   assert.equal(fromClara.status, 409);
-  const list = await call("GET", "/users", { as: users.anna });
-  assert.deepEqual(list.data.users.map((u) => u.hasLocation), [true, true, false]);
+  const list = await call("GET", "/friends", { as: users.anna });
+  assert.deepEqual(list.data.friends.map((u) => u.hasLocation), [true, false]);
   assert.ok(!JSON.stringify(list.data).includes("lat"));
 
   // A shared position wins over the chosen address; turning it off falls back.

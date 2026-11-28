@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
+import RouteSheet from "../components/RouteSheet.jsx";
+import MessagePeek from "../components/MessagePeek.jsx";
 import { MODE_BY_ID } from "../constants.js";
 import { clockTime, untilText } from "../utils/format.js";
 import { statusText } from "../utils/trip.js";
@@ -7,7 +9,7 @@ import { shownAt } from "../utils/chat.js";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
-// One bubble. Tapping it opens the trip on the map.
+// One bubble. Tapping it opens a small preview of its trip right underneath.
 function Bubble({ message, state, onOpen }) {
   const mine = message.direction === "out";
   const mode = MODE_BY_ID[message.mode];
@@ -43,8 +45,12 @@ function Bubble({ message, state, onOpen }) {
 }
 
 // Every message exchanged with one person, as chat bubbles.
-export default function ChatPage({ chat, name, onBack, onOpen, onWrite }) {
+export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile }) {
   const [text, setText] = useState("");
+  // The text being sent while its route is chosen; null when the sheet is closed.
+  const [sending, setSending] = useState(null);
+  // The message whose trip preview is open, if any.
+  const [peekId, setPeekId] = useState(null);
   const end = useRef(null);
   const entries = chat?.entries ?? [];
 
@@ -55,7 +61,7 @@ export default function ChatPage({ chat, name, onBack, onOpen, onWrite }) {
 
   const submit = (e) => {
     e.preventDefault();
-    onWrite(text.trim());
+    if (text.trim() && friend) setSending(text.trim());
   };
 
   let lastDay = "";
@@ -68,7 +74,8 @@ export default function ChatPage({ chat, name, onBack, onOpen, onWrite }) {
       </header>
 
       <section className="chat">
-        {entries.length === 0 && <p className="empty">No messages with {name} yet. Send the first one.</p>}
+        {!friend && <p className="empty">{name ? `${name} is not in your friends. Add them from the chat list to write.` : "This chat does not exist."}</p>}
+        {friend && entries.length === 0 && <p className="empty">No messages with {name} yet. Write the first one below.</p>}
         {entries.map(({ message, state }) => {
           const day = dayFormat.format(new Date(shownAt(message)));
           const showDay = day !== lastDay;
@@ -76,7 +83,12 @@ export default function ChatPage({ chat, name, onBack, onOpen, onWrite }) {
           return (
             <div key={message.id}>
               {showDay && <p className="chat__day">{day}</p>}
-              <Bubble message={message} state={state} onOpen={onOpen} />
+              <Bubble
+                message={message}
+                state={state}
+                onOpen={(id) => setPeekId((open) => (open === id ? null : id))}
+              />
+              {peekId === message.id && <MessagePeek entry={{ message, state }} onOpen={onOpen} />}
             </div>
           );
         })}
@@ -91,11 +103,26 @@ export default function ChatPage({ chat, name, onBack, onOpen, onWrite }) {
           onChange={(e) => setText(e.target.value)}
           placeholder="Message"
           aria-label="Message"
+          disabled={!friend}
         />
-        <button type="submit" className="chatbar__send" aria-label="Choose how it travels">
+        <button type="submit" className="chatbar__send" aria-label="Choose how it travels" disabled={!friend || !text.trim()}>
           <Icon name="send" size={20} />
         </button>
       </form>
+
+      {sending && (
+        <RouteSheet
+          friend={friend}
+          body={sending}
+          onClose={() => setSending(null)}
+          onProfile={onProfile}
+          onSent={(message) => {
+            setSending(null);
+            setText("");
+            onSent(message);
+          }}
+        />
+      )}
     </main>
   );
 }
