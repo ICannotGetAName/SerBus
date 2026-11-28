@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 76" role="img" aria-label="S-Bahn train" style="--paper:#fffaf0;--accent:#6288ad;--ink:#283b51">
+  <path d="M6 4.5 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2q1.7 0 2.1 1.8 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2q0 1.7-1.8 2.1 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2q-1.8 0-2.1-1.8 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2Q4 4.7 6 4.5Z" fill="#fffaf0" stroke="#283b51" stroke-opacity=".68" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="m11.6 11.9 60.7-.4.6 52.5-61.2.6Z" fill="#caddf4"/>
+  <g stroke="#283b51" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(3 42 40)">
+      <path d="m23 61 12-10m25 10-12-10m-20 8 26-.2" fill="none"/>
+      <path d="M23 42c-.5-6-1-13 2-18 2-4 6-5 15-5 10-.5 17 .5 19 6 2 6 2.5 17-.5 24-1.7 3.8-6 6-10 6l-16 .2c-7.4 0-10-6.3-9.5-13.2Z" fill="var(--accent)"/>
+      <path d="m28 30 27-.6q1 1 1 7l-.5 3q-12 2-28 0-.5-5 .5-9.4Z" fill="var(--paper)"/><path d="m41 30-.2 10" stroke-width="1.6"/>
+      <path d="M34 48q8 3 16-.5M33 54l-1 2m18-2 1 2" fill="none"/>
+      <rect x="31" y="21.7" width="19" height="6.8" rx="2" fill="var(--ink)" stroke="none"/><path d="m44 23-5 .1q-2.3.8.4 1.6l2.2.5q2.5.7-.2 1.1h-4" stroke="var(--paper)" stroke-width="1.15" fill="none"/>
+      <path d="m27 44 4 1m20-.3 4-1" stroke="var(--paper)" stroke-width="2.7"/>
+    </g>
+    <path d="m64 29 2.3-4m.4 8 4-2.3" fill="none" stroke-width="1.6"/>
+  </g>
+</svg>

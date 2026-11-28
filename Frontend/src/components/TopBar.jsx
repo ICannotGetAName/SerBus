@@ -1,23 +1,20 @@
-import Icon from "./Icon.jsx";
 import { clockTime } from "../utils/format.js";
+import { useNow } from "../utils/hooks.js";
 
-// A bar that stays at the top of every screen with who is logged in,
-// whether they have a ticket, where they are and the time in Munich.
-export default function TopBar({ user, now }) {
+export default function TopBar() {
+  const now = useNow(10000);
   return (
-    <header className="v2top">
-      <span className="v2avatar">{user.username.slice(0, 1).toUpperCase()}</span>
-      <span className="v2top__who">
-        <span className="v2top__line">
-          <strong>{user.username}</strong>
-          <span className={user.hasTicket ? "v2pill v2pill--blue" : "v2pill v2pill--green"}>
-            {user.hasTicket ? "D-Ticket" : "Walk, bike, car"}
-          </span>
-        </span>
-        <span className="v2top__sub">
-          <Icon name="pin" size={11} /> {user.location ? user.location.name : "No location"} · {clockTime(now)}
-        </span>
-      </span>
-    </header>
+    <div className="statusbar" aria-hidden="true">
+      <span>{clockTime(now)}</span>
+      <span className="island" />
+      <svg width="47" height="12" viewBox="0 0 47 12">
+        <path d="M0 11V8h3v3h1V6h3v5h1V3h3v8h1V1h3v10z" fill="currentColor" />
+        <path d="M18 3Q23-1 28 3m-9 2q4-3 8 0m-6 2q2-2 4 0" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="23" cy="9" r="1" />
+        <rect x="31" y="2" width="13" height="8" rx="2" fill="none" stroke="currentColor" />
+        <rect x="33" y="4" width="9" height="4" rx="1" />
+        <path d="M46 4v4" stroke="currentColor" />
+      </svg>
+    </div>
   );
 }

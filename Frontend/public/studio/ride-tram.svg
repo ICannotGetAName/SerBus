@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 76" role="img" aria-label="Munich tram" style="--paper:#fffaf0;--accent:#4d85d0;--ink:#173963">
+  <path d="M6 4.5 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2q1.7 0 2.1 1.8 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2q0 1.7-1.8 2.1 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2q-1.8 0-2.1-1.8 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2Q4 4.7 6 4.5Z" fill="#fffaf0" stroke="#173963" stroke-opacity=".68" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="m11.6 11.9 60.7-.4.6 52.5-61.2.6Z" fill="#dae7fa"/>
+  <g stroke="#173963" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-6 43 39)">
+      <g fill="none"><path d="m26 57 33-2m-36 6 40-3" opacity=".6"/><path d="m36 24-3-4 9-5 7 4-6 5m-5-10 14-1"/></g>
+      <path d="m24 29 23-3 12 3q3 1 3 4l-1 16q0 4-5 5l-12 2-20-4q-2 0-2-4l1-16q0-2 1-3Z" fill="var(--accent)"/>
+      <path d="m46 28-1 25" fill="none"/>
+      <path d="m26 32 7-1-.2 9-7 0Zm9-.9 7.5-.9-.3 9.8-7.4.2Zm14-.7 9 2-.4 8.4-9.8-.7Z" fill="var(--paper)" stroke-width="1.45"/>
+      <path d="m24 45 19 .8m4 .2 13 1" stroke="var(--paper)" stroke-width="2.5"/>
+      <path d="M27 53v2m11-1v2m14-2v2" stroke-width="3"/><circle cx="57" cy="49.5" r="1.55" stroke="none" fill="var(--paper)"/>
+    </g>
+    <path d="m13 40 5-1m-6 5 5-.7" fill="none" stroke-width="1.5"/>
+  </g>
+</svg>

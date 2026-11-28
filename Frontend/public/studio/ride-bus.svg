@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 76" role="img" aria-label="City bus" style="--paper:#fffaf0;--accent:#77adba;--ink:#264f5f">
+  <path d="M6 4.5 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2 h2.7q2.15 4.1 4.3 0h2q1.7 0 2.1 1.8 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2 v2.7q-4.1 2.15 0 4.3v2q0 1.7-1.8 2.1 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2 h-2.7q-2.15-4.1-4.3 0h-2q-1.8 0-2.1-1.8 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2 v-2.7q4.1-2.15 0-4.3v-2Q4 4.7 6 4.5Z" fill="#fffaf0" stroke="#264f5f" stroke-opacity=".68" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="m11.6 11.9 60.7-.4.6 52.5-61.2.6Z" fill="#dbeef0"/>
+  <g transform="rotate(-4 42 39)" stroke="#264f5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 32q0-6 7-6h29q5 0 7 5l4 11v8H19z" fill="var(--accent)"/>
+    <path d="M23 31h9v11h-9zm13 0h9v11h-9zm13 0h8l4 11H49z" fill="var(--paper)" stroke-width="1.4"/>
+    <path d="M20 45h44" stroke="var(--paper)" stroke-width="2"/>
+    <circle cx="29" cy="51" r="4.5" fill="#264f5f"/><circle cx="56" cy="51" r="4.5" fill="#264f5f"/>
+    <path d="M28 51h2m25 0h2" stroke="#fffaf0" stroke-width="1.6"/>
+    <path d="m14 38 3-.2m-5 5 5-.2" fill="none" stroke-width="1.5"/>
+  </g>
+</svg>

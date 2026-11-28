@@ -1,6 +1,6 @@
 // All frontend settings live in this single module (no .env files).
 const config = Object.freeze({
-  APP_NAME: "Serbus",
+  APP_NAME: "SerBus",
   // Relative, so the app works from any address: localhost, a phone on the
   // same network, or a deployment. In development Vite passes /api on.
   API_BASE_URL: "/api",

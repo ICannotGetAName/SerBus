@@ -1,5 +1,6 @@
 import IconButton from "../components/IconButton.jsx";
 import Icon from "../components/Icon.jsx";
+import Avatar from "../components/Avatar.jsx";
 import { useMemo, useState } from "react";
 import MapView from "../components/MapView.jsx";
 import Journey from "../components/Journey.jsx";
@@ -38,7 +39,7 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
   const incoming = message.direction === "in";
   const other = incoming ? message.sender.username : message.recipient.username;
   const mode = MODE_BY_ID[message.mode];
-  const canDelay = message.demo && !state.arrived && message.legs.some((leg) => leg.transit);
+  const canDelay = message.demo && !state.arrived && message.legs.slice(state.legIndex).some((leg) => leg.transit);
 
   const makeLate = async () => {
     setBusy(true);
@@ -57,9 +58,7 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
     <main className="page page--message">
       <header className="topbar">
         <IconButton icon="back" label="Back" size={26} onClick={onBack} />
-        <span className="topbar__title">
-<strong>{other}</strong>
-        </span>
+        <div className="journey-addressee"><Avatar name={other} /><strong>{other}</strong></div>
         <Icon className="topbar__mode" name={mode?.icon} size={22} />
       </header>
 
@@ -71,10 +70,10 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
         <div className={state.arrived ? "status status--arrived" : state.status === "held" ? "status status--held" : "status"}>
           <p className="status__line">{statusText(state)}</p>
           {state.arrived ? (
-            <p className="status__sub">{clockTime(state.eta)}</p>
+            <p className="status__sub">{clockTime(message.arrivesAt)}</p>
           ) : (
             <p className="status__sub">
-              {clockTime(state.eta)} · {untilText(state.realRemainingMs)}
+              ETA {clockTime(message.arrivesAt)} · {untilText(state.realRemainingMs)}
             </p>
           )}
           {state.delayMin > 0 && (
@@ -120,11 +119,11 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
           </button>
         )}
 
-        <SouvenirCollection finds={state.finds} enabled={message.souvenirCategories?.length > 0} arrived={state.arrived} />
+        <SouvenirCollection finds={state.finds} enabled={message.souvenirCategories?.length > 0} />
 
         <Journey legs={message.legs} activeIndex={state.legIndex} arrived={state.arrived} />
         {message.recorded && (
-          <p className="hint">Recorded timetable</p>
+          <p className="hint">{message.legs.some((leg) => leg.transit) ? "Recorded timetable" : "Approximate route"}</p>
         )}
       </section>
     </main>

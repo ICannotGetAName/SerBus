@@ -1,30 +1,22 @@
-import { useMemo } from "react";
-import MapView from "./MapView.jsx";
-import IconButton from "./IconButton.jsx";
+import LetterMap from "./LetterMap.jsx";
+import Icon from "./Icon.jsx";
 import SouvenirCollection from "./SouvenirCollection.jsx";
-import { statusText } from "../utils/trip.js";
+import { kindStyle } from "../constants.js";
 
-// A small preview of one message's trip. It opens right under the bubble in
-// the chat and pushes the messages below it down.
 export default function MessagePeek({ entry, onOpen }) {
   const { message, state } = entry;
-  const items = useMemo(
-    () => [{ id: message.id, legs: message.legs, lat: state.lat, lon: state.lon, kind: state.kind, version: message.reroutes, status: state.status, finds: state.finds }],
-    [message, state]
-  );
-
+  const transit = message.legs.filter((leg) => leg.transit);
+  const first = transit[0] || message.legs[0];
+  const ride = transit.length ? transit.map((leg) => leg.label).join(" → ") : first.label;
   return (
-    <div className={message.direction === "out" ? "peek peek--out" : "peek"}>
-      <div className="map-wrap map-wrap--preview">
-        <MapView items={items} selectedId={message.id} fitKey={`${message.id}.${message.reroutes}`} />
-      </div>
-      <div className="peek__text">
-        <p className="peek__status">{statusText(state)}</p>
-        <SouvenirCollection finds={state.finds} enabled={message.souvenirCategories?.length > 0} arrived={state.arrived} />
-      </div>
-      <span className="peek__open">
-        <IconButton icon="expand" label="Open the whole trip" tone="solid" size={18} onClick={() => onOpen(message.id)} />
-      </span>
-    </div>
+    <section className="inline-journey" aria-label="Letter journey">
+      <header className="inline-journey__head">
+        <span><Icon name={kindStyle(first.kind).icon} size={15} />{ride}</span>
+        <button type="button" aria-label="Open trip details" title="Open trip details" onClick={() => onOpen(message.id)}><Icon name="expand" size={16} /></button>
+      </header>
+      <div className="inline-journey__map"><LetterMap entry={entry} /></div>
+      <div className="inline-journey__stops"><b>{message.originName}</b><span aria-hidden="true">→</span><b>{message.destName}</b></div>
+      <SouvenirCollection finds={state.finds} enabled={message.souvenirCategories?.length > 0} />
+    </section>
   );
 }

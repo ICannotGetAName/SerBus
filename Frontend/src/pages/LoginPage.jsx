@@ -1,7 +1,6 @@
-import Icon from "../components/Icon.jsx";
 import { useState } from "react";
-import config from "../config.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import "../styles/accounts.css";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -9,8 +8,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  async function submit(event) {
+    event.preventDefault();
+    if (busy || !username.trim()) return;
     setBusy(true);
     setError("");
     try {
@@ -19,31 +19,31 @@ export default function LoginPage() {
       setError(err.message);
       setBusy(false);
     }
-  };
+  }
 
   return (
-    <main className="login">
-      <div className="login__hero"><Icon name="tram" size={52} /><Icon name="mail" size={52} /></div>
-      <h1 className="login__title">{config.APP_NAME}</h1>
-      <p className="login__tagline">
-        Messages that take the scenic route.
-      </p>
-      <form className="login__form" onSubmit={submit}>
-        <input
-          id="username"
-          className="input"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Username"
-          aria-label="Username"
-          autoComplete="username"
-          autoCapitalize="none"
-          autoFocus
-        />
-        {error && <p className="error">{error}</p>}
-        <button className="button" type="submit" disabled={busy || username.trim().length < 2}>
-          {busy ? "…" : "Get on board"}
+    <main className="page account-login">
+      <header className="postcard-cover">
+        <figure className="login-postcard">
+          <img src="/studio/db-letter-postcard.jpg" width="1080" height="540"
+            alt="A DB train carries an envelope past Munich’s Frauenkirche." />
+          <figcaption>
+            <span className="postcard-wordmark">SerBus<span>.</span></span>
+            <span className="postcard-tagline">Letters on<br />Munich transit.</span>
+          </figcaption>
+        </figure>
+      </header>
+      <form className="account-login-form" onSubmit={submit}>
+        <h1>Log in</h1>
+        <label htmlFor="username">Username</label>
+        <input id="username" value={username} onChange={(e) => setUsername(e.target.value)}
+          placeholder="Your username" autoComplete="username" autoCapitalize="none"
+          spellCheck={false} maxLength={20} required />
+        {error && <p role="alert" className="account-error">{error}</p>}
+        <button className="account-login-submit" type="submit" disabled={busy || username.trim().length < 2}>
+          {busy ? "Logging in…" : "Log in"} <span aria-hidden="true">→</span>
         </button>
+        <p className="account-login-note">Use a demo username, or create one by logging in.</p>
       </form>
     </main>
   );

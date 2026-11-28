@@ -9,38 +9,62 @@ const GPS_KEY = "serbus.gps";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => storedUser());
+  const accountVersion = useRef(0);
+  const profileQueue = useRef(Promise.resolve());
 
-  const save = useCallback((next) => {
-    storeUser(next);
+  const save = useCallback((next, rememberLogin = false) => {
+    storeUser(next, rememberLogin);
     setUser(next);
   }, []);
 
   // The stored account may no longer exist (for example after a re-seed).
   useEffect(() => {
-    if (!storedUser()) return;
+    const previous = storedUser();
+    if (!previous) return;
+    const version = accountVersion.current;
+    let active = true;
+    const isCurrent = () => active && accountVersion.current === version && storedUser()?.id === previous.id;
     userApi
       .fetchMe()
-      .then((data) => save(data.user))
+      .then((data) => {
+        if (isCurrent()) save(data.user.username === previous.username ? data.user : null);
+      })
       .catch((err) => {
-        if (err.status === 401) save(null);
+        if (err.status === 401 && isCurrent()) save(null);
       });
+    return () => { active = false; };
   }, [save]);
 
   const login = useCallback(
     async (username) => {
+      const version = ++accountVersion.current;
       const data = await authApi.login(username);
-      save(data.user);
+      if (version === accountVersion.current) save(data.user, true);
       return data;
     },
     [save]
   );
 
-  const logout = useCallback(() => save(null), [save]);
+  const logout = useCallback(() => {
+    accountVersion.current += 1;
+    save(null);
+    window.location.hash = "/home";
+  }, [save]);
 
   const updateProfile = useCallback(
-    async (patch) => {
-      const data = await userApi.updateMe(patch);
-      save(data.user);
+    (patch) => {
+      const version = accountVersion.current;
+      const id = storedUser()?.id;
+      const isCurrent = () => id != null && version === accountVersion.current && id === storedUser()?.id;
+      // A GPS lookup may finish after a ticket toggle or a logout. Apply changes
+      // in order and keep the response attached to the account that requested it.
+      const next = profileQueue.current.then(async () => {
+        if (!isCurrent()) return;
+        const data = await userApi.updateMe(patch);
+        if (isCurrent()) save(data.user);
+      });
+      profileQueue.current = next.catch(() => {});
+      return next;
     },
     [save]
   );
@@ -61,6 +85,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (userId == null) return undefined;
     let stopped = false;
+    lastSent.current = null;
     const stopSharing = (status) => {
       if (stopped) return;
       setGpsStatus(status);

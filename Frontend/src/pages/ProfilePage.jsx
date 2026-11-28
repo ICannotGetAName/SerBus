@@ -1,163 +1,125 @@
-import { useMemo, useState } from "react";
-import { pathLengthM } from "@shared/tripEngine.js";
+import { useState } from "react";
+import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
 import PlaceSearch from "../components/PlaceSearch.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
+import "../styles/accounts.css";
 
-// Shown under the GPS switch only when GPS is wanted but not working.
 const GPS_NOTE = {
   asking: "Asking your device…",
-  denied: "Not allowed by the browser",
-  unavailable: "Needs https",
-  off: "Your preferred address is used",
+  denied: "Permission denied. Using your preferred stop.",
+  unavailable: "Position unavailable. Using your preferred stop.",
 };
 
-// The sample design's scoring: grams of CO2 a message "saves" and the green
-// points it earns per kilometre. Walking and cycling count double; a car earns nothing.
-const ECO = { WALK: [180, 40], BIKE: [180, 40], CAR: [0, 0] };
-const ECO_TRANSIT = [140, 10];
-
-function Switch({ on, onChange, label, disabled }) {
+function Deutschlandticket({ active, busy, onChange }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      className={on ? "me-switch me-switch--on" : "me-switch"}
-      onClick={() => onChange(!on)}
-    >
-      <span />
-    </button>
+    <section className="profile-ticket" aria-labelledby="pass-name">
+      <div className="profile-ticket-face">
+        <svg className="profile-ticket-lines" aria-hidden="true" viewBox="0 0 250 104" fill="none">
+          <g stroke="currentColor" strokeWidth="1.5">
+            <path d="M15 120 119 16h34l40 40h66M32 122l96-96h20l40 40h71M49 124l88-88h6l40 40h76" />
+          </g>
+          <g fill="currentColor"><circle cx="107" cy="28" r="2.8"/><circle cx="173" cy="60" r="2.8"/><circle cx="218" cy="76" r="2.8"/></g>
+        </svg>
+        <h3 id="pass-name">Deutschlandticket</h3>
+        <div className="profile-ticket-modes"><Icon name="tram" size={16} /> Tram · S-Bahn</div>
+      </div>
+      <label className="profile-ticket-control">
+        <span>I have a Deutschlandticket</span>
+        <input type="checkbox" role="switch" className="profile-switch" checked={active}
+          disabled={busy} onChange={(e) => onChange(e.target.checked)} />
+      </label>
+    </section>
   );
 }
 
-// The profile screen, laid out like the sample design: who you are, the
-// Deutschlandticket as a card, where you are, your eco impact, and the delay
-// your messages have sat through.
+function GreenStamps({ live }) {
+  const editions = [
+    { mode: "WALK", label: "On foot" },
+    { mode: "BIKE", label: "By bike" },
+  ];
+  const counts = { WALK: 0, BIKE: 0 };
+  for (const { message, state } of live) {
+    if (message.direction === "out" && state.arrived && Object.hasOwn(counts, message.mode)) {
+      counts[message.mode] += 1;
+    }
+  }
+  return (
+    <section className="profile-album" aria-labelledby="stamp-heading">
+      <header><h3 id="stamp-heading">Green stamps</h3><span><strong>{counts.WALK + counts.BIKE}</strong> earned</span></header>
+      <dl className="profile-stamps">
+        {editions.map(({ mode, label }) => (
+          <div key={mode} className="profile-stamp" data-mode={mode.toLowerCase()} data-collected={counts[mode] > 0}>
+            <dt><img src={`/studio/stamp-${mode.toLowerCase()}.svg`} width="168" height="88" alt="" /><span>{label}</span></dt>
+            <dd><span aria-hidden="true">× </span>{counts[mode]}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 export default function ProfilePage({ live = [] }) {
-  const { user, setTicket, updateProfile, gpsWanted, gpsStatus, setGpsEnabled, logout } = useAuth();
+  const { user, logout, updateProfile, setTicket, gpsWanted, gpsStatus, setGpsEnabled } = useAuth();
+  const [editingStop, setEditingStop] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const run = async (action) => {
+  async function save(action) {
     setBusy(true);
     setError("");
     try {
       await action();
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     } finally {
       setBusy(false);
     }
-  };
+  }
 
-  // Counted from the messages that have arrived: the ones I sent earn the
-  // eco score, and every late one adds to the delay survived.
-  const stats = useMemo(() => {
-    let grams = 0;
-    let points = 0;
-    let delay = 0;
-    for (const { message, state } of live) {
-      if (!state.arrived) continue;
-      delay += state.delayMin;
-      if (message.direction !== "out") continue;
-      for (const leg of message.legs) {
-        const [g, p] = ECO[leg.kind] ?? ECO_TRANSIT;
-        const km = pathLengthM(leg.path) / 1000;
-        grams += km * g;
-        points += km * p;
-      }
-    }
-    return { kg: (grams / 1000).toFixed(1), points: Math.round(points), delay };
-  }, [live]);
-  const rank = stats.points >= 500 ? "Munich Climate Hero" : stats.points >= 200 ? "MVG Eco Rider" : "Isar Walker";
+  async function changeStop(home) {
+    if (await save(() => updateProfile({ home }))) setEditingStop(false);
+  }
 
   return (
-    <main className="page me">
-      <section className="me-card me-head">
-        <span className="me-head__avatar" aria-hidden="true">{user.username.slice(0, 1).toUpperCase()}</span>
-        <div>
-          <h2 className="me-head__name">{user.username}</h2>
-          <span className="me-chip">
-            <Icon name="pin" size={11} /> {user.location ? user.location.name : "No location set"}
+    <main className="page account-page hf-profile">
+      <header className="account-heading profile-heading">
+        <h2>Profile</h2>
+        <div className="profile-identity">
+          <span><b>{user.username}</b><small>Munich</small></span>
+          <Avatar name={user.username} />
+        </div>
+      </header>
+      <Deutschlandticket active={user.hasTicket} busy={busy} onChange={(on) => save(() => setTicket(on))} />
+      <GreenStamps live={live} />
+      <section className="profile-settings" aria-labelledby="delivery-heading">
+        <h3 id="delivery-heading">Delivery settings</h3>
+        <label className="profile-setting">
+          <Icon name="pin" size={18} />
+          <span className="profile-setting-copy"><b>Use my GPS position</b>
+            {gpsWanted && GPS_NOTE[gpsStatus] && <small>{GPS_NOTE[gpsStatus]}</small>}
           </span>
-        </div>
+          <input className="profile-switch" type="checkbox" role="switch" checked={gpsWanted}
+            aria-label="Use my GPS position" onChange={(e) => setGpsEnabled(e.target.checked)} />
+        </label>
+        <label className="profile-setting">
+          <Icon name="users" size={18} />
+          <span className="profile-setting-copy"><b>Show my avatar on friends’ maps</b></span>
+          <input className="profile-switch" type="checkbox" role="switch" checked={user.onMap}
+            disabled={busy} onChange={(e) => { const onMap = e.target.checked; save(() => updateProfile({ onMap })); }} />
+        </label>
+        <button type="button" className="profile-setting" aria-expanded={editingStop}
+          onClick={() => setEditingStop((current) => !current)}>
+          <Icon name="tram" size={18} />
+          <span className="profile-setting-copy"><b>Preferred stop</b><small>{user.home?.name || "Choose a station or address"}</small></span>
+          <Icon name="chevron" size={15} />
+        </button>
+        {editingStop && <PlaceSearch label="Preferred stop or address" value={user.home} onChange={changeStop} disabled={busy} />}
       </section>
-
-      <section className="me-card me-ticket">
-        <div className="me-ticket__face">
-          <div className="me-ticket__row">
-            <span className="me-ticket__title">Deutschlandticket</span>
-            <span className="me-ticket__tag">MVV / DB</span>
-          </div>
-          <div className="me-ticket__row me-ticket__row--low">
-            <span className="me-ticket__chip" aria-hidden="true"><i /><i /><i /></span>
-            <span className="me-ticket__valid">Valid across all Munich Transit</span>
-          </div>
-        </div>
-        <div className="me-row">
-          <div>
-            <div className="me-row__title">I have a Deutschlandticket</div>
-            <div className="me-row__sub">Unlocks U-Bahn, Tram, Bus &amp; S-Bahn</div>
-          </div>
-          <Switch on={user.hasTicket} onChange={(on) => run(() => setTicket(on))} label="I have a Deutschlandticket" disabled={busy} />
-        </div>
-      </section>
-
-      <section className="me-card">
-        <div className="me-row me-row--flush">
-          <div>
-            <div className="me-row__title">Use my GPS position</div>
-            <div className="me-row__sub">{gpsStatus === "on" ? user.gps?.name ?? "Position shared" : GPS_NOTE[gpsStatus]}</div>
-          </div>
-          <Switch on={gpsWanted} onChange={setGpsEnabled} label="Use my GPS position" />
-        </div>
-        <div className="me-row me-row--flush">
-          <div>
-            <div className="me-row__title">Show me on friends&rsquo; maps</div>
-            <div className="me-row__sub">Friends see your pin on their map</div>
-          </div>
-          <Switch on={user.onMap} onChange={(on) => run(() => updateProfile({ onMap: on }))} label="Show me on friends' maps" disabled={busy} />
-        </div>
-        <PlaceSearch label="Preferred address" value={user.home} onChange={(place) => run(() => updateProfile({ home: place }))} />
-      </section>
-
-      <section className="me-card">
-        <div className="me-row me-row--flush me-row--top">
-          <span className="me-row__title">Eco Impact</span>
-          <span className="v2pill v2pill--blue"><Icon name="star" size={11} filled /> {rank}</span>
-        </div>
-        <div className="me-stats">
-          <div className="me-stat me-stat--green">
-            <span className="me-stat__icon"><Icon name="leaf" size={24} /></span>
-            <div>
-              <div className="me-stat__value">{stats.kg} <small>kg</small></div>
-              <div className="me-stat__label">CO₂ Saved</div>
-            </div>
-          </div>
-          <div className="me-stat me-stat--blue">
-            <span className="me-stat__icon"><Icon name="star" size={24} filled /></span>
-            <div>
-              <div className="me-stat__value">{stats.points}</div>
-              <div className="me-stat__label">Green Pts</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="me-card me-delay">
-        <div>
-          <div className="me-row__title me-row__title--soft">Total Delay Survived</div>
-          <div className="me-delay__value">{stats.delay} min</div>
-          <div className="me-row__sub">Turning Stammstrecke pain into smiles</div>
-        </div>
-        <span className="me-delay__icon"><Icon name="clock" size={32} /></span>
-      </section>
-
-      {error && <p className="error">{error}</p>}
-      <button type="button" className="me-switch-user" onClick={logout}>Switch User</button>
+      {error && <p className="account-error" role="alert">{error}</p>}
+      <button type="button" className="profile-logout" onClick={logout}><Icon name="logout" size={16} /> Log out</button>
     </main>
   );
 }

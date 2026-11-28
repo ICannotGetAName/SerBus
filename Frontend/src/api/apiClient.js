@@ -4,15 +4,30 @@ const STORAGE_KEY = "serbus.user";
 
 export function storedUser() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY));
+    let saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved === null) {
+      // A fresh tab starts with the last login. After that this tab owns its identity.
+      saved = localStorage.getItem(STORAGE_KEY) ?? "null";
+      sessionStorage.setItem(STORAGE_KEY, saved);
+    }
+    return JSON.parse(saved);
   } catch {
     return null;
   }
 }
 
-export function storeUser(user) {
-  if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  else localStorage.removeItem(STORAGE_KEY);
+export function storeUser(user, rememberLogin = false) {
+  const previousId = storedUser()?.id;
+  const serialized = JSON.stringify(user);
+  sessionStorage.setItem(STORAGE_KEY, serialized);
+  let rememberedId;
+  try {
+    rememberedId = JSON.parse(localStorage.getItem(STORAGE_KEY))?.id;
+  } catch { /* The next explicit login replaces an invalid saved account. */ }
+  if (rememberLogin || (previousId != null && previousId === rememberedId)) {
+    if (user) localStorage.setItem(STORAGE_KEY, serialized);
+    else localStorage.removeItem(STORAGE_KEY);
+  }
 }
 
 export class ApiError extends Error {

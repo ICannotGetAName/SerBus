@@ -1,126 +1,70 @@
-import { useMemo, useState } from "react";
+import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
-import { untilText } from "../utils/format.js";
-import { conversations } from "../utils/chat.js";
+import LetterMap from "../components/LetterMap.jsx";
+import { clockTime } from "../utils/format.js";
+import { conversations, shownAt } from "../utils/chat.js";
+import { kindStyle } from "../constants.js";
+import "../styles/chat-home.css";
 
-// The lines a message rides on, or how it travels otherwise.
-function rideLabel(entry) {
-  return entry.state.arrived ? "" : entry.state.label;
+function TransitStrip({ entries, onTrack }) {
+  const newest = entries.reduce((best, entry) => !best || entry.message.createdAt > best.message.createdAt ? entry : best, null);
+  if (!newest) return null;
+  const { message, state } = newest;
+  const ride = message.legs.find((leg) => leg.transit) ?? message.legs[0];
+  return (
+    <section className="hf-transit-strip" aria-label="Latest outgoing letter">
+      <button className="hf-transit-copy" type="button" onClick={() => onTrack(message.id)}
+        aria-label={`Track your letter to ${message.recipient.username}`}>
+        <strong>Your letter to {message.recipient.username} <span>is on its way</span></strong>
+        <span className="hf-transit-meta">
+          <span className="hf-transit-mode"><Icon name={kindStyle(ride.kind).icon} size={14} />{ride.label}</span>
+          <span className="hf-transit-eta">ETA <b>{clockTime(message.arrivesAt)}</b></span>
+          {state.delayMin > 0 && <small>+{state.delayMin} min</small>}
+          {entries.length > 1 && <span>+{entries.length - 1} more</span>}
+        </span>
+      </button>
+      <div className="hf-transit-map"><LetterMap entry={newest} thumbnail /></div>
+    </section>
+  );
 }
 
-// The chat list, laid out like the sample design: a header with a "+" to
-// start a chat, then one card per friend with what their latest message is doing.
-export default function HomePage({ user, friends, live, incoming = {}, loaded, error, onOpenChat, onProfile, onFriends }) {
-  const [picking, setPicking] = useState(false);
-
-  // Chats with messages first, newest on top; then friends not written to yet.
-  const rows = useMemo(() => {
-    const chats = conversations(live);
-    const chatting = new Set(chats.map((c) => c.user.id));
-    const quiet = friends.filter((f) => !chatting.has(f.id)).map((f) => ({ user: f, entries: [], last: null, onTheWay: 0, unread: 0 }));
-    return [...chats, ...quiet];
-  }, [live, friends]);
-
+export default function HomePage({ user, friends, live, incoming = {}, loaded, error, onOpenChat, onCompose, onTrack, onProfile, onFriends }) {
+  const rows = conversations(live);
+  const known = new Set(rows.map((row) => row.user.id));
+  // A first incoming letter has a sender/count only; it has no message record yet.
+  for (const friend of friends) {
+    if (incoming[friend.id] && !known.has(friend.id)) rows.unshift({ user: friend, last: null, unread: 0 });
+  }
+  const travelling = live.filter(({ message, state }) => message.direction === "out" && !state.arrived);
   return (
-    <main className="page chats">
-      <div className="chats__head">
-        <div>
-          <h2 className="chats__title">Chats</h2>
-          <p className="chats__sub">Tap a friend to view history or send a transit note</p>
-        </div>
-        <button
-          type="button"
-          className="chats__plus"
-          title="New transit message"
-          aria-label="New transit message"
-          aria-expanded={picking}
-          onClick={() => setPicking((open) => !open)}
-        >
-          <Icon name="plus" size={20} />
-        </button>
-      </div>
-
-      {picking && (
-        <section className="picker">
-          <div className="picker__head">
-            <span className="picker__title">Start new transit chat</span>
-            <button type="button" className="picker__close" aria-label="Close" onClick={() => setPicking(false)}>
-              <Icon name="x" size={16} />
-            </button>
-          </div>
-          {friends.length === 0 ? (
-            <button type="button" className="me-switch-user" onClick={onFriends}>Add a friend first</button>
-          ) : (
-            <div className="picker__grid">
-              {friends.map((friend) => (
-                <button key={friend.id} type="button" className="picker__friend" onClick={() => onOpenChat(friend.id)}>
-                  <span className="picker__face">{friend.username.slice(0, 1).toUpperCase()}</span>
-                  <span>{friend.username}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {error && <p className="error">{error}</p>}
-      {!user.location && (
-        <button type="button" className="notice" onClick={onProfile}>
-          <strong>Set where you are</strong>
-        </button>
-      )}
-      {loaded && rows.length === 0 && (
-        <button type="button" className="me-switch-user" onClick={onFriends}>Add a friend</button>
-      )}
-
-      <div className="chats__rows">
-        {rows.map(({ user: other, entries, last, onTheWay, unread }) => {
-          const delivered = entries.length - onTheWay;
+    <main className="page hf-home hf-chat">
+      <header className="hf-page-title">
+        <h2>Chat</h2>
+        <button type="button" className="hf-write" onClick={onCompose}><Icon name="write" size={16} />Write a message</button>
+      </header>
+      {!user.location && <button type="button" className="hf-notice" onClick={onProfile}>Set your delivery location <Icon name="chevron" size={15} /></button>}
+      {error && <p className="error" role="alert">{error}</p>}
+      <TransitStrip entries={travelling} onTrack={onTrack} />
+      <section className="hf-chat-list" aria-label="Conversations">
+        {rows.map(({ user: other, last, unread }) => {
+          const waiting = incoming[other.id] > 0;
+          const riding = last && !last.state.arrived;
           return (
-            <button key={other.id} type="button" className="contact" onClick={() => onOpenChat(other.id)}>
-              <span className="contact__face">
-                {other.username.slice(0, 1).toUpperCase()}
-                {/* Red only for messages waiting to be read, never for my own on the way. */}
-                {unread > 0 && <span className="contact__count" title={`${unread} unread`}>{unread}</span>}
+            <button key={other.id} className="hf-contact" type="button" onClick={() => onOpenChat(other.id)}>
+              <Avatar name={other.username} />
+              <span className="hf-chat-copy">
+                <b>{other.username}</b>
+                <small>{waiting ? "•••" : (last?.message.direction === "out" ? "You: " : "") + (last?.message.body ?? "")}</small>
               </span>
-              <span className="contact__main">
-                <span className="contact__top">
-                  <span className="contact__name">{other.username}</span>
-                  {incoming[other.id] > 0 && unread === 0 ? (
-                    <span className="v2pill v2pill--blue v2pill--coming" title="A message is on its way to you">
-                      <i /> On its way
-                    </span>
-                  ) : last &&
-                    (unread > 0 ? (
-                      <span className="v2pill v2pill--pink">{unread} new</span>
-                    ) : last.state.arrived ? (
-                      <span className="v2pill v2pill--green"><Icon name="check" size={10} /> Delivered</span>
-                    ) : last.state.delayMin > 0 ? (
-                      <span className="v2pill v2pill--pink">Delayed +{last.state.delayMin}m</span>
-                    ) : (
-                      <span className="v2pill v2pill--blue">In Transit</span>
-                    ))}
-                </span>
-                <span className="contact__preview">
-                  {!last ? (
-                    <span className="contact__none">No transit messages yet — tap to send</span>
-                  ) : last.state.arrived ? (
-                    <span>
-                      {last.message.direction === "out" ? "You: " : ""}&ldquo;{last.message.body ?? ""}&rdquo;
-                    </span>
-                  ) : (
-                    <span className="contact__riding">
-                      <Icon name="lock" size={11} /> Locked note riding {rideLabel(last)} ({untilText(last.state.realRemainingMs).replace("in ", "")} left)
-                    </span>
-                  )}
-                </span>
-                <span className="contact__stats">{delivered} delivered · {onTheWay} on the way</span>
+              <span className="hf-chat-time">
+                {unread > 0 && <b className="hf-unread" aria-label={`${unread} unread`}>{unread}</b>}
+                {waiting || riding ? <><i /> In transit</> : last && clockTime(shownAt(last.message))}
               </span>
-              <Icon className="contact__go" name="chevron" size={16} />
             </button>
           );
         })}
-      </div>
+        {loaded && !rows.length && <p className="hf-chat-empty">{friends.length ? "Write a message to start a conversation." : <button className="hf-notice" onClick={onFriends}>Add your first friend <Icon name="chevron" size={15} /></button>}</p>}
+      </section>
     </main>
   );
 }

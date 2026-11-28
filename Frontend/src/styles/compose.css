@@ -1,0 +1,97 @@
+.compose-page {
+  --letter-ink: #2e292d;
+  --letter-accent: #225cb0;
+  padding: 10px 19px 24px;
+  color: var(--letter-ink);
+  font-family: var(--sans);
+}
+.compose-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0;
+  color: var(--letter-accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.compose-page h2 {
+  margin: 8px 0 24px;
+  font: 500 clamp(34px, 9.5vw, 44px)/1.05 var(--serif);
+  letter-spacing: -.055em;
+}
+.compose-page h2 i { color: #3d5370; }
+.compose-recipients { min-width: 0; border: 0; padding: 0; margin: 0 0 21px; }
+.compose-recipients legend, .compose-paper-head label { padding: 0; font-size: 14px; font-weight: 700; }
+.compose-people { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.compose-person {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: clamp(52px, 15vw, 65px);
+  min-width: 0;
+  cursor: pointer;
+}
+.compose-person.fixed { cursor: default; }
+.compose-person input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.compose-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+.compose-face > .hf-portrait, .compose-face > img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+.compose-check {
+  position: absolute; bottom: -1px; right: -1px;
+  display: none; place-items: center; width: 17px; height: 17px;
+  border: 2px solid var(--paper); border-radius: 50%;
+  background: var(--letter-accent); color: white; font: bold 10px/1 var(--sans);
+}
+.compose-person input:checked + .compose-face, .compose-person.fixed .compose-face { border-color: var(--letter-accent); }
+.compose-person input:checked + .compose-face .compose-check, .compose-person.fixed .compose-check { display: grid; }
+.compose-person input:focus-visible + .compose-face { outline: 2px solid #315886; outline-offset: 3px; }
+.compose-name { max-width: 100%; font-size: 12px; overflow-wrap: anywhere; text-align: center; }
+.compose-person input:checked ~ .compose-name, .compose-person.fixed .compose-name { color: var(--letter-accent); font-weight: 700; }
+.compose-paper {
+  overflow: hidden; position: relative; isolation: isolate;
+  padding: 14px 17px 15px; border: 1px solid #e2d9ca; border-radius: 16px;
+  background: #fffaf1;
+  box-shadow: 0 3px 10px #604c3310;
+}
+.compose-paper::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 3px;
+  background: repeating-linear-gradient(125deg, #94b5d7 0 9px, transparent 9px 18px, #e5b39b 18px 27px, transparent 27px 36px);
+}
+.compose-paper-head, .compose-paper-foot, .compose-address { display: flex; align-items: center; }
+.compose-paper-head, .compose-paper-foot { justify-content: space-between; gap: 8px; }
+.compose-postage {
+  display: grid; place-items: center; width: 33px; height: 36px;
+  transform: rotate(7deg); color: #576a83; background: #e5effa;
+  border: 2px dotted #94b5d7; outline: 1px solid #bfd5ed; outline-offset: -5px;
+}
+.compose-page textarea {
+  display: block; width: 100%; min-height: 122px; margin: 7px 0 13px;
+  padding: 3px 2px 0; border: 0; border-radius: 1px; resize: vertical;
+  background: repeating-linear-gradient(to bottom, transparent 0 29px, #e8dfd1 29px 30px) 0 1px;
+  color: var(--letter-ink); font: 16px/30px var(--sans);
+}
+.compose-page textarea::placeholder { color: #766f68; }
+.compose-page textarea:focus-visible { outline: 2px solid #5586c2; outline-offset: 3px; }
+.compose-paper-foot { color: #6a615b; font-size: 11px; }
+.compose-address { min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.compose-address svg { flex: none; }
+.compose-paper-foot small { flex: none; font: 11px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.compose-page .compose-next { margin-top: 20px; border-radius: 28px; }
+.compose-page .compose-next:disabled { background: #e9e5e7; color: #686066; opacity: 1; }
+
+.compose-page .compose-back { border: 0; background: transparent; }
+.compose-page .compose-next, .ride-send .action {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 43px; font: 650 14px/1.3 var(--sans);
+  background: #20221e; color: white; border: 0;
+}

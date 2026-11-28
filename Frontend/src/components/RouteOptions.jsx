@@ -1,82 +1,56 @@
 import Icon from "./Icon.jsx";
-import { kindStyle, legStyle } from "../constants.js";
+import { kindStyle } from "../constants.js";
 import { clockTime } from "../utils/format.js";
 
-const FIXED_LABEL = { WALK: "Walk", BIKE: "Bike", CAR: "Car" };
-
-function durationText(ms) {
-  const minutes = Math.max(1, Math.round(ms / 60000));
-  if (minutes < 60) return `${minutes} min`;
-  const rest = minutes % 60;
-  return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${Math.floor(minutes / 60)} h`;
+const fixedModes = { WALK: "Walk", BIKE: "Bicycle", CAR: "Drive" };
+function stampFor(leg) {
+  const icon = kindStyle(leg.kind).icon;
+  return leg.kind === "UBAHN" || icon === "mail" ? "train" : icon;
 }
+const duration = (ms) => Math.max(1, Math.round(ms / 60000));
 
-// The vehicles of one trip in order: a walking figure for walks, a coloured
-// badge with the line name for everything else.
-function Chain({ option }) {
-  // Very short walks between platforms only add noise.
-  const legs = option.legs.filter(
-    (leg, i, all) => leg.transit || all.length === 1 || leg.plannedArr - leg.plannedDep >= 2 * 60000
-  );
-  return (
-    <span className="chain">
-      {legs.map((leg, i) => (
-        <span key={i} className="chain__part">
-          {i > 0 && <span className="chain__sep" aria-hidden="true">›</span>}
-          {leg.transit ? (
-            <span
-              className={leg.kind === "SBAHN" ? "line line--round" : "line"}
-              style={{ background: legStyle(leg).color, color: legStyle(leg).ink }}
-            >
-              <Icon name={kindStyle(leg.kind).icon} size={14} />
-              {leg.label}
-            </span>
-          ) : (
-            <span className="chain__plain">
-              <Icon name={kindStyle(leg.kind).icon} size={17} />
-              {option.legs.length === 1 && FIXED_LABEL[leg.kind]}
-            </span>
-          )}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-// The trips a message could take, listed like in a route planner.
-export default function RouteOptions({ options, selectedId, onSelect, hasTicket, onNeedTicket }) {
+export default function RouteOptions({ options, selectedId, onSelect, hasTicket, disabled }) {
   const fastest = Math.min(...options.filter((o) => hasTicket || !o.needsTicket).map((o) => o.arrivesAt));
   return (
-    <div className="routes">
+    <div className="ride-options" role="radiogroup" aria-label="Delivery routes">
       {options.map((option) => {
         const locked = option.needsTicket && !hasTicket;
-        const classes = ["routeopt"];
-        if (option.id === selectedId) classes.push("routeopt--active");
-        if (locked) classes.push("routeopt--locked");
+        const transit = option.legs.filter((leg) => leg.transit);
+        const ride = stampFor(transit[0] || option.legs[0]);
+        const changes = Math.max(0, transit.length - 1);
         return (
-          <button
-            key={option.id}
-            type="button"
-            className={classes.join(" ")}
-            aria-pressed={option.id === selectedId}
-            onClick={() => (locked ? onNeedTicket() : onSelect(option.id))}
-          >
-            <span className="routeopt__top">
-              <Chain option={option} />
-              <strong className="routeopt__duration">{durationText(option.arrivesAt - option.departsAt)}</strong>
-            </span>
-            <span className="routeopt__bottom">
-              <span>
-                {option.needsTicket ? `${clockTime(option.departsAt)} – ${clockTime(option.arrivesAt)}` : clockTime(option.arrivesAt)}
-                {option.delayMin > 0 && <span className="late">+{option.delayMin}</span>}
+          <label key={option.id} className="ride-option" data-ride={ride}>
+            <input type="radio" name="deliveryRoute" value={option.id} checked={selectedId === option.id}
+              disabled={locked || disabled} onChange={() => onSelect(option.id)} />
+            <img src={`/studio/ride-${ride}.svg`} alt="" />
+            <span className="ride-option-main">
+              <span className="ride-leg-chain">
+                {option.legs.map((leg, i) => (
+                  <span key={i} className="ride-leg">{i > 0 && <i aria-hidden="true">›</i>}
+                    <span className="ride-leg-mark" data-kind={leg.kind === "UBAHN" ? "metro" : stampFor(leg)}>
+                      {leg.kind === "WALK" && option.legs.length > 1 ? <Icon name="walk" size={15} /> : fixedModes[leg.kind] || leg.label}
+                    </span>
+                  </span>
+                ))}
               </span>
-              {locked ? (
-                <span className="routeopt__tag"><Icon name="lock" size={12} /> Deutschlandticket</span>
-              ) : (
-                option.arrivesAt === fastest && <span className="routeopt__tag routeopt__tag--fast">fastest</span>
-              )}
+              <span className="ride-times">
+                <span>{clockTime(option.departsAt)} – {clockTime(option.arrivesAt)}</span>
+                {transit.length > 0 && <span>{changes ? `${changes} change${changes > 1 ? "s" : ""}` : "Direct"}</span>}
+                {option.delayMin > 0 && <span>+{option.delayMin} min</span>}
+                {locked && <span><Icon name="lock" size={11} /> Ticket required</span>}
+                {["BIKE", "WALK"].includes(option.mode) && <span className="ride-option-note"><Icon name="leaf" size={12} />1 stamp</span>}
+                {!locked && option.arrivesAt === fastest && <span className="ride-option-note">Fastest</span>}
+                {option.recorded && <span>{option.needsTicket ? "Recorded timetable" : "Approximate route"}</span>}
+              </span>
             </span>
-          </button>
+            <span className="ride-duration"><b>{duration(option.arrivesAt - option.departsAt)}</b> min</span>
+            <span className="ride-check" aria-hidden="true" />
+            <span className="ride-stops">
+              {option.legs.map((leg, i) => <span key={i} className="ride-leg-stops">
+                <b>{fixedModes[leg.kind] || leg.label}</b>{leg.from.name} → {leg.to.name}
+              </span>)}
+            </span>
+          </label>
         );
       })}
     </div>

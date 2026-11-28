@@ -1,120 +1,125 @@
 import { useState } from "react";
-import IconButton from "../components/IconButton.jsx";
+import Avatar from "../components/Avatar.jsx";
+import Icon from "../components/Icon.jsx";
 import { requestFriend, answerRequest, withdrawRequest, removeFriend } from "../api/friendApi.js";
+import "../styles/accounts.css";
 
-// Everything about friends in one place: requests to answer, asking someone
-// new, and the list of friends with a way to remove them.
 export default function FriendsPage({ friends, requests, onChanged, onOpenChat }) {
+  const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  // The friend whose "Remove" was tapped once and is waiting to be confirmed.
   const [removing, setRemoving] = useState(null);
 
-  const run = async (action, done) => {
+  async function run(action) {
     setBusy(true);
     setNote("");
     try {
-      const data = await action();
-      if (done) setNote(done(data));
+      await action();
       await onChanged();
     } catch (err) {
       setNote(err.message);
     } finally {
       setBusy(false);
     }
-  };
+  }
 
-  const ask = (e) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    run(
-      () => requestFriend(name.trim()),
-      (data) => {
-        setName("");
-        return data.status === "friends" ? "" : "Request sent";
-      }
-    );
-  };
+  function ask(event) {
+    event.preventDefault();
+    if (!name.trim() || busy) return;
+    run(async () => {
+      const { user, status } = await requestFriend(name.trim());
+      setNote(status === "friends" ? `You and ${user.username} are friends.` : `Request sent to ${user.username}.`);
+      setName("");
+      setAdding(false);
+    });
+  }
+
+  function toggleAdd(next) {
+    setNote("");
+    setRemoving(null);
+    setAdding(next);
+  }
 
   return (
-    <main className="page chats">
-      <div className="chats__head">
-        <div>
-          <h2 className="chats__title">Friends</h2>
-          <p className="chats__sub">Add friends by username; they see your messages once they accept</p>
-        </div>
-        <span className="v2pill v2pill--blue">{friends.length} {friends.length === 1 ? "friend" : "friends"}</span>
-      </div>
-      <section className="chats__rows">
-        {requests.incoming.map((person) => (
-          <div key={person.id} className="request">
-            <span className="avatar">{person.username.slice(0, 1).toUpperCase()}</span>
-            <span className="request__text">
-              <strong>{person.username}</strong>
-              <span>wants to be your friend</span>
-            </span>
-            <span className="request__actions">
-              <IconButton icon="check" label={`Accept ${person.username}`} tone="solid" disabled={busy} onClick={() => run(() => answerRequest(person.id, true))} />
-              <IconButton icon="x" label={`Decline ${person.username}`} disabled={busy} onClick={() => run(() => answerRequest(person.id, false))} />
-            </span>
-          </div>
-        ))}
-
-        <form className="addfriend" onSubmit={ask}>
-          <div className="addfriend__row">
-            <input
-              id="friend-name"
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Add a friend by username"
-              aria-label="Add a friend by username"
-              autoCapitalize="none"
-              autoComplete="off"
-            />
-            <IconButton type="submit" icon="userplus" label="Send a friend request" tone="solid" disabled={busy || !name.trim()} />
-          </div>
-          {note && <p className="hint">{note}</p>}
-        </form>
-
-        {requests.outgoing.map((person) => (
-          <div key={person.id} className="friendrow">
-            <span className="avatar avatar--quiet">{person.username.slice(0, 1).toUpperCase()}</span>
-            <span className="friendrow__name">
-              {person.username}
-              <small>Waiting for an answer</small>
-            </span>
-            <IconButton icon="undo" label={`Withdraw the request to ${person.username}`} tone="quiet" disabled={busy} onClick={() => run(() => withdrawRequest(person.id))} />
-          </div>
-        ))}
-
-        {friends.map((friend) => (
-          <div key={friend.id} className="friendrow">
-            <button type="button" className="friendrow__open" onClick={() => onOpenChat(friend.id)}>
-              <span className="avatar">{friend.username.slice(0, 1).toUpperCase()}</span>
-              <span className="friendrow__name">
-                {friend.username}
-                <small>{friend.location ? friend.location.name : friend.hasLocation ? "On the map: hidden" : "No location yet"}</small>
-              </span>
+    <main className="page account-page account-friends">
+      {adding ? (
+        <>
+          <button className="friends-back" type="button" onClick={() => toggleAdd(false)}><Icon name="back" size={16} /> Friends</button>
+          <header className="account-heading"><h2>Add a friend</h2></header>
+          <form className="friend-invite-form" onSubmit={ask}>
+            <label htmlFor="friend-name">Username</label>
+            <div className="friend-invite-input">
+              <input type="text" id="friend-name" autoFocus autoCapitalize="none" autoComplete="off"
+                placeholder="Exact username" value={name} onChange={(event) => setName(event.target.value)} />
+              <button type="submit" className="friend-action" disabled={busy || !name.trim()}>Send request</button>
+            </div>
+          </form>
+        </>
+      ) : (
+        <>
+          <header className="account-heading">
+            <h2>Friends</h2>
+            <button className="friends-add-action" type="button" onClick={() => toggleAdd(true)}>
+              <Icon name="plus" size={14} /> Add friend
             </button>
-            {removing === friend.id ? (
-              <span className="friendrow__confirm">
-                <IconButton
-                  icon="trash"
-                  label={`Yes, remove ${friend.username}`}
-                  tone="danger"
-                  disabled={busy}
-                  onClick={() => run(() => removeFriend(friend.id)).then(() => setRemoving(null))}
-                />
-                <IconButton icon="x" label={`Keep ${friend.username}`} onClick={() => setRemoving(null)} />
-              </span>
-            ) : (
-              <IconButton icon="trash" label={`Remove ${friend.username}`} tone="quiet" onClick={() => setRemoving(friend.id)} />
-            )}
-          </div>
-        ))}
-      </section>
+          </header>
+          {requests.incoming.length > 0 && (
+            <section aria-label="Friend requests" className="friend-group">
+              <h3>Requests</h3>
+              {requests.incoming.map((person) => (
+                <div className="account-friend-row" key={person.id}>
+                  <Avatar name={person.username} />
+                  <strong>{person.username}</strong>
+                  <div className="friend-actions">
+                    <button type="button" className="friend-action" disabled={busy} aria-label={`Accept ${person.username}`}
+                      onClick={() => run(() => answerRequest(person.id, true))}>Accept</button>
+                    <button type="button" className="friend-icon-action" disabled={busy} aria-label={`Decline ${person.username}`}
+                      onClick={() => run(() => answerRequest(person.id, false))}><Icon name="x" size={16} /></button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+          {requests.outgoing.length > 0 && (
+            <section aria-label="Sent requests" className="friend-group">
+              <h3>Sent requests</h3>
+              {requests.outgoing.map((person) => (
+                <div className="account-friend-row" key={person.id}>
+                  <Avatar name={person.username} />
+                  <strong>{person.username}</strong>
+                  <button type="button" className="friend-action" disabled={busy} aria-label={`Withdraw request to ${person.username}`}
+                    onClick={() => run(() => withdrawRequest(person.id))}>Withdraw</button>
+                </div>
+              ))}
+            </section>
+          )}
+          <section className="friend-group" aria-label="Friends">
+            {(requests.outgoing.length > 0 || requests.incoming.length > 0) && friends.length > 0 && <h3>Your friends</h3>}
+            {friends.map((person) => (
+              <div className="account-friend-row" key={person.id}>
+                <button type="button" className="friend-contact" aria-label={`Message ${person.username}`} onClick={() => onOpenChat(person.id)}>
+                  <Avatar name={person.username} />
+                  <strong>{person.username}</strong>
+                  <span className="friend-open-chat"><Icon name="mail" size={16} /></span>
+                </button>
+                {removing === person.id ? (
+                  <div className="friend-actions">
+                    <button type="button" className="friend-action friend-remove" disabled={busy}
+                      aria-label={`Confirm removing ${person.username}`} onClick={() => run(async () => { await removeFriend(person.id); setRemoving(null); })}>Remove</button>
+                    <button type="button" className="friend-icon-action" aria-label="Cancel removal" onClick={() => setRemoving(null)}><Icon name="x" size={16} /></button>
+                  </div>
+                ) : (
+                  <button type="button" className="friend-icon-action friend-manage" aria-label={`Remove ${person.username}`}
+                    title="Manage friendship" onClick={() => setRemoving(person.id)}>⋯</button>
+                )}
+              </div>
+            ))}
+            {friends.length === 0 && <p className="account-empty">Add your first friend to send them a letter.</p>}
+          </section>
+        </>
+      )}
+      {note && <p className="friend-notice" role="status">{note}</p>}
     </main>
   );
 }
