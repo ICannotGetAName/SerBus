@@ -10,7 +10,7 @@ import { markRead } from "../api/messageApi.js";
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
 // Every message exchanged with one person, each as a card.
-export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile, onRead }) {
+export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile, onRead, coming = 0 }) {
   const [text, setText] = useState("");
   // The text being sent while its route is chosen; null when the sheet is closed.
   const [sending, setSending] = useState(null);
@@ -22,7 +22,7 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
   // Stay at the newest message, like any chat.
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [entries.length]);
+  }, [entries.length, coming]);
 
   // Opening the chat reads what has arrived in it; so does a message
   // arriving while the chat is open.
@@ -69,6 +69,14 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
             </div>
           );
         })}
+        {/* Something from them is on its way: no text, route or time until it arrives. */}
+        {coming > 0 && (
+          <div className="v2row">
+            <span className="v2coming" role="status" aria-label={`${name} has a message on its way to you`} title="On its way to you">
+              <i /><i /><i />
+            </span>
+          </div>
+        )}
         <div ref={end} />
       </section>
 

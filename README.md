@@ -2,7 +2,7 @@
 
 hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`。
 
-消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:活动、一段历史、一个绿色角落或社区里的好故事。收件人换了位置,消息就改道去追;车晚点,消息也晚点;到站后才出现在收件人那里。
+消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:活动、一段历史、一个绿色角落或社区里的好故事。收件人换了位置,消息就改道去追;车晚点,消息也晚点。收件人会看到“消息在路上”的提示,正文、路线和纪念品到站后才显示。
 
 ## 目录
 
@@ -10,7 +10,6 @@ hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`�
 - `Backend/`:Express + SQLite。`src/` 下分 `routes`、`controllers`、`models`、`middleware`、`services`。
 - `Frontend/`:React + Vite + Leaflet。`src/` 下分 `pages`、`components`、`api`、`context`、`utils`。
 - `fixtures/`:录制的 MVG 响应、当天活动快照 `events_muenchen.json`,以及从慕尼黑开放数据下载的城市纪念品快照 `city_munich.json`。
-- `pitch/`:`serbus-pitch.html` 是按键翻页的 pitch(空格或 → 下一页,← 上一页,F 全屏,T 计时,B 播放备用录屏 `demo-backup.mp4`);`serbus-film.html` 是一分钟的概念片。用浏览器直接打开。
 
 ## 运行
 
@@ -55,7 +54,7 @@ npm run seed           # 清空数据库,生成演示用户和几条在途消息
 1. 两个浏览器窗口分别登录两个用户(输入用户名即可,没有密码)。
 2. 加好友:在 Friends 页的 Add a friend 输入对方的用户名,发出请求;对方的 Friends 标签上会出现红色数字,进去点 Accept 后双方才成为好友。只能给好友发消息。同一页可以撤回请求、删除好友。
 3. 发件人:在 Chats 页点开和对方的聊天,输入消息后点发送,聊天里会弹出路线列表(几条公交换乘方案,以及走路、骑车、开车),选一条,勾选 Demo mode → 发送。起点和终点不用选:消息从发件人所在位置出发,到收件人所在位置。位置取设备的 GPS;不允许或关闭 GPS 时用 Me 页里设置的偏好地址。
-4. 发件人:在地图上看到消息移动(Map 页显示所有在途消息)。收件人此时什么都看不到。在聊天里点一下气泡,下方会展开这条消息的缩略图。
+4. 发件人:在地图上看到消息移动(Map 页显示自己发出的在途消息)。收件人的会话列表显示 On its way,聊天内显示三个动态圆点,到站前不显示正文、路线、到达时间或纪念品。发件人在聊天里点一下消息气泡,下方会展开这条消息的缩略图。
 5. 发件人在消息页点 **Make it 5 min late**:列车停在原地,到达时间顺延。
 6. 发送前可在 Bring back a little Munich 选择 Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors(可多选),或者默认的 Surprise us,共五个选项。约 15 秒后到站,消息出现在收件人的聊天里。点开消息气泡即可看到沿途纪念品和官方来源。
 

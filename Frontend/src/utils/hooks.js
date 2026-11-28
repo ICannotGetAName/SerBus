@@ -16,6 +16,8 @@ export function useNow(intervalMs = config.TICK_MS) {
 // `offset` is how far the server clock is ahead of this device's clock.
 export function useMessages(enabled) {
   const [messages, setMessages] = useState([]);
+  // Who has a message on its way to me: { senderId: how many }.
+  const [incoming, setIncoming] = useState({});
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -26,6 +28,7 @@ export function useMessages(enabled) {
       const data = await fetchMessages();
       if (!active.current) return;
       setMessages(data.messages);
+      setIncoming(Object.fromEntries((data.incoming ?? []).map((i) => [i.senderId, i.count])));
       setOffset(data.serverNow - Date.now());
       setError("");
       setLoaded(true);
@@ -38,6 +41,7 @@ export function useMessages(enabled) {
     active.current = true;
     if (!enabled) {
       setMessages([]);
+      setIncoming({});
       setLoaded(false);
       return undefined;
     }
@@ -49,7 +53,7 @@ export function useMessages(enabled) {
     };
   }, [enabled, refresh]);
 
-  return { messages, offset, error, loaded, refresh };
+  return { messages, incoming, offset, error, loaded, refresh };
 }
 
 // Minimal hash router: "#/message/12" -> { page: "message", param: "12" }.
