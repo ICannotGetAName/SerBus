@@ -10,7 +10,7 @@ hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`�
 - `Backend/`:Express + SQLite。`src/` 下分 `routes`、`controllers`、`models`、`middleware`、`services`。
 - `Frontend/` 使用 React、Vite 和 Leaflet 实现 Studio V2 界面。Chat、Map、Friends 和 Profile 共用 Express API。邮票、明信片和市中心底图随前端打包。
 - `fixtures/`:录制的 MVG 响应、当天活动快照 `events_muenchen.json`,以及从慕尼黑开放数据下载的城市纪念品快照 `city_munich.json`。
-- `pitch/`:`serbus-film.html` 是一分钟的 3D 产品短片,用浏览器直接打开(空格暂停,← → 快进快退,R 重播,F 全屏;地址后加 `?clean` 隐藏进度条)。`film/` 里是它用到的 3D 库和慕尼黑市中心的建筑数据(© OpenStreetMap contributors),不需要联网。
+- `pitch/`:`serbus-film.html` 是三分钟的演示片,用浏览器直接打开(空格暂停,← → 快进快退,R 重播,F 全屏;地址后加 `?clean` 隐藏进度条)。前 52 秒是 3D 故事,中间 100 秒是 `demo_17_30.html` 里的手机演示(通过 `serbus-film-phone.html` 嵌入;`demo_17_30.html` 改动后运行 `python make_phone_embed.py` 重新生成),最后是数据来源和片尾。`film/` 里是 3D 库和慕尼黑市中心的建筑数据(© OpenStreetMap contributors),不需要联网。
 
 ## 运行
 

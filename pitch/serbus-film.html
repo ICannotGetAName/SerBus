@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serbus — one minute</title>
+<title>Serbus — three minutes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --u: 1vw; --ink: #0f172a; --tram: #d81e3a; --ubahn: #0065ae; --sbahn: #3f8f3a; --bus: #00586a; --heart: #e11d48; }
+  :root { color-scheme: light; --u: 1vw; --ink: #0f172a; --tram: #d81e3a; --ubahn: #0065ae; --sbahn: #3f8f3a; --bus: #00586a; --heart: #e11d48; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; font-family: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); }
   #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; background: #f3ecdf; }
@@ -85,6 +85,15 @@
   #draft { margin-top: calc(var(--u) * 0.9); min-height: calc(var(--u) * 3.1); border-radius: calc(var(--u) * 1.6); border: calc(var(--u) * 0.14) solid #cbd5e1; padding: calc(var(--u) * 0.75) calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.1); font-weight: 600; display: flex; align-items: center; }
   #caret { width: calc(var(--u) * 0.14); height: calc(var(--u) * 1.4); background: var(--ink); margin-left: calc(var(--u) * 0.1); }
   #logo .facts { font-size: calc(var(--u) * 1.15); font-weight: 600; color: #475569; margin-top: calc(var(--u) * 1.5); }
+  #shade { position: absolute; inset: 0; background: #f3ecdf; opacity: 0; }
+  #inter { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-size: calc(var(--u) * 6); font-weight: 800; letter-spacing: -0.035em; }
+  #inter small { display: block; font-size: calc(var(--u) * 2.3); font-weight: 600; letter-spacing: -0.01em; color: #334155; margin-top: calc(var(--u) * 1.2); }
+  #demo { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; opacity: 0; }
+  #sources { position: absolute; left: calc(var(--u) * 7); top: calc(var(--u) * 8); width: calc(var(--u) * 60); }
+  #sources h2 { margin: 0 0 calc(var(--u) * 2); font-size: calc(var(--u) * 3.8); line-height: 1.06; font-weight: 800; letter-spacing: -0.035em; text-shadow: 0 0 calc(var(--u) * 1.5) #f3ecdf, 0 0 calc(var(--u) * 0.6) #f3ecdf; }
+  .src { display: flex; align-items: baseline; gap: calc(var(--u) * 1.4); background: rgba(255, 255, 255, 0.94); border-radius: calc(var(--u) * 1.3); padding: calc(var(--u) * 1.05) calc(var(--u) * 1.5); margin-bottom: calc(var(--u) * 0.8); box-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.6) rgba(15, 23, 42, 0.12); width: fit-content; max-width: 100%; }
+  .src b { font-size: calc(var(--u) * 1.55); font-weight: 800; white-space: nowrap; }
+  .src span { font-size: calc(var(--u) * 1.3); font-weight: 500; color: #475569; }
   #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; cursor: pointer; z-index: 5; }
   #bar i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--heart); width: 0; }
   #help { position: absolute; right: 12px; top: 10px; z-index: 5; font-size: 11px; color: #64748b; background: rgba(255, 255, 255, 0.8); padding: 4px 9px; border-radius: 10px; font-weight: 500; }
@@ -148,13 +157,27 @@
       <div id="draft"><span id="typed"></span><i id="caret"></i></div>
     </div>
 
+    <div id="shade"></div>
+    <div id="inter"><div>This is not a concept.</div><small>Here is the app.</small></div>
+
+    <iframe id="demo" src="serbus-film-phone.html" title="The app, step by step" tabindex="-1"></iframe>
+
+    <div id="sources">
+      <h2>Built on what Munich already publishes</h2>
+      <div class="src"><b>MVG</b><span>Routes, stops and live delays</span></div>
+      <div class="src"><b>City of Munich open data</b><span>700 places: sights, markets, Christmas markets, the stories behind street names</span></div>
+      <div class="src"><b>muenchen.de</b><span>What is on today</span></div>
+      <div class="src"><b>OpenStreetMap</b><span>Routes on foot and by bike</span></div>
+      <div class="src"><b>Umweltbundesamt</b><span>Emission factors for the carbon a ride saves</span></div>
+    </div>
+
     <div id="logo">
       <div>
         <div class="word">
           Serbus
         </div>
         <div class="line">Say it with the city.</div>
-        <div class="facts" id="facts">696 places from Munich's open data · real MVG lines, live</div>
+        <div class="facts" id="facts">700 places from Munich's open data · real MVG lines</div>
       </div>
     </div>
     <div id="credit">Buildings © OpenStreetMap contributors · Routes: MVG · Places: City of Munich open data</div>
@@ -169,7 +192,7 @@
 <script>
 (() => {
   const D = window.CITY;
-  const DUR = 60;
+  const DUR = 180;
   const query = new URLSearchParams(location.search);
   if (query.has("clean")) document.body.classList.add("clean");
   const $ = (id) => document.getElementById(id);
@@ -349,6 +372,7 @@
   const Roof = (w, h, d) => { const g = new THREE.CylinderGeometry(d / 2, d / 2, w, 3); g.rotateZ(Math.PI / 2); g.rotateX(-Math.PI / 2); g.scale(1, h / (d * 0.75), 1); return g; };
   const WALL = 0xf6eedf, WARM = 0xe3b596, ROOFC = 0xc8694a, COPPER = 0x7fb8a0, GOLD = 0xf2b632, PINE = 0x5f9e6e;
   const Q = Math.PI / 4;
+  const treeLights = [];
   const builders = {
     // Brick, with two eight-sided towers under green caps.
     frauenkirche(g) {
@@ -386,6 +410,20 @@
       piece(g, Co(13, 19, 7), PINE, 0, 33, 0.4);
       piece(g, Co(9, 16, 7), PINE, 0, 45, 0.8);
       piece(g, new THREE.OctahedronGeometry(4), GOLD, 0, 57, 0);
+      // Strings of lights winding down each tier.
+      const bulb = new THREE.SphereGeometry(0.62, 8, 6);
+      const colours = [0xffd35a, 0xff5a5a, 0xfff4d6, 0x6fb7ff];
+      let count = 0;
+      for (const [radius, height, mid] of [[17, 22, 20], [13, 19, 33], [9, 16, 45]]) {
+        const turns = radius / 4.6, n = Math.round(radius * 2.1);
+        for (let i = 0; i < n; i++) {
+          const f = 0.06 + (i / n) * 0.8, a = f * turns * Math.PI * 2 + mid, r = radius * (1 - f) + 0.5;
+          const light = new THREE.Mesh(bulb, new THREE.MeshBasicMaterial({ color: colours[count % 4] }));
+          light.position.set(Math.cos(a) * r, mid - height / 2 + f * height, Math.sin(a) * r);
+          light.userData.phase = count * 1.7;
+          g.add(light); treeLights.push(light); count++;
+        }
+      }
     },
   };
   const LANDMARKS = [
@@ -872,13 +910,13 @@
   ];
   // The journey was first cut for a slower film. `remap` turns film seconds
   // into that journey's own clock, so each part keeps its timing inside.
-  const PACE = [[0, 0], [6.2, 8.4], [11.2, 13.4], [15.5, 18.8], [19.5, 24.8], [27, 33.6], [32.5, 41.2], [37, 47.4], [40.2, 51.8], [60, 54.5]];
+  const PACE = [[0, 0], [6.2, 8.4], [11.2, 13.4], [15.5, 18.8], [19.5, 24.8], [27, 33.6], [32.5, 41.2], [37, 47.4], [40.2, 51.8], [180, 54.5]];
   const remap = (T) => keyed(PACE, T);
   // After the message arrives: over the city to the tree, down to the two of them, and out.
   const late = [
     { from: 41.6, rig: (T) => { const k = ease(ramp(T, 41.8, 46)); const look = V(lerp(homeB1.x, treeAt.x, k), 10, lerp(homeB1.z, treeAt.z, k)); const a = 2.6 - k * 1.2; const r = 230 + Math.sin(Math.PI * k) * 420; return { pos: V(look.x + Math.cos(a) * r, 130 + Math.sin(Math.PI * k) * 430, look.z + Math.sin(a) * r), look, fov: 40 }; } },
     { from: 45.6, rig: (T) => { const k = smooth(ramp(T, 46, 50.2)); return { pos: meetAt.clone().addScaledVector(meetOut, lerp(8, 15, k)).addScaledVector(meetSide, lerp(2.5, -1.5, k)).add(V(0, lerp(2.1, 3.0, k), 0)), look: meetAt.clone().addScaledVector(meetOut, -lerp(0, 5, k)).add(V(0, lerp(1.7, 6, k), 0)), fov: 40 }; } },
-    { from: 50, rig: (T) => { const k = ease(ramp(T, 50, 58)); const a = 1.0 + (T - 50) * 0.022; return { pos: V(Math.cos(a) * lerp(70, 1150, k) + lerp(treeAt.x, -150, k), lerp(210, 700, k), Math.sin(a) * lerp(70, 1150, k) + lerp(treeAt.z, 0, k)), look: V(lerp(treeAt.x, -250, k), 0, lerp(treeAt.z, -40, k)), fov: 40 }; } },
+    { from: 50, rig: (T) => { const k = ease(ramp(T, 50, 58)); const a = 1.0 + (T - 50) * 0.012; return { pos: V(Math.cos(a) * lerp(70, 1150, k) + lerp(treeAt.x, -150, k), lerp(210, 700, k), Math.sin(a) * lerp(70, 1150, k) + lerp(treeAt.z, 0, k)), look: V(lerp(treeAt.x, -250, k), 0, lerp(treeAt.z, -40, k)), fov: 40 }; } },
   ];
   function cameraFor(T, t) {
     if (T < late[0].from) return cameraAt(t);
@@ -936,6 +974,9 @@
     el.style.transform = `${base} translateY(${y}px) scale(${scale})`;
     el.style.visibility = opacity > 0.005 ? "visible" : "hidden";
   }
+
+  // The phone demo sits between the story and the sources.
+  const DEMO_FROM = 54.4, DEMO_TO = 155.5;
 
   // ---------- one frame ----------
   const tmp = new THREE.Vector3();
@@ -1004,7 +1045,7 @@
     tramPlanRest.material.opacity = 0.5 * planIn * (1 - smooth(ramp(t, 37.6, 38.8)));
     drawTo(u4Plan, ease(ramp(t, 38, 39.8)));
     u4Plan.material.opacity = 0.95 * (1 - 0.7 * x);
-    const all = smooth(ramp(T, 51.2, 53.2));
+    const all = smooth(ramp(T, 155.5, 157.5));
     busTrack.material.opacity = sTrack.material.opacity = tram16Track.material.opacity = tramWide.material.opacity = u4Wide.material.opacity = 0.85 * all;
     for (const wide of [busTrack, sTrack, tram16Track, tramWide, u4Wide]) wide.visible = all > 0.01;
     if (all > 0) { tramTrack.material.opacity = lerp(0.22, 0.75, all); }
@@ -1054,7 +1095,7 @@
 
     // The city's places light up at the end.
     for (const point of dataPoints) {
-      const pop = clamp((T - 51.4 - point.delay * 2.2) / 0.5);
+      const pop = clamp((T - 158 - point.delay * 2.4) / 0.5);
       // Each one pops a little past its size and settles.
       sized(point.sprite, point.pos, 0.026 * (pop < 1 ? pop * (1.6 - 0.6 * pop) : 1), smooth(pop));
     }
@@ -1116,10 +1157,33 @@
     if ($("typed").textContent !== typed) $("typed").textContent = typed;
     $("caret").style.opacity = T > 2.6 && Math.floor(T * 2.2) % 2 === 0 ? 1 : 0.15;
 
-    const logoIn = smooth(ramp(T, 53.8, 55));
-    show($("logo"), logoIn, 0, 0.96 + 0.04 * ease(ramp(T, 53.8, 55.6)));
-    $("facts").style.opacity = smooth(ramp(T, 55.4, 56.4));
-    $("credit").style.opacity = smooth(ramp(T, 56, 57));
+    // Lights on the tree, twinkling.
+    for (const light of treeLights) light.scale.setScalar(0.75 + 0.45 * (0.5 + 0.5 * Math.sin(T * 4.2 + light.userData.phase)));
+
+    // While the app or the sources are on screen, the city steps back.
+    const back = window1(T, 52.2, 167.6, 1.4);
+    $("c").style.filter = back > 0.01 ? `blur(${(back * 0.42 * u).toFixed(2)}px)` : "";
+    $("shade").style.opacity = lerp(0.38, 0.7, window1(T, DEMO_FROM, DEMO_TO, 0.8)) * back;
+    show($("inter"), window1(T, 52.3, 54.7, 0.4), 0, 0.97 + 0.03 * ease(ramp(T, 52.3, 54.7)));
+
+    // The app, step by step: the phone demo runs on its own clock, which
+    // starts at 34.9 s where its phone comes in and ends at 136 s where it leaves.
+    const demoOn = window1(T, DEMO_FROM, DEMO_TO, 0.7);
+    const demo = $("demo");
+    demo.style.opacity = demoOn;
+    demo.style.visibility = demoOn > 0.005 ? "visible" : "hidden";
+    if (demoOn > 0.005 && demo.contentWindow) demo.contentWindow.postMessage({ serbusT: clamp(T - DEMO_FROM + 34.9, 34.9, 136) }, "*");
+
+    // Where everything comes from.
+    const srcOn = window1(T, 155.6, 167.4, 0.5);
+    show($("sources"), srcOn);
+    const rows = $("sources").querySelectorAll(".src");
+    rows.forEach((row, i) => show(row, smooth(ramp(T, 156.6 + i * 1.9, 157.1 + i * 1.9)), (1 - ease(ramp(T, 156.6 + i * 1.9, 157.3 + i * 1.9))) * u));
+
+    const logoIn = smooth(ramp(T, 168.6, 170));
+    show($("logo"), logoIn, 0, 0.96 + 0.04 * ease(ramp(T, 168.6, 170.6)));
+    $("facts").style.opacity = smooth(ramp(T, 170.6, 171.6));
+    $("credit").style.opacity = smooth(ramp(T, 171.6, 172.6));
     $("bar").firstElementChild.style.width = (T / DUR) * 100 + "%";
 
     renderer.render(scene, camera);

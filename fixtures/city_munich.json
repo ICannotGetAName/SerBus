@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T16:04:50.305Z",
+ "fetchedAt": "2026-11-28T16:44:41.954Z",
  "sources": [
   {
    "key": "poi",
@@ -11386,7 +11386,7 @@
    "lat": 48.111019015843716,
    "lon": 11.574439559921078,
    "coordinateSource": "MVG locations · Städtisches Stadion an der Grünwalder Straße (POI)",
-   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "detailsFetchedAt": "2026-11-28T16:44:37.830Z",
    "extractionMethod": "official-venue-page-rules"
   },
   {
@@ -11409,7 +11409,7 @@
    "lat": 48.173553789895074,
    "lon": 11.55153795113372,
    "coordinateSource": "MVG locations · Olympia-Schwimmhalle (POI)",
-   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "detailsFetchedAt": "2026-11-28T16:44:37.830Z",
    "extractionMethod": "official-venue-page-rules"
   },
   {
@@ -11433,7 +11433,7 @@
    "lat": 48.169890941458966,
    "lon": 11.540987168733604,
    "coordinateSource": "MVG locations · SAP Garden (POI)",
-   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "detailsFetchedAt": "2026-11-28T16:44:37.830Z",
    "extractionMethod": "official-venue-page-rules"
   }
  ]
