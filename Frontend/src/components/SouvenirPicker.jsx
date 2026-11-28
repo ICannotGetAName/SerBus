@@ -24,7 +24,7 @@ export default function SouvenirPicker({ enabled, onEnabledChange, value, onChan
             <label key={theme.id} className={`souvenir-choice${value.includes(theme.id) ? " souvenir-choice--selected" : ""}`}>
               <input type="checkbox" checked={value.includes(theme.id)} onChange={() => toggle(theme.id)} />
               <Icon name={theme.icon} size={22} />
-              <span><strong>{theme.label}</strong><small>{theme.note}</small></span>
+              <span><strong>{theme.label}</strong></span>
             </label>
           ))}
         </fieldset>
