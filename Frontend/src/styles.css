@@ -1436,6 +1436,10 @@ p {
   transform: rotate(-1.5deg);
 }
 
+.friend-requests { margin: 16px 0; }
+.friend-request { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.friend-request__actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
 /* ---------- little pieces of Munich brought home by a message ---------- */
 .souvenir-picker {
   padding: 16px;

@@ -5,6 +5,7 @@ import Friendship from "../models/Friendship.js";
 import { tripOptions, TRANSIT_MODE } from "../services/tripService.js";
 import { liveDelay } from "../services/mvgService.js";
 import { keepOption, takeOption } from "../services/optionStore.js";
+import { chase } from "../services/chaseService.js";
 import { findsAlong } from "../services/eventService.js";
 import { souvenirsAlong, souvenirContent } from "../services/souvenirService.js";
 import { validSouvenirPreferences } from "../../../shared/souvenirs.js";
@@ -40,7 +41,8 @@ function view(message, viewer, now) {
   // Each event is revealed when the message passes it. Until then only its
   // position is sent, so it shows up on the map as a surprise ahead.
   const finds = message.finds.map((find) => {
-    const passAt = passPoint(message.legs, [find.lat, find.lon]).t;
+    // Once picked up it stays picked up, also when the route changes later.
+    const passAt = find.collectedAt ?? passPoint(message.legs, [find.lat, find.lon]).t;
     return t >= passAt || state.status === "arrived"
       ? { ...souvenirContent(find), passAt, collected: true }
       : { lat: find.lat, lon: find.lon, passAt, collected: false };
@@ -59,6 +61,8 @@ function view(message, viewer, now) {
     destName: message.destName,
     demo: message.demo,
     recorded: message.recorded,
+    // How often it changed course because the recipient moved.
+    reroutes: message.reroutes,
     replyTo: message.replyTo,
     createdAt: message.createdAt,
     legs: message.legs,
@@ -87,7 +91,7 @@ function refreshLiveDelay(message, now) {
     .then((delayMin) => {
       if (delayMin == null) return;
       const fresh = Message.findById(message.id);
-      if (!fresh || fresh.legs[index].depDelayMin === delayMin) return;
+      if (!fresh || fresh.reroutes !== message.reroutes || !fresh.legs[index] || fresh.legs[index].depDelayMin === delayMin) return;
       Message.updateLegs(message.id, setLiveDelay(fresh.legs, index, delayMin));
     })
     .catch(() => {});
@@ -96,7 +100,10 @@ function refreshLiveDelay(message, now) {
 export function list(req, res) {
   const now = Date.now();
   const messages = Message.forUser(req.user.id);
-  messages.forEach((m) => refreshLiveDelay(m, now));
+  messages.forEach((m) => {
+    refreshLiveDelay(m, now);
+    chase(m.id, now).catch(() => {});
+  });
   const visible = messages.filter((m) => canSee(m, req.user, now));
   res.json({ messages: visible.map((m) => view(m, req.user, now)), serverNow: now });
 }
@@ -108,6 +115,7 @@ export function getOne(req, res) {
     return res.status(404).json({ message: "Message not found" });
   }
   refreshLiveDelay(message, now);
+  chase(message.id, now).catch(() => {});
   res.json({ message: view(message, req.user, now) });
 }
 
@@ -144,7 +152,10 @@ export async function options(req, res) {
   res.json({
     origin: ends.origin.name,
     options: trips.map(({ mode, legs, recorded }) => ({
-      id: keepOption({ userId: req.user.id, recipientId: recipient.id, mode, legs, recorded }, now),
+      id: keepOption(
+        { userId: req.user.id, recipientId: recipient.id, mode, legs, recorded, target: { lat: ends.destination.lat, lon: ends.destination.lon } },
+        now
+      ),
       mode,
       needsTicket: mode === TRANSIT_MODE,
       recorded,
@@ -172,6 +183,9 @@ export function send(req, res) {
   if (body.length > 1000) return res.status(400).json({ message: "Message is too long (max 1000 characters)" });
   const option = takeOption(String(req.body?.optionId ?? ""), req.user.id, now);
   if (!option) return res.status(400).json({ message: "Choose a route (the list may be out of date)" });
+  if (!Friendship.exists(req.user.id, option.recipientId)) {
+    return res.status(403).json({ message: "You must be friends to send a message" });
+  }
   if (option.mode === TRANSIT_MODE && !req.user.hasTicket) {
     return res.status(403).json({ message: "Public transport needs a Deutschlandticket" });
   }
@@ -203,6 +217,7 @@ export function send(req, res) {
     // explicit themes. Turning collection off always wins over preferences.
     finds: !pickUp ? [] : preferences ? souvenirsAlong(legs, now, preferences) : findsAlong(legs, now),
     souvenirCategories: pickUp ? preferences ?? ["together"] : [],
+    target: option.target,
     createdAt: now,
   });
   res.status(201).json({ message: view(message, req.user, now) });

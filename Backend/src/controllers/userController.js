@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import { nearestStation } from "../services/mvgService.js";
+import { chaseAllTo } from "../services/chaseService.js";
 
 export function me(req, res) {
   res.json({ user: req.user });
@@ -41,5 +42,7 @@ export async function updateMe(req, res) {
   if (hasTicket !== undefined) User.setTicket(req.user.id, hasTicket);
   if (gps !== undefined) User.setGps(req.user.id, nextGps);
   if (home !== undefined) User.setHome(req.user.id, nextHome);
+  // Messages on their way here follow the move.
+  if (gps !== undefined || home !== undefined) chaseAllTo(req.user.id, Date.now());
   res.json({ user: User.findById(req.user.id) });
 }

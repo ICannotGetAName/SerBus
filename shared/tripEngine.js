@@ -450,6 +450,74 @@ export function passPoint(legs, point, samples = 240) {
   return best;
 }
 
+// Keep the travelled part of a leg, ending at a stop or the current position.
+function cutLeg(leg, timing, at, to, planned) {
+  const moving = movingTime(leg, timing.dep, at);
+  const fraction = timeToPathFraction(leg, Math.min(moving / timing.base, 1));
+  const distances = cumulative(leg.path);
+  const endDistance = distances[distances.length - 1] * fraction;
+  const path = leg.path.filter((_, i) => distances[i] < endDistance);
+  path.push([to.lat, to.lon]);
+  if (path.length < 2) path.unshift([leg.from.lat, leg.from.lon]);
+  const holds = leg.holds
+    .filter((hold) => hold.start < at)
+    .map((hold) => ({ ...hold, durationMs: Math.min(hold.durationMs, at - hold.start) }));
+  const held = holds.reduce((sum, hold) => sum + hold.durationMs, 0);
+  return {
+    ...leg,
+    to,
+    plannedArr: planned,
+    arrDelayMin: (at - planned - held) / MIN,
+    holds,
+    path,
+    stops: [...leg.stops.filter((stop) => stop.planned < planned), { ...to, planned }],
+  };
+}
+
+// Where a message can leave its old route. Public transport continues to the
+// next stop; walking, cycling and driving can turn at their current position.
+// Completed legs stay in the itinerary so past positions and souvenirs survive.
+export function divertAt(legs, t) {
+  if (legs.length === 0) return null;
+  const state = stateAt(legs, t);
+  if (state.status === "arrived") return null;
+  const index = state.legIndex;
+  const leg = legs[index];
+  const times = timeline(legs);
+  const timing = times[index];
+  const kept = legs.slice(0, index);
+  if (state.status === "waiting") {
+    if (index > 0 && t > times[index - 1].arr) {
+      // Preserve the time already spent waiting before starting the new route.
+      const wait = fixedSpeedLeg({ kind: "WALK", from: leg.from, to: leg.from, distanceM: 0, startMs: times[index - 1].arr });
+      wait.label = "Wait";
+      wait.plannedArr = Math.max(t, wait.plannedDep + 1000);
+      wait.stops[1].planned = wait.plannedArr;
+      kept.push(wait);
+    }
+    return { kept, from: leg.from, at: kept.length ? arrivalTime(kept) : t };
+  }
+  if (leg.transit) {
+    const span = leg.plannedArr - leg.plannedDep;
+    for (const stop of leg.stops.slice(1)) {
+      const fraction = span > 0 ? (stop.planned - leg.plannedDep) / span : 1;
+      const at = wallTimeForMoving(leg, timing.dep, fraction * timing.base);
+      if (at < t) continue;
+      const from = { name: stop.name, lat: stop.lat, lon: stop.lon, id: stop.id || null };
+      kept.push(stop === leg.stops.at(-1) ? leg : cutLeg(leg, timing, at, from, stop.planned));
+      return { kept, from, at };
+    }
+  }
+  const from = { name: `Near ${state.at}`, lat: state.lat, lon: state.lon, id: null };
+  // There is no travelled segment to retain at the exact departure instant.
+  if (t > timing.dep) {
+    const fraction = Math.min(movingTime(leg, timing.dep, t) / timing.base, 1);
+    const planned = leg.plannedDep + fraction * (leg.plannedArr - leg.plannedDep);
+    kept.push(cutLeg(leg, timing, t, from, planned));
+  }
+  return { kept, from, at: t };
+}
+
 // ---------- delays ----------
 
 // Adds a delay at time t. If a transit leg is under way, the vehicle stops
@@ -497,6 +565,11 @@ export function demoClock(legs, realNow, demoSeconds = 15) {
   const lead = (end - start) * 0.05;
   const v0 = start - lead;
   return { r0: realNow, v0, scale: (end - v0) / (demoSeconds * 1000) };
+}
+
+// Speed up the remaining trip while keeping its current virtual time intact.
+export function demoClockFrom(legs, t, realNow, demoSeconds = 12) {
+  return { r0: realNow, v0: t, scale: Math.max(arrivalTime(legs) - t, 1) / (demoSeconds * 1000) };
 }
 
 export function tripTime(clock, realNow) {

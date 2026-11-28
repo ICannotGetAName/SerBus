@@ -42,6 +42,13 @@ db.exec(`
     created_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, friend_id)
   );
+  -- Someone asked to be friends and has not been answered yet.
+  CREATE TABLE IF NOT EXISTS friend_requests (
+    from_id INTEGER NOT NULL REFERENCES users(id),
+    to_id INTEGER NOT NULL REFERENCES users(id),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (from_id, to_id)
+  );
 `);
 
 // Columns added after the first version; ignored when they already exist.
@@ -49,6 +56,16 @@ try {
   db.exec("ALTER TABLE messages ADD COLUMN finds TEXT NOT NULL DEFAULT '[]'");
 } catch {
   // The column is already there.
+}
+
+// A message follows its recipient: `target` is the place it is heading for
+// right now (JSON), `reroutes` how often it has changed course.
+for (const column of ["target TEXT", "reroutes INTEGER NOT NULL DEFAULT 0"]) {
+  try {
+    db.exec(`ALTER TABLE messages ADD COLUMN ${column}`);
+  } catch {
+    // The column is already there.
+  }
 }
 
 // Where a user is: `gps` is the last position their device shared, `home` the

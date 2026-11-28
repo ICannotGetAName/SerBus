@@ -11,7 +11,7 @@ function prune(now) {
   }
 }
 
-// offer: { userId, recipientId, mode, legs, recorded }
+// offer: { userId, recipientId, mode, legs, recorded, target }
 export function keepOption(offer, now) {
   prune(now);
   const id = randomUUID();

@@ -56,6 +56,15 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
       seen.add(item.id);
       const selected = item.id === selectedId;
       let entry = layers.current.get(item.id);
+      // Polling can replace a message's itinerary after its recipient moves.
+      // Rebuild the route when its geometry changes, even though its id is stable.
+      const routeKey = entry?.legs === item.legs ? entry.routeKey : JSON.stringify(item.legs.map((leg) => [leg.kind, leg.label, leg.path]));
+      if (entry && routeKey !== entry.routeKey) {
+        entry.group.remove();
+        entry.marker?.remove();
+        layers.current.delete(item.id);
+        entry = null;
+      }
       if (!entry) {
         const lines = item.legs.map((leg) => {
           const style = legStyle(leg);
@@ -74,9 +83,10 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
           marker.on("click", () => onSelectRef.current?.(item.id));
           marker.addTo(m);
         }
-        entry = { group, lines, marker, key: iconKey(item, selected), styleKey: "" };
+        entry = { group, lines, marker, key: iconKey(item, selected), styleKey: "", routeKey };
         layers.current.set(item.id, entry);
       }
+      entry.legs = item.legs;
       entry.marker?.setLatLng([item.lat, item.lon]);
       const key = iconKey(item, selected);
       if (entry.marker && key !== entry.key) {
@@ -151,6 +161,10 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
   }, [selectedLegs, findsKey]);
 
   // Zoom to the selected route, or to all routes.
+  const destinationsKey = items.map((item) => {
+    const end = item.legs.at(-1).to;
+    return `${item.id}:${item.legs.length}:${end.lat}:${end.lon}`;
+  }).join("|");
   useEffect(() => {
     const m = map.current;
     if (!m) return;
@@ -163,7 +177,7 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     m.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15, animate: false });
     // Only refit when the caller says the set of routes changed, not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey]);
+  }, [fitKey, destinationsKey]);
 
   return <div ref={element} className="map" />;
 }

@@ -20,15 +20,16 @@ function Shell() {
   const now = useNow();
   const serverNow = now + offset;
 
-  // Friends are the people a message can be sent to. Someone else adding me
-  // makes them my friend too, so the list is refreshed regularly.
+  // Refresh friendships and pending requests, including answers from others.
   const userId = user?.id;
-  const [friendList, setFriendList] = useState({ userId: null, friends: [], loaded: false, error: "" });
+  const [friendList, setFriendList] = useState({ userId: null, friends: [], incoming: [], outgoing: [], loaded: false, error: "" });
   const currentUserId = useRef(userId);
   currentUserId.current = userId;
   // An empty list before loading (or after an error) says nothing about whether
   // this person is a friend. Keep that separate from confirmed membership.
   const friends = friendList.userId === userId ? friendList.friends : [];
+  const incomingRequests = friendList.userId === userId ? friendList.incoming : [];
+  const outgoingRequests = friendList.userId === userId ? friendList.outgoing : [];
   const friendsLoaded = friendList.userId === userId && friendList.loaded;
   const friendsError = friendList.userId === userId ? friendList.error : "";
   const loadFriends = useCallback(async () => {
@@ -36,12 +37,14 @@ function Shell() {
     try {
       const data = await fetchFriends();
       if (currentUserId.current !== userId) return;
-      setFriendList({ userId, friends: data.friends, loaded: true, error: "" });
+      setFriendList({ userId, friends: data.friends, incoming: data.incoming, outgoing: data.outgoing, loaded: true, error: "" });
     } catch (err) {
       if (currentUserId.current !== userId) return;
       setFriendList((previous) => ({
         userId,
         friends: previous.userId === userId ? previous.friends : [],
+        incoming: previous.userId === userId ? previous.incoming : [],
+        outgoing: previous.userId === userId ? previous.outgoing : [],
         loaded: previous.userId === userId && previous.loaded,
         error: err.message || "Could not load your friends",
       }));
@@ -114,6 +117,8 @@ function Shell() {
         name={friend?.username ?? chat?.user.username ?? ""}
         friendsLoaded={friendsLoaded}
         friendsError={friendsError}
+        contactId={Number(route.param)}
+        requestStatus={incomingRequests.some((r) => String(r.id) === route.param) ? "incoming" : outgoingRequests.some((r) => String(r.id) === route.param) ? "outgoing" : null}
         onRefreshFriends={loadFriends}
         onBack={() => navigate("home")}
         onOpen={open}
@@ -131,8 +136,11 @@ function Shell() {
   } else {
     page = (
       <HomePage
+        key={userId}
         user={user}
         friends={friends}
+        incomingRequests={incomingRequests}
+        outgoingRequests={outgoingRequests}
         onProfile={() => navigate("profile")}
         live={live}
         loaded={loaded}

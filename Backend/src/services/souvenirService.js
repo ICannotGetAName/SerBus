@@ -105,12 +105,17 @@ export function chooseSouvenirs(candidates, legs, preferences, random = Math.ran
   return chosen.sort((a, b) => a.pass.t - b.pass.t).map(({ souvenir, discovery }) => ({ ...souvenir, discovery }));
 }
 
-export function souvenirsAlong(legs, now, preferences) {
+export function souvenirsAlong(legs, now, preferences, { exclude = [] } = {}) {
   const today = dayFormat.format(new Date(now));
   const time = timeFormat.format(new Date(now));
   const events = eventsOn(now)
     // Don't recommend an event whose known end time today has already passed.
     .filter((event) => !event.endTime || event.endTime > time || (event.until && event.until > today))
     .map(eventSouvenir);
-  return chooseSouvenirs([...events, ...catalogue()], legs, preferences);
+  const candidates = [...events, ...catalogue()].filter((candidate) => !exclude.some((known) =>
+    (candidate.id && candidate.id === known.id) ||
+    (candidate.url && candidate.url === known.url) ||
+    candidate.name === known.name || candidate.venue === known.venue
+  ));
+  return chooseSouvenirs(candidates, legs, preferences);
 }

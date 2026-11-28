@@ -86,6 +86,7 @@ export default function MessagePage({ entry, loaded, onBack, onReply, onChanged 
             <div className="progress__bar" style={{ width: `${state.progress * 100}%` }} />
           </div>
           <p className="route">{message.originName} → {message.destName}</p>
+          {message.reroutes > 0 && <p className="hint">Changed route {message.reroutes === 1 ? "once" : `${message.reroutes} times`} to follow {message.recipient.username}.</p>}
         </div>
 
         {state.arrived ? (

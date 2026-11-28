@@ -79,8 +79,11 @@ before(async () => {
   users.ben = (await call("PATCH", "/users/me", { as: users.ben, body: { home: OST } })).data.user;
   // anna is friends with ben and clara; ben and clara are not friends with each other.
   for (const name of ["ben", "clara"]) {
-    const added = await call("POST", "/friends", { as: users.anna, body: { username: name } });
-    assert.equal(added.status, 201);
+    const asked = await call("POST", "/friends", { as: users.anna, body: { username: name } });
+    assert.equal(asked.status, 201);
+    assert.equal(asked.data.status, "requested");
+    const yes = await call("POST", `/friends/requests/${users.anna.id}`, { as: users[name], body: { accept: true } });
+    assert.equal(yes.data.status, "friends");
   }
 });
 
@@ -99,23 +102,31 @@ test("requests without a login are rejected", async () => {
   assert.equal((await call("GET", "/friends")).status, 401);
 });
 
-test("friends are added by username and the friendship is mutual", async () => {
+test("a friend request has to be accepted before anyone is a friend", async () => {
   const mine = await call("GET", "/friends", { as: users.anna });
   assert.deepEqual(mine.data.friends.map((u) => u.username), ["ben", "clara"]);
-  // ben did nothing, but anna added him, so he has her too.
-  const bens = await call("GET", "/friends", { as: users.ben });
-  assert.deepEqual(bens.data.friends.map((u) => u.username), ["anna"]);
+  assert.deepEqual((await call("GET", "/friends", { as: users.ben })).data.friends.map((u) => u.username), ["anna"]);
 
-  const again = await call("POST", "/friends", { as: users.anna, body: { username: "BEN" } });
-  assert.equal(again.status, 200);
-  assert.equal(again.data.already, true);
+  // ben asks clara: nothing happens until she answers.
+  const asked = await call("POST", "/friends", { as: users.ben, body: { username: "CLARA" } });
+  assert.equal(asked.data.status, "requested");
+  assert.deepEqual((await call("GET", "/friends", { as: users.ben })).data.outgoing.map((u) => u.username), ["clara"]);
+  const claras = await call("GET", "/friends", { as: users.clara });
+  assert.deepEqual(claras.data.incoming.map((u) => u.username), ["ben"]);
+  assert.deepEqual(claras.data.friends.map((u) => u.username), ["anna"]);
+  const stranger = await call("GET", `/messages/options?recipientId=${users.clara.id}`, { as: users.ben });
+  assert.equal(stranger.status, 403);
+
+  // She declines; the request is gone and they are still not friends.
+  const no = await call("POST", `/friends/requests/${users.ben.id}`, { as: users.clara, body: { accept: false } });
+  assert.equal(no.data.status, "declined");
+  assert.deepEqual((await call("GET", "/friends", { as: users.clara })).data.incoming, []);
+  assert.equal((await call("POST", `/friends/requests/${users.ben.id}`, { as: users.clara, body: { accept: true } })).status, 404);
+
+  assert.equal((await call("POST", "/friends", { as: users.anna, body: { username: "ben" } })).data.status, "friends");
   assert.equal((await call("POST", "/friends", { as: users.anna, body: { username: "nobody" } })).status, 404);
   assert.equal((await call("POST", "/friends", { as: users.anna, body: { username: "anna" } })).status, 400);
   assert.equal((await call("POST", "/friends", { as: users.anna, body: {} })).status, 400);
-
-  // Messages only go to friends.
-  const stranger = await call("GET", `/messages/options?recipientId=${users.clara.id}`, { as: users.ben });
-  assert.equal(stranger.status, 403);
 });
 
 test("station search falls back to recorded stations", async () => {
@@ -341,4 +352,66 @@ test("several trips are offered, and the chosen one is the one that travels", as
   // Somebody else cannot use an offer that was made to anna.
   const stolen = await call("POST", "/messages", { as: users.ben, body: { optionId: chosen.id, body: "x" } });
   assert.equal(stolen.status, 400);
+});
+
+test("a message on its way follows the recipient when they move", async () => {
+  const MARIENPLATZ = { name: "Marienplatz", lat: 48.137245, lon: 11.575421, id: "de:09162:2" };
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "catch me", mode: "WALK" });
+  const id = sent.data.message.id;
+  assert.equal(sent.data.message.destName, "Ostbahnhof");
+  assert.equal(sent.data.message.reroutes, 0);
+
+  // ben moves; the message turns towards the new place from where it is now.
+  await call("PATCH", "/users/me", { as: users.ben, body: { home: MARIENPLATZ } });
+  await sleep(150);
+  const turned = (await call("GET", `/messages/${id}`, { as: users.anna })).data.message;
+  assert.equal(turned.reroutes, 1);
+  assert.equal(turned.destName, "Marienplatz");
+  assert.equal(turned.arrived, false);
+  const end = turned.legs.at(-1).to;
+  assert.ok(Math.abs(end.lat - MARIENPLATZ.lat) < 0.001 && Math.abs(end.lon - MARIENPLATZ.lon) < 0.001);
+  // Still hidden from ben: it has not arrived.
+  assert.equal((await call("GET", `/messages/${id}`, { as: users.ben })).status, 404);
+
+  // A move of a few metres changes nothing; moving back turns it round again.
+  await call("PATCH", "/users/me", { as: users.ben, body: { home: { ...MARIENPLATZ, lat: MARIENPLATZ.lat + 0.0003 } } });
+  await sleep(150);
+  assert.equal((await call("GET", `/messages/${id}`, { as: users.anna })).data.message.reroutes, 1);
+  await call("PATCH", "/users/me", { as: users.ben, body: { home: OST } });
+  await sleep(150);
+  const back = (await call("GET", `/messages/${id}`, { as: users.anna })).data.message;
+  assert.equal(back.reroutes, 2);
+  assert.equal(back.destName, "Ostbahnhof");
+});
+
+test("a message that has arrived stays where it arrived", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "done", mode: "TRAIN", demo: true });
+  await sleep(1200);
+  await call("PATCH", "/users/me", { as: users.ben, body: { home: HBF } });
+  await sleep(150);
+  const after = (await call("GET", `/messages/${sent.data.message.id}`, { as: users.anna })).data.message;
+  assert.equal(after.arrived, true);
+  assert.equal(after.reroutes, 0);
+  await call("PATCH", "/users/me", { as: users.ben, body: { home: OST } });
+});
+
+test("a request can be withdrawn and a friendship ended", async () => {
+  const dora = (await call("POST", "/auth/login", { body: { username: "dora" } })).data.user;
+  await call("POST", "/friends", { as: dora, body: { username: "anna" } });
+  assert.equal((await call("DELETE", `/friends/requests/${users.anna.id}`, { as: dora })).data.status, "withdrawn");
+  assert.deepEqual((await call("GET", "/friends", { as: users.anna })).data.incoming, []);
+  assert.equal((await call("DELETE", `/friends/requests/${users.anna.id}`, { as: dora })).status, 404);
+
+  // Friends, then not: it ends for both, and messages stop.
+  await call("POST", "/friends", { as: dora, body: { username: "anna" } });
+  await call("POST", `/friends/requests/${dora.id}`, { as: users.anna, body: { accept: true } });
+  assert.ok((await call("GET", "/friends", { as: dora })).data.friends.some((u) => u.username === "anna"));
+  await call("PATCH", "/users/me", { as: dora, body: { home: OST } });
+  const offered = await call("GET", `/messages/options?recipientId=${dora.id}`, { as: users.anna });
+  const option = offered.data.options.find((o) => o.mode === "WALK");
+  assert.equal((await call("DELETE", `/friends/${dora.id}`, { as: users.anna })).data.status, "removed");
+  assert.ok(!(await call("GET", "/friends", { as: dora })).data.friends.some((u) => u.username === "anna"));
+  assert.equal((await call("GET", `/messages/options?recipientId=${dora.id}`, { as: users.anna })).status, 403);
+  assert.equal((await call("POST", "/messages", { as: users.anna, body: { optionId: option.id, body: "An old route offer" } })).status, 403);
+  assert.equal((await call("DELETE", `/friends/${dora.id}`, { as: users.anna })).status, 404);
 });

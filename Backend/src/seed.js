@@ -40,6 +40,8 @@ function save({ from, to, body, mode, trip, createdAt }) {
     recorded: trip.recorded,
     finds: souvenirsAlong(legs, Date.now(), ["surprise"]),
     souvenirCategories: ["surprise"],
+    // Heading for where the recipient is now; it only changes course if they move.
+    target: { lat: to.home.lat, lon: to.home.lon },
     createdAt,
   });
 }

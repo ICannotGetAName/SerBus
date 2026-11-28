@@ -28,6 +28,9 @@ test("opening an existing database preserves users, messages and old event finds
     const old = Message.findById(1);
     assert.equal(old.body, "An old hello");
     assert.deepEqual(old.souvenirCategories, []);
+    assert.equal(old.target, null);
+    assert.equal(old.reroutes, 0);
+    assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'friend_requests'").get());
     assert.deepEqual(old.finds, [{ name: "An old event", venue: "Marienplatz", startTime: "10:00" }]);
     assert.equal(User.findById(1).username, "old_anna");
     assert.equal(User.findById(2).username, "old_ben");

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { addFriend } from "../api/friendApi.js";
+import { addFriend, answerFriendRequest, withdrawFriendRequest } from "../api/friendApi.js";
 import { clockTime } from "../utils/format.js";
 import { statusText } from "../utils/trip.js";
 import { conversations, shownAt } from "../utils/chat.js";
 
 // One chat per friend, and a field to add more friends.
-export default function HomePage({ user, friends, live, loaded, error, friendsError, onRefreshFriends, onOpenChat, onProfile, onFriendsChanged }) {
+export default function HomePage({ user, friends, incomingRequests, outgoingRequests, live, loaded, error, friendsError, onRefreshFriends, onOpenChat, onProfile, onFriendsChanged }) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,35 @@ export default function HomePage({ user, friends, live, loaded, error, friendsEr
     try {
       const data = await addFriend(name.trim());
       setName("");
-      setNote(data.already ? `${data.friend.username} is already your friend.` : `${data.friend.username} added.`);
+      setNote(data.status === "friends" ? `You and ${data.user.username} are friends.` : `Friend request sent to ${data.user.username}.`);
+      await onFriendsChanged();
+    } catch (err) {
+      setNote(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const answer = async (person, accept) => {
+    setBusy(true);
+    setNote("");
+    try {
+      await answerFriendRequest(person.id, accept);
+      setNote(accept ? `You and ${person.username} are now friends.` : `Request from ${person.username} declined.`);
+      await onFriendsChanged();
+    } catch (err) {
+      setNote(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const withdraw = async (person) => {
+    setBusy(true);
+    setNote("");
+    try {
+      await withdrawFriendRequest(person.id);
+      setNote(`Request to ${person.username} cancelled.`);
       await onFriendsChanged();
     } catch (err) {
       setNote(err.message);
@@ -51,7 +79,21 @@ export default function HomePage({ user, friends, live, loaded, error, friendsEr
         )}
 
         {loaded && rows.length === 0 && (
-          <p className="hint">No friends yet. Add one by username below, then write to them.</p>
+          <p className="hint">No friends yet. Send a request by username below. Once accepted, you can write to each other.</p>
+        )}
+        {incomingRequests.length > 0 && (
+          <section className="friend-requests" aria-label="Friend requests">
+            <h2 className="list__title">Friend requests</h2>
+            {incomingRequests.map((person) => (
+              <div className="friend-request" key={person.id}>
+                <strong>{person.username}</strong>
+                <div className="friend-request__actions">
+                  <button type="button" className="link" disabled={busy} onClick={() => answer(person, true)}>Accept</button>
+                  <button type="button" className="link" disabled={busy} onClick={() => answer(person, false)}>Decline</button>
+                </div>
+              </div>
+            ))}
+          </section>
         )}
         {rows.map(({ user: other, last, onTheWay: travelling }) => (
           <button key={other.id} type="button" className="chatrow" onClick={() => onOpenChat(other.id)}>
@@ -74,6 +116,18 @@ export default function HomePage({ user, friends, live, loaded, error, friendsEr
           </button>
         ))}
 
+        {outgoingRequests.length > 0 && (
+          <section className="friend-requests" aria-label="Sent requests">
+            <h2 className="list__title">Waiting for an answer</h2>
+            {outgoingRequests.map((person) => (
+              <div className="friend-request" key={person.id}>
+                <strong>{person.username}</strong>
+                <button type="button" className="link" disabled={busy} onClick={() => withdraw(person)}>Cancel request</button>
+              </div>
+            ))}
+          </section>
+        )}
+
         <form className="addfriend" onSubmit={add}>
           <label className="field__label" htmlFor="friend-name">Add a friend</label>
           <div className="addfriend__row">
@@ -86,9 +140,10 @@ export default function HomePage({ user, friends, live, loaded, error, friendsEr
               autoCapitalize="none"
               autoComplete="off"
             />
-            <button type="submit" className="button addfriend__button" disabled={busy || !name.trim()}>Add</button>
+            <button type="submit" className="button addfriend__button" disabled={busy || !name.trim()}>Request</button>
           </div>
-          {note && <p className="hint">{note}</p>}
+          <p className="hint">Your friend needs to accept before messages can travel between you.</p>
+          {note && <p className="hint" role="status">{note}</p>}
         </form>
       </section>
     </main>

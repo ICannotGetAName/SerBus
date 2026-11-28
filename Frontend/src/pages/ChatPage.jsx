@@ -6,7 +6,7 @@ import { MODE_BY_ID } from "../constants.js";
 import { clockTime, untilText } from "../utils/format.js";
 import { statusText } from "../utils/trip.js";
 import { shownAt } from "../utils/chat.js";
-import { addFriend } from "../api/friendApi.js";
+import { addFriend, answerFriendRequest, withdrawFriendRequest, removeFriend } from "../api/friendApi.js";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
@@ -46,12 +46,12 @@ function Bubble({ message, state, onOpen }) {
 }
 
 // Every message exchanged with one person, as chat bubbles.
-export default function ChatPage({ chat, friend, name, friendsLoaded, friendsError, onRefreshFriends, onBack, onOpen, onSent, onProfile }) {
+export default function ChatPage({ chat, friend, name, contactId, requestStatus, friendsLoaded, friendsError, onRefreshFriends, onBack, onOpen, onSent, onProfile }) {
   const [text, setText] = useState("");
-  const [addedFriend, setAddedFriend] = useState(null);
   const [friendBusy, setFriendBusy] = useState(false);
   const [friendError, setFriendError] = useState("");
-  const contact = friend || addedFriend;
+  const [friendNote, setFriendNote] = useState("");
+  const contact = friend;
   // The text being sent while its route is chosen; null when the sheet is closed.
   const [sending, setSending] = useState(null);
   // The message whose trip preview is open, if any.
@@ -83,8 +83,31 @@ export default function ChatPage({ chat, friend, name, friendsLoaded, friendsErr
     setFriendError("");
     try {
       const data = await addFriend(name);
-      // Use the confirmed response immediately; don't wait for a list poll.
-      setAddedFriend(data.friend);
+      setFriendNote(data.status === "friends" ? `You and ${data.user.username} are friends.` : "Friend request sent. You can send this message once they accept.");
+      await onRefreshFriends();
+    } catch (err) {
+      setFriendError(err.message);
+    } finally {
+      setFriendBusy(false);
+    }
+  };
+
+  const changeFriendship = async (action) => {
+    setFriendBusy(true);
+    setFriendError("");
+    setFriendNote("");
+    try {
+      if (action === "remove") {
+        await removeFriend(contactId);
+        setSending(null);
+        setFriendNote("Friend removed. Your existing messages are kept.");
+      } else if (action === "withdraw") {
+        await withdrawFriendRequest(contactId);
+        setFriendNote("Friend request cancelled.");
+      } else {
+        await answerFriendRequest(contactId, action === "accept");
+        setFriendNote(action === "accept" ? "Friend request accepted." : "Friend request declined.");
+      }
       await onRefreshFriends();
     } catch (err) {
       setFriendError(err.message);
@@ -100,6 +123,7 @@ export default function ChatPage({ chat, friend, name, friendsLoaded, friendsErr
         <button type="button" className="back" onClick={onBack}>‹ Back</button>
         <span className="avatar avatar--small">{name.slice(0, 1).toUpperCase()}</span>
         <span className="topbar__title"><strong>{name}</strong></span>
+        {contact && <button type="button" className="link" disabled={friendBusy} onClick={() => changeFriendship("remove")}>Remove friend</button>}
       </header>
 
       <section className="chat">
@@ -109,12 +133,17 @@ export default function ChatPage({ chat, friend, name, friendsLoaded, friendsErr
               <><p>Could not check your friends. Your draft is safe.</p><p className="error">{friendsError}</p><button type="button" className="link" disabled={friendBusy} onClick={retryFriends}>{friendBusy ? "Checking…" : "Try again"}</button></>
             ) : !friendsLoaded ? (
               <p>Checking your friends… You can write your message below.</p>
+            ) : requestStatus === "incoming" ? (
+              <><p>{name} wants to be your friend.</p><div className="friend-request__actions"><button type="button" className="link" disabled={friendBusy} onClick={() => changeFriendship("accept")}>Accept</button><button type="button" className="link" disabled={friendBusy} onClick={() => changeFriendship("decline")}>Decline</button></div></>
+            ) : requestStatus === "outgoing" ? (
+              <><p>Waiting for {name} to accept your friend request. Your draft is safe.</p><button type="button" className="link" disabled={friendBusy} onClick={() => changeFriendship("withdraw")}>Cancel request</button></>
             ) : name ? (
-              <><p>Add {name} as a friend to send your reply.</p><button type="button" className="button" disabled={friendBusy} onClick={addContact}>{friendBusy ? "Adding…" : `Add ${name} and reply`}</button></>
+              <><p>Become friends with {name} to send your reply.</p><button type="button" className="button" disabled={friendBusy} onClick={addContact}>{friendBusy ? "Sending request…" : `Send ${name} a friend request`}</button></>
             ) : <p>This chat does not exist.</p>}
-            {friendError && <p className="error">{friendError}</p>}
           </div>
         )}
+        {friendError && <p className="error" role="alert">{friendError}</p>}
+        {friendNote && <p className="hint" role="status">{friendNote}</p>}
         {contact && entries.length === 0 && <p className="empty">No messages with {name} yet. Write the first one below.</p>}
         {entries.map(({ message, state }) => {
           const day = dayFormat.format(new Date(shownAt(message)));
@@ -149,7 +178,7 @@ export default function ChatPage({ chat, friend, name, friendsLoaded, friendsErr
         </button>
       </form>
 
-      {sending && (
+      {sending && contact && (
         <RouteSheet
           friend={contact}
           body={sending}
