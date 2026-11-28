@@ -20,9 +20,9 @@
 >
 > **0:05** *Und Schienenersatzverkehr.*
 >
-> **0:07** ✎ Every day, thousands of us stare at a plus five.
+> **0:07** ✎ We sometimes stare at a plus five at Ubahn station.
 >
-> **0:11** ✎ We can't fix the U-Bahn. We're a hackathon team, not a miracle.
+> **0:11** ✎ however, We're a hackathon team, not a miracle.  We can't fix the U-Bahn. 
 
 *0:14 中间那位乘客的手机亮了，一个信封跳出来说「Servus!」。*
 
@@ -79,7 +79,7 @@
 
 *画面：路线两侧 600 m 范围亮起。信封：「Ooh, the Hofgarten!」。Anna 的地图上弹出 Hofgarten 卡片，带照片和介绍。信封：「Two little surprises for Ben!」*
 
-> **1:22** This is the heart of it. On the way between Anna and Ben, the message picks up what's on today: events, history, food, a green corner.
+> **1:22** This is the heart of it. On the way between Anna and Ben, the message picks up what's on today: events, history, food, or a green corner.
 >
 > **1:33** Anna watches each find appear on her map: real places from the city's own data, with a photo and a link.
 
@@ -89,7 +89,7 @@
 
 *画面：Ben 的 profile 打开 GPS 共享，然后 Ben 从 Münchner Freiheit 移到中国塔（「Ben moved」）。信封：「Ben! Wait up!」，路线改道，显示「New way, on foot」。信封在 Giselastraße 出站，步行穿过英国花园，捡到 Weihnachtsmarkt am Chinesischen Turm：「Surprise number three!」。这一段视频是慢放的。*
 
-> **1:45** The message goes to Ben, not to an address. When Ben moves, it changes course at the next stop and follows him.
+> **1:45** The message goes to Ben, not to an address. When Ben moves, it changes route at the next stop and follows him.
 >
 > **1:57** It gets off at Giselastraße and walks the last stretch through the English Garden, with one more find on the way.
 
@@ -105,11 +105,12 @@
 
 *画面：一条线路图，信封依次经过四站：Anna's phone → Online data → OpenStreetMap → Ben's phone（「Arrives with a smile」）。*
 
-> **2:23** Under the hood, it's all real Munich data.
+> **2:23** we are based on real Munich data.
 >
-> **2:26** ✎ The message leaves Anna's phone, rides with live MVG data, and picks up today's events.
+> **2:26** ✎ The message leaves Anna's phone,with real MVG data, and picks up today's events.
 >
-> **2:32** ✎ OpenStreetMap gives it the paths in between, all the way to Ben's phone.
+> **2:32** ✎ we usse openstreetmap as basis of our routes
+
 
 - ✎ 最终版画面不再出现 MVG 和 trip engine 两站，所以换成按画面上的四站顺序讲。MVG 还是口头提一句，因为 Live 那一节用的就是它。
 
@@ -117,9 +118,9 @@
 
 *画面：线路延伸成虚线，两个 PLANNED 站点：More open data（opendata.muenchen.de：parks, culture, neighbourhood stories）和 Deutschlandticket（「Link it, and your message rides anything」）。信封：「More to discover? Ooh.」、「Unlimited rides? Yes please.」*
 
-> **2:39** ✎ And the line keeps growing. Opening soon: definitely before the second Stammstrecke.
+> **2:39** ✎ And our projects keeps growing. Opening soon: definitely before the second Stammstrecke.
 >
-> **2:44** ✎ More open data to discover. And your Deutschlandticket, so your message can ride anything.
+> **2:44** ✎  sth de ticket
 
 - ✎ 新加的 Stammstrecke 笑点直接照着画面标题说。说完稍停，等笑声。
 
@@ -129,7 +130,7 @@
 
 > **2:50** Every message that arrives leaves a smile somewhere in Munich.
 >
-> **2:54** Friends meet up, the city's events get found, and the ride becomes part of the fun.
+> **2:54** Friends meet up, city get explored, people have more fun.
 
 *3:01 蓝底「Serbus.」，巴士开过，变回「Servus.」。*
 
