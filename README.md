@@ -2,8 +2,6 @@
 
 hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`。
 
-> 这是 `style-v2` 分支:界面是按 `Frontend/src/sample.html` 的风格做的(Inter 字体、白色圆角卡片、胶囊标签)。线路图风格的界面在 `main` 分支。两个分支的后端和功能相同,只有界面不同。
-
 消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:活动、一段历史、一个绿色角落或社区里的好故事。收件人换了位置,消息就改道去追;车晚点,消息也晚点;到站后才出现在收件人那里。
 
 ## 目录

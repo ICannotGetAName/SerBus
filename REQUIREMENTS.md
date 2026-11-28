@@ -116,12 +116,12 @@
 - 一句话:Messages that take the scenic route.
 - 开场用一段动画讲想法,中间现场演示真应用,再讲为什么让慕尼黑更开心和用了哪些数据,最后收尾。材料在 `pitch/`:`serbus-pitch.html` 是按键翻页的 pitch,`serbus-film.html` 是一分钟的概念片。
 - 让慕尼黑更开心的三点:等待变成期待;每条消息都让你看到城市里正在发生的事;让人出门,而且是坐公共交通。
-- 视觉:线路图风格,MVG 配色;沿途活动表现为盖在信封上的邮戳。
+- 视觉:按 `Frontend/src/sample.html` 的风格,白色圆角卡片、胶囊标签;线路保留 MVG 配色。
 
 ## 11. 技术决定
 
 - 语言:前后端都用 JavaScript,不用 TypeScript。
-- 前端:React + Vite,地图用 Leaflet 加 OSM 底图(底图用样式洗成浅灰)。界面是线路图风格,MVG 配色,每条 U-Bahn、S-Bahn 线路用它自己的颜色;字体 Barlow 和 Barlow Condensed,从 Google Fonts 加载。
+- 前端:React + Vite,地图用 Leaflet 加 OSM 底图(底图用样式洗成浅灰)。界面按 `Frontend/src/sample.html` 的风格(白色圆角卡片、胶囊标签),每条 U-Bahn、S-Bahn 线路用它自己的颜色;字体 Inter,从 Google Fonts 加载。
 - 后端:Node + Express,代理 MVG 接口、存消息、切换 demo 数据。
 - 存储:SQLite(本机没有 MongoDB),存储访问集中在一层,之后可以换。
 - 行程引擎:写成前后端共享的纯函数模块,输入行程和当前时间,输出位置、预计到达时间、是否到达。时钟可加速(F7),延迟可手动注入(第 7 节)。
