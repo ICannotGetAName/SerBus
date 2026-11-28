@@ -78,6 +78,13 @@ for (const column of ["gps", "home"]) {
   }
 }
 
+// Friends see each other on the map, unless someone switches that off.
+try {
+  db.exec("ALTER TABLE users ADD COLUMN on_map INTEGER NOT NULL DEFAULT 1");
+} catch {
+  // The column is already there.
+}
+
 // Old messages keep their original event souvenirs and have no preferences.
 if (!db.prepare("PRAGMA table_info(messages)").all().some((column) => column.name === "souvenir_categories")) {
   db.exec("ALTER TABLE messages ADD COLUMN souvenir_categories TEXT NOT NULL DEFAULT '[]'");

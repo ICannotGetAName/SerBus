@@ -1789,3 +1789,54 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .souvenir { animation: none; }
 }
+
+/* ---------- friends on the map ---------- */
+
+/* A pin with a face: the round avatar, a point underneath, the name below. */
+.person {
+  position: relative;
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.person__face {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px var(--ink);
+  display: grid;
+  place-items: center;
+  font: 700 22px var(--sign);
+}
+
+.person__face::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 9px solid var(--ink);
+  border-bottom: 0;
+}
+
+.person__name {
+  margin-top: 13px;
+  padding: 0 6px 1px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font: 700 13px var(--sign);
+  white-space: nowrap;
+}
+
+.person--me .person__face {
+  background: var(--yellow);
+  color: var(--ink);
+}

@@ -312,7 +312,10 @@ test("a message travels from the sender's place to the recipient's place", async
   assert.equal(fromClara.status, 409);
   const list = await call("GET", "/friends", { as: users.anna });
   assert.deepEqual(list.data.friends.map((u) => u.hasLocation), [true, false]);
-  assert.ok(!JSON.stringify(list.data).includes("lat"));
+  // Friends see where a friend is, for the map: place name and coordinates only.
+  const ben = list.data.friends.find((u) => u.username === "ben");
+  assert.deepEqual(Object.keys(ben.location).sort(), ["lat", "lon", "name"]);
+  assert.equal(list.data.friends.find((u) => u.username === "clara").location, null);
 
   // A shared position wins over the chosen address; turning it off falls back.
   const gps = await call("PATCH", "/users/me", { as: users.clara, body: { gps: { lat: 48.1525, lon: 11.592 } } });
@@ -414,4 +417,28 @@ test("a request can be withdrawn and a friendship ended", async () => {
   assert.equal((await call("GET", `/messages/options?recipientId=${dora.id}`, { as: users.anna })).status, 403);
   assert.equal((await call("POST", "/messages", { as: users.anna, body: { optionId: option.id, body: "An old route offer" } })).status, 403);
   assert.equal((await call("DELETE", `/friends/${dora.id}`, { as: users.anna })).status, 404);
+});
+
+test("friends see each other on the map unless that is switched off", async () => {
+  const before = (await call("GET", "/friends", { as: users.anna })).data.friends.find((u) => u.username === "ben");
+  assert.ok(before.location && Number.isFinite(before.location.lat));
+
+  const off = await call("PATCH", "/users/me", { as: users.ben, body: { onMap: false } });
+  assert.equal(off.data.user.onMap, false);
+  const hidden = (await call("GET", "/friends", { as: users.anna })).data.friends.find((u) => u.username === "ben");
+  assert.equal(hidden.location, null);
+  // He can still be written to: only the pin is gone.
+  assert.equal(hidden.hasLocation, true);
+  assert.equal((await call("GET", `/messages/options?recipientId=${users.ben.id}`, { as: users.anna })).status, 200);
+
+  assert.equal((await call("PATCH", "/users/me", { as: users.ben, body: { onMap: "yes" } })).status, 400);
+  await call("PATCH", "/users/me", { as: users.ben, body: { onMap: true } });
+
+  // Someone who only sent a request learns nothing about where anna is.
+  const eve = (await call("POST", "/auth/login", { body: { username: "eve" } })).data.user;
+  await call("POST", "/friends", { as: eve, body: { username: "anna" } });
+  const eves = (await call("GET", "/friends", { as: eve })).data;
+  assert.deepEqual(eves.friends, []);
+  assert.ok(!JSON.stringify(eves).includes("lat"));
+  await call("DELETE", `/friends/requests/${users.anna.id}`, { as: eve });
 });

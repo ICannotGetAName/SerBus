@@ -27,18 +27,24 @@ function iconKey(item, selected) {
 // items: [{ id, legs, lat, lon, kind, status, version }]; a new `version`
 // means the legs changed and the route is drawn again.
 // fitKey: when this value changes, the map zooms to show the relevant routes.
-export default function MapView({ items, selectedId = null, onSelect, fitKey }) {
+// people: [{ id, name, lat, lon, me }] are shown as avatar pins; tapping one
+// calls onPerson(id).
+export default function MapView({ items, selectedId = null, onSelect, fitKey, people = [], onPerson }) {
   const element = useRef(null);
   const map = useRef(null);
   const layers = useRef(new Map());
   const detail = useRef(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const peopleLayer = useRef(null);
+  const onPersonRef = useRef(onPerson);
+  onPersonRef.current = onPerson;
 
   useEffect(() => {
     const m = L.map(element.current, { zoomControl: false }).setView(config.MAP_CENTER, config.MAP_ZOOM);
     L.tileLayer(config.TILE_URL, { attribution: config.TILE_ATTRIBUTION, maxZoom: 19 }).addTo(m);
     detail.current = L.layerGroup().addTo(m);
+    peopleLayer.current = L.layerGroup().addTo(m);
     map.current = m;
     const stored = layers.current;
     return () => {
@@ -161,6 +167,32 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLegs, findsKey]);
 
+  // Friends (and me) as avatar pins, like on a social map.
+  const peopleKey = people.map((p) => `${p.id}:${p.lat}:${p.lon}:${p.name}`).join("|");
+  useEffect(() => {
+    const group = peopleLayer.current;
+    if (!group) return;
+    group.clearLayers();
+    for (const person of people) {
+      const marker = L.marker([person.lat, person.lon], {
+        icon: L.divIcon({
+          className: "",
+          html:
+            `<div class="person${person.me ? " person--me" : ""}">` +
+            `<span class="person__face">${person.name.slice(0, 1).toUpperCase()}</span>` +
+            `<span class="person__name">${person.me ? "You" : person.name.replace(/[<>&]/g, "")}</span></div>`,
+          iconSize: [48, 62],
+          iconAnchor: [24, 56],
+        }),
+        zIndexOffset: person.me ? 100 : 300,
+      });
+      if (!person.me) marker.on("click", () => onPersonRef.current?.(person.id));
+      marker.addTo(group);
+    }
+    // `peopleKey` stands for the people: it changes when someone moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peopleKey]);
+
   // Zoom to the selected route, or to all routes.
   const destinationsKey = items.map((item) => {
     const end = item.legs.at(-1).to;
@@ -171,6 +203,8 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     if (!m) return;
     const relevant = selectedId != null ? items.filter((i) => i.id === selectedId) : items;
     const points = relevant.flatMap((item) => item.legs.flatMap((leg) => leg.path));
+    // With nobody selected, the people on the map belong in the picture too.
+    if (selectedId == null) for (const person of people) points.push([person.lat, person.lon]);
     if (points.length === 0) return;
     m.invalidateSize();
     // A route preview can unmount immediately after Send. Fit synchronously so
@@ -178,7 +212,7 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
     m.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15, animate: false });
     // Only refit when the caller says the set of routes changed, not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitKey, destinationsKey]);
+  }, [fitKey, destinationsKey, people.length]);
 
   return <div ref={element} className="map" />;
 }

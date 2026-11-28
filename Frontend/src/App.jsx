@@ -109,7 +109,7 @@ function Shell() {
       />
     );
   } else if (route.page === "map") {
-    page = <MapPage live={live} loaded={loaded} onOpen={open} />;
+    page = <MapPage user={user} friends={friends} live={live} loaded={loaded} onOpen={open} onOpenChat={openChat} />;
   } else if (route.page === "friends") {
     page = <FriendsPage friends={friends} requests={requests} onChanged={loadFriends} onOpenChat={openChat} />;
   } else if (route.page === "profile") {

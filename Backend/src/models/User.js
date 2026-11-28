@@ -12,6 +12,8 @@ function toUser(row) {
     home,
     // Messages start and arrive here: the shared position, else the chosen address.
     location: gps ?? home,
+    // Whether friends may see that location as a pin on their map.
+    onMap: row.on_map !== 0,
   };
 }
 
@@ -33,6 +35,9 @@ const User = {
   },
   setTicket(id, hasTicket) {
     db.prepare("UPDATE users SET has_ticket = ? WHERE id = ?").run(hasTicket ? 1 : 0, id);
+  },
+  setOnMap(id, onMap) {
+    db.prepare("UPDATE users SET on_map = ? WHERE id = ?").run(onMap ? 1 : 0, id);
   },
   setGps(id, gps) {
     db.prepare("UPDATE users SET gps = ? WHERE id = ?").run(gps ? JSON.stringify(gps) : null, id);

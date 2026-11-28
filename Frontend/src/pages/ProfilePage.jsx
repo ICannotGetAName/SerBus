@@ -52,6 +52,13 @@ export default function ProfilePage() {
           </span>
         </label>
 
+        <label className="check check--card">
+          <input type="checkbox" checked={user.onMap} onChange={(e) => run(() => updateProfile({ onMap: e.target.checked }))} disabled={busy} />
+          <span>
+            <strong>Show me on friends' maps</strong>
+          </span>
+        </label>
+
         <PlaceSearch
           label="Preferred address"
           value={user.home}

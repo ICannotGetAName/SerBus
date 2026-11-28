@@ -1,10 +1,17 @@
 import User from "../models/User.js";
 import Friendship from "../models/Friendship.js";
 
-// What one user gets to know about another: not where they are, only whether
-// a message could reach them.
+// What a friend gets to know: whether a message could reach this person
+// (`hasLocation`), and where they are, for the map, unless they switched that
+// off. Only accepted friends get this; requests carry a name and nothing else.
 function publicUser(user) {
-  return { id: user.id, username: user.username, hasLocation: Boolean(user.location) };
+  const place = user.onMap && user.location;
+  return {
+    id: user.id,
+    username: user.username,
+    hasLocation: Boolean(user.location),
+    location: place ? { name: place.name, lat: place.lat, lon: place.lon } : null,
+  };
 }
 
 function people(ids) {
