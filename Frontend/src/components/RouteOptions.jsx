@@ -1,6 +1,7 @@
 import Icon from "./Icon.jsx";
 import { kindStyle } from "../constants.js";
-import { clockTime } from "../utils/format.js";
+import { clockTime, co2Text } from "../utils/format.js";
+import { tripImpact } from "@shared/eco.js";
 
 const fixedModes = { WALK: "Walk", BIKE: "Bicycle", CAR: "Drive" };
 function stampFor(leg) {
@@ -8,6 +9,12 @@ function stampFor(leg) {
   return leg.kind === "UBAHN" || icon === "mail" ? "train" : icon;
 }
 const duration = (ms) => Math.max(1, Math.round(ms / 60000));
+// "25 min" under an hour, "1 h 5 min" from an hour on.
+function span(ms) {
+  const minutes = duration(ms);
+  if (minutes < 60) return <><b>{minutes}</b> min</>;
+  return <><b>{Math.floor(minutes / 60)}</b> h{minutes % 60 > 0 && <> <b>{minutes % 60}</b> min</>}</>;
+}
 
 export default function RouteOptions({ options, selectedId, onSelect, hasTicket, disabled }) {
   const fastest = Math.min(...options.filter((o) => hasTicket || !o.needsTicket).map((o) => o.arrivesAt));
@@ -18,6 +25,8 @@ export default function RouteOptions({ options, selectedId, onSelect, hasTicket,
         const transit = option.legs.filter((leg) => leg.transit);
         const ride = stampFor(transit[0] || option.legs[0]);
         const changes = Math.max(0, transit.length - 1);
+        // Against the same distance by car; a car trip saves nothing.
+        const saved = tripImpact(option.legs).savedG;
         return (
           <label key={option.id} className="ride-option" data-ride={ride}>
             <input type="radio" name="deliveryRoute" value={option.id} checked={selectedId === option.id}
@@ -38,18 +47,13 @@ export default function RouteOptions({ options, selectedId, onSelect, hasTicket,
                 {transit.length > 0 && <span>{changes ? `${changes} change${changes > 1 ? "s" : ""}` : "Direct"}</span>}
                 {option.delayMin > 0 && <span>+{option.delayMin} min</span>}
                 {locked && <span><Icon name="lock" size={11} /> Ticket required</span>}
-                {["BIKE", "WALK"].includes(option.mode) && <span className="ride-option-note"><Icon name="leaf" size={12} />1 stamp</span>}
+                {saved >= 1 && <span className="ride-option-note" title="Compared with driving the same distance"><Icon name="leaf" size={12} />saves {co2Text(saved)} CO₂</span>}
                 {!locked && option.arrivesAt === fastest && <span className="ride-option-note">Fastest</span>}
                 {option.recorded && <span>{option.needsTicket ? "Recorded timetable" : "Approximate route"}</span>}
               </span>
             </span>
-            <span className="ride-duration"><b>{duration(option.arrivesAt - option.departsAt)}</b> min</span>
+            <span className="ride-duration">{span(option.arrivesAt - option.departsAt)}</span>
             <span className="ride-check" aria-hidden="true" />
-            <span className="ride-stops">
-              {option.legs.map((leg, i) => <span key={i} className="ride-leg-stops">
-                <b>{fixedModes[leg.kind] || leg.label}</b>{leg.from.name} → {leg.to.name}
-              </span>)}
-            </span>
           </label>
         );
       })}

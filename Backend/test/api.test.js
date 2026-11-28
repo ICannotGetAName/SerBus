@@ -14,7 +14,7 @@ writeFileSync(
     events: [
       { name: "Market at Marienplatz", venue: "Marienplatz", url: "https://example.org/a", description: "Christmas market with craft stalls.", facts: { audience: null, admission: "Free", registration: null }, date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1372, lon: 11.5755 },
       { name: "Second stall", venue: "Marienplatz", url: "https://example.org/b", date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1373, lon: 11.5756 },
-      { name: "Ice rink at Stachus", venue: "Karlsplatz", url: "https://example.org/c", date: today, startTime: "10:30", endTime: "22:00", until: null, lat: 48.1394, lon: 11.5657 },
+      { name: "Ice rink at Stachus", venue: "Karlsplatz", url: "https://example.org/c", date: today, startTime: "10:30", endTime: "22:00", until: null, lat: 48.1394, lon: 11.5657, photo: { url: "https://example.org/photo.jpg" } },
       { name: "Far away fair", venue: "Pasing", url: "https://example.org/d", date: today, startTime: "10:00", endTime: "18:00", until: null, lat: 48.1499, lon: 11.4614 },
       { name: "Yesterday's concert", venue: "Isartor", url: "https://example.org/e", date: "2020-01-01", startTime: "19:00", endTime: "22:00", until: null, lat: 48.1339, lon: 11.5829 },
     ],
@@ -23,8 +23,8 @@ writeFileSync(
 process.env.EVENTS_FILE = eventsFile;
 const souvenirsFile = join(mkdtempSync(join(tmpdir(), "souvenirs-")), "souvenirs.json");
 writeFileSync(souvenirsFile, JSON.stringify({ reviewedOn: today, souvenirs: [
-  { id: "clock", category: "history", kind: "story", name: "A backwards clock", venue: "Isartor", description: "A local story", invitation: "Find it together", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1337, lon: 11.5828 },
-  { id: "park", category: "nature", kind: "place", name: "A green pause", venue: "Karlsplatz park", description: "A little green corner", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1394, lon: 11.5657 },
+  { id: "clock", category: "history", kind: "story", name: "A backwards clock", venue: "Isartor", description: "A local story", invitation: "Find it together", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1337, lon: 11.5828, photo: { url: "https://example.org/photo.jpg" } },
+  { id: "park", category: "nature", kind: "place", name: "A green pause", venue: "Karlsplatz park", description: "A little green corner", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1394, lon: 11.5657, photo: { url: "https://example.org/photo.jpg" } },
 ] }));
 process.env.SOUVENIRS_FILE = souvenirsFile;
 

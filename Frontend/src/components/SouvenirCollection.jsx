@@ -1,4 +1,3 @@
-import { SOUVENIR_THEME_BY_ID } from "@shared/souvenirs.js";
 import { useState } from "react";
 import Icon from "./Icon.jsx";
 
@@ -33,8 +32,6 @@ export default function SouvenirCollection({ finds, enabled = false }) {
             <span className="souvenir-row__text"><strong>On the way</strong><small>Not collected yet</small></span>
           </li>
         );
-        const theme = SOUVENIR_THEME_BY_ID[find.category] || SOUVENIR_THEME_BY_ID.together;
-        const subtitle = find.venue && find.venue !== find.name ? find.venue : find.type || theme.shortLabel;
         const href = webUrl(find.url) ? find.url : null;
         const Row = href ? "a" : "div";
         return (
@@ -42,8 +39,8 @@ export default function SouvenirCollection({ finds, enabled = false }) {
             {find.photo && <PlacePhoto key={find.photo.url} photo={find.photo} name={find.name} />}
             <Row className="souvenir-row__link"
               {...(href ? { href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${find.name} — open website (new tab)` } : {})}>
-              <span className="souvenir-row__text"><strong title={find.name}>{find.name}</strong><small title={subtitle}>{subtitle}</small></span>
-              {href && <span className="souvenir-row__arrow"><Icon name="chevron" size={19} /></span>}
+              <span className="souvenir-row__text"><strong title={find.name}>{find.name}</strong></span>
+              {href && <span className="link-chip" aria-hidden="true"><Icon name="link" size={15} /></span>}
             </Row>
           </li>
         );

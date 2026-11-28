@@ -25,8 +25,8 @@ export default function LoginPage() {
     <main className="page account-login">
       <header className="postcard-cover">
         <figure className="login-postcard">
-          <img src="/studio/db-letter-postcard.jpg" width="1080" height="540"
-            alt="A DB train carries an envelope past Munich’s Frauenkirche." />
+          <img src="/studio/munich-bus-postcard.svg" width="1080" height="540"
+            alt="A blue Munich bus pulls an envelope past the Frauenkirche, the Rathaus and the Olympiaturm." />
           <figcaption>
             <span className="postcard-wordmark">SerBus<span>.</span></span>
             <span className="postcard-tagline">Letters on<br />Munich transit.</span>

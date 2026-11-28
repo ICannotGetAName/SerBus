@@ -13,7 +13,7 @@ const directory = mkdtempSync(join(tmpdir(), "serbus-chase-"));
 process.env.EVENTS_FILE = join(directory, "events.json");
 process.env.SOUVENIRS_FILE = join(directory, "souvenirs.json");
 writeFileSync(process.env.EVENTS_FILE, JSON.stringify({ events: [] }));
-const item = (id, category, lat, lon) => ({ id, name: id, venue: id, category, lat, lon, kind: "place", url: `https://example.org/${id}` });
+const item = (id, category, lat, lon) => ({ id, name: id, venue: id, category, lat, lon, kind: "place", url: `https://example.org/${id}`, photo: { url: `https://example.org/${id}.jpg` } });
 writeFileSync(process.env.SOUVENIRS_FILE, JSON.stringify({ souvenirs: [
   item("past", "history", 48.14, 11.565),
   item("old-destination", "history", 48.14, 11.599),
@@ -74,7 +74,7 @@ test("an enabled theme with no initial matches can discover something on the new
 
 test("rerouting keeps the total cap and never rerolls already collected souvenirs", async () => {
   const now = Date.now();
-  const collected = Array.from({ length: 7 }, (_, i) => ({ ...item(`saved-${i}`, "history", 48.14, 11.56), collectedAt: now - 1000 }));
+  const collected = Array.from({ length: 5 }, (_, i) => ({ ...item(`saved-${i}`, "history", 48.14, 11.56), collectedAt: now - 1000 }));
   const message = travelling(["history"], now, collected);
   await chase(message.id, now, { force: true });
   const after = Message.findById(message.id);

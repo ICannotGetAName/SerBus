@@ -106,29 +106,26 @@
   pointer-events: none;
 }
 .outgoing .conversation-letter::before { left: auto; right: -4px; transform: scaleX(-1); }
+/* A letter on its way: a small tram riding along a stretch of track. */
 .conversation-pending {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 52px;
-  height: 35px;
-  color: #68666b;
+  position: relative;
+  width: 112px;
+  height: 26px;
+  overflow: hidden;
+  border-bottom: 2px solid #b9c2cf;
 }
-.conversation-pending > span {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
+.conversation-pending > svg {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  transform: translateX(39px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .conversation-pending > span { animation: conversation-dot-hop 1.35s ease-in-out infinite; }
-  .conversation-pending > span:nth-child(2) { animation-delay: 140ms; }
-  .conversation-pending > span:nth-child(3) { animation-delay: 280ms; }
+  .conversation-pending > svg { animation: conversation-tram-ride 2.8s linear infinite; }
 }
-@keyframes conversation-dot-hop {
-  0%, 38%, 100% { transform: translateY(0); }
-  19% { transform: translateY(-3px); }
+@keyframes conversation-tram-ride {
+  from { transform: translateX(-36px); }
+  to { transform: translateX(114px); }
 }
 .conversation-bubble {
   display: grid;
@@ -255,6 +252,6 @@
 .inline-journey__stops b { overflow-wrap: anywhere; }
 .inline-journey__stops b:last-child { text-align: right; }
 .inline-journey .souvenirs { border: 0; border-top: 1px dashed #dbd4cc; border-radius: 0; padding: 9px; background: transparent; }
-.inline-journey .souvenirs__list { border: 0; border-radius: 0; }
+.inline-journey .souvenirs__list { border: 0; border-radius: 0; background: transparent; }
 .inline-journey .souvenir-row { padding: 4px 1px; background: transparent; }
 .inline-journey .finds__title { font: 650 12px/1.4 var(--sans); }

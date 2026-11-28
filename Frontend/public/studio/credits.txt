@@ -28,5 +28,5 @@ https://commons.wikimedia.org/wiki/File:Close-up_of_woman%27s_face_(Unsplash).jp
 CC0 · http://creativecommons.org/publicdomain/zero/1.0/deed.en
 Resized / cropped; WebP conversion.
 
-db-letter-postcard.jpg — Munich rail postcard
-Created for the SerBus login screen with OpenAI ImageGen.
+munich-bus-postcard.svg — Munich bus postcard
+Drawn for the SerBus login screen.

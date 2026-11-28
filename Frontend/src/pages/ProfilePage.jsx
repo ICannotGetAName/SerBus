@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Avatar from "../components/Avatar.jsx";
 import Icon from "../components/Icon.jsx";
 import PlaceSearch from "../components/PlaceSearch.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { fetchEco } from "../api/userApi.js";
+import { co2Text } from "../utils/format.js";
 import "../styles/accounts.css";
 
 const GPS_NOTE = {
@@ -22,7 +24,7 @@ function Deutschlandticket({ active, busy, onChange }) {
           <g fill="currentColor"><circle cx="107" cy="28" r="2.8"/><circle cx="173" cy="60" r="2.8"/><circle cx="218" cy="76" r="2.8"/></g>
         </svg>
         <h3 id="pass-name">Deutschlandticket</h3>
-        <div className="profile-ticket-modes"><Icon name="tram" size={16} /> Tram · S-Bahn</div>
+        <div className="profile-ticket-modes"><Icon name="tram" size={16} /> FULL ACCESS TO TRAFFIC!</div>
       </div>
       <label className="profile-ticket-control">
         <span>I have a Deutschlandticket</span>
@@ -33,28 +35,34 @@ function Deutschlandticket({ active, busy, onChange }) {
   );
 }
 
-function GreenStamps({ live }) {
-  const editions = [
-    { mode: "WALK", label: "On foot" },
-    { mode: "BIKE", label: "By bike" },
-  ];
-  const counts = { WALK: 0, BIKE: 0 };
-  for (const { message, state } of live) {
-    if (message.direction === "out" && state.arrived && Object.hasOwn(counts, message.mode)) {
-      counts[message.mode] += 1;
-    }
-  }
+const KIND_NAMES = { WALK: "On foot", BIKE: "By bike", UBAHN: "U-Bahn", SBAHN: "S-Bahn", TRAM: "Tram", BUS: "Bus", REGIONAL_BUS: "Regional bus", BAHN: "Train", CAR: "By car" };
+
+// What the person's delivered letters saved by not going by car. Counted by
+// the server from the real legs of each letter; asked again when one arrives.
+function CarbonSaved({ live }) {
+  const [eco, setEco] = useState(null);
+  const delivered = live.filter(({ message, state }) => message.direction === "out" && state.arrived).length;
+  useEffect(() => {
+    let current = true;
+    fetchEco().then(({ eco }) => { if (current) setEco(eco); }).catch(() => {});
+    return () => { current = false; };
+  }, [delivered]);
+  const rows = (eco?.byKind || []).filter((row) => row.savedG > 0);
+  const most = Math.max(1, ...rows.map((row) => row.savedG));
   return (
-    <section className="profile-album" aria-labelledby="stamp-heading">
-      <header><h3 id="stamp-heading">Green stamps</h3><span><strong>{counts.WALK + counts.BIKE}</strong> earned</span></header>
-      <dl className="profile-stamps">
-        {editions.map(({ mode, label }) => (
-          <div key={mode} className="profile-stamp" data-mode={mode.toLowerCase()} data-collected={counts[mode] > 0}>
-            <dt><img src={`/studio/stamp-${mode.toLowerCase()}.svg`} width="168" height="88" alt="" /><span>{label}</span></dt>
-            <dd><span aria-hidden="true">× </span>{counts[mode]}</dd>
+    <section className="profile-album profile-eco" aria-labelledby="eco-heading">
+      <header><h3 id="eco-heading">Carbon saved</h3><span>{eco ? `${eco.trips} letter${eco.trips === 1 ? "" : "s"} · ${eco.km} km` : "…"}</span></header>
+      <p className="profile-eco-total"><strong>{eco ? co2Text(eco.savedG) : "–"}</strong> CO₂ less than by car</p>
+      {rows.length > 0 && <dl className="profile-eco-rows">
+        {rows.map((row) => (
+          <div key={row.kind}>
+            <dt>{KIND_NAMES[row.kind] || row.kind}</dt>
+            <dd><i style={{ width: `${Math.max(4, (row.savedG / most) * 100)}%` }} /><span>{co2Text(row.savedG)}</span></dd>
           </div>
         ))}
-      </dl>
+      </dl>}
+      {eco && !rows.length && <p className="profile-eco-note">Send a letter on foot, by bike or by public transport and its saving shows here.</p>}
+      {eco?.source && <p className="profile-eco-note">Each leg against the same distance driven ({eco.factors.carGPerKm} g per km). <a href={eco.source.url} target="_blank" rel="noopener noreferrer">Umweltbundesamt 2024</a></p>}
     </section>
   );
 }
@@ -93,7 +101,7 @@ export default function ProfilePage({ live = [] }) {
         </div>
       </header>
       <Deutschlandticket active={user.hasTicket} busy={busy} onChange={(on) => save(() => setTicket(on))} />
-      <GreenStamps live={live} />
+      <CarbonSaved live={live} />
       <section className="profile-settings" aria-labelledby="delivery-heading">
         <h3 id="delivery-heading">Delivery settings</h3>
         <label className="profile-setting">

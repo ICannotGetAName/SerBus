@@ -92,7 +92,7 @@ export function chooseSouvenirs(candidates, legs, preferences, random = Math.ran
   // The radius in degrees, with some room to spare.
   const reachLat = (config.FINDS_RADIUS_M * 1.2) / 111000;
   const reachLon = reachLat / Math.cos((48.14 * Math.PI) / 180);
-  const near = candidates
+  const reachable = candidates
     .map((s) => ({ ...s, category: souvenirCategory(s.category) }))
     .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && (surprise || preferences.includes(s.category)))
     // Working out when the message passes something is slow, so first drop
@@ -118,7 +118,14 @@ export function chooseSouvenirs(candidates, legs, preferences, random = Math.ran
         discovery: { kind: state.status === "waiting" ? "waiting" : "passing", stopName: closest?.name || state.at },
       };
     })
-    .filter(({ pass }) => pass.distanceM <= config.FINDS_RADIUS_M)
+    .filter(({ pass }) => pass.distanceM <= config.FINDS_RADIUS_M);
+  // Where several finds crowd together, one of them is kept at random.
+  const apart = [];
+  for (const candidate of shuffled(reachable, random)) {
+    const here = [candidate.souvenir.lat, candidate.souvenir.lon];
+    if (!apart.some((kept) => haversineM([kept.souvenir.lat, kept.souvenir.lon], here) < config.FINDS_APART_M)) apart.push(candidate);
+  }
+  const near = apart
     .sort((a, b) => Number(Boolean(b.souvenir.photo)) - Number(Boolean(a.souvenir.photo)) || a.score - b.score);
 
   // Try different themes first, then fill the random target from nearby finds.
@@ -147,7 +154,9 @@ export function souvenirsAlong(legs, now, preferences, { exclude = [] } = {}) {
     // Many records share one source page, so a link identifies something
     // only when there is no id to go by.
     (candidate.id && known.id ? candidate.id === known.id : candidate.url && candidate.url === known.url) ||
-    candidate.name === known.name || candidate.venue === known.venue
+    candidate.name === known.name || candidate.venue === known.venue ||
+    // Nor something right next to what the message already carries.
+    (Number.isFinite(known.lat) && Number.isFinite(known.lon) && haversineM([known.lat, known.lon], [candidate.lat, candidate.lon]) < config.FINDS_APART_M)
   ));
   return chooseSouvenirs(candidates, legs, preferences);
 }

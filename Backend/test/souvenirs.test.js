@@ -9,7 +9,10 @@ import { validSouvenirPreferences } from "../../shared/souvenirs.js";
 const from = { name: "West", lat: 48.14, lon: 11.56 };
 const to = { name: "East", lat: 48.14, lon: 11.59 };
 const legs = [fixedSpeedLeg({ kind: "WALK", from, to, startMs: 1000 })];
-const candidate = (id, category, lon = 11.575) => ({ id, category, name: id, venue: id, lat: 48.14, lon, url: "https://www.muenchen.de/" });
+// Unless told where, each candidate gets its own spot along the route, more
+// than 200 m from the last, so the spacing rule leaves them all in play.
+let spot = 0;
+const candidate = (id, category, lon = 11.562 + (spot++ % 9) * 0.003) => ({ id, category, name: id, venue: id, lat: 48.14, lon, url: "https://www.muenchen.de/" });
 const constantRandom = () => 0.5;
 
 test("existing finds receive current photo metadata without rerolling the place", () => {
@@ -32,27 +35,34 @@ test("souvenirs respect requested themes and distance when candidates are scarce
   assert.deepEqual(chooseSouvenirs(candidates, legs, ["food"], constantRandom), []);
 });
 
-test("each journey draws a target from four through seven, without duplicate places", () => {
-  const candidates = Array.from({ length: 12 }, (_, i) => candidate(`place-${i}`, ["food", "history", "nature", "together"][i % 4], 11.565 + i * 0.001));
+test("each journey draws a target from two through five, without duplicate places", () => {
+  const candidates = Array.from({ length: 12 }, (_, i) => candidate(`place-${i}`, ["food", "history", "nature", "together"][i % 4], 11.562 + i * 0.003));
   candidates.push({ ...candidates[0], id: "same-venue" }, { ...candidates[1], venue: "same-id" });
-  for (const [random, expected] of [[0, 4], [0.25, 5], [0.5, 6], [0.999, 7]]) {
+  for (const [random, expected] of [[0, 2], [0.25, 3], [0.5, 4], [0.999, 5]]) {
     const selected = chooseSouvenirs(candidates, legs, ["surprise"], () => random);
     assert.equal(selected.length, expected);
     assert.equal(new Set(selected.map((s) => s.venue)).size, expected);
     assert.equal(new Set(selected.map((s) => s.id)).size, expected);
-    assert.equal(new Set(selected.map((s) => s.category)).size, 4);
+    assert.equal(new Set(selected.map((s) => s.category)).size, Math.min(expected, 4));
     assert.deepEqual(selected.map((s) => s.lon), selected.map((s) => s.lon).toSorted((a, b) => a - b));
   }
 });
 
-test("nearby photographed places are preferred while unpictured recommendations remain available", () => {
+test("nearby photographed places are preferred", () => {
   const candidates = Array.from({ length: 9 }, (_, i) => candidate(`p${i}`, "history"));
   candidates[7].photo = { url: "https://example.org/real-place.jpg" };
   const selected = chooseSouvenirs(candidates, legs, ["history"], () => 0);
-  assert.equal(selected.length, 4);
+  assert.equal(selected.length, 2);
   assert.ok(selected.some((s) => s.id === "p7"));
-  assert.ok(selected.some((s) => !s.photo));
-  assert.equal(chooseSouvenirs(candidates.filter((s) => !s.photo), legs, ["history"], () => 0).length, 4);
+});
+
+test("of two finds within 200 m of each other only one is shown", () => {
+  const close = [candidate("a", "history", 11.57), candidate("b", "nature", 11.572), candidate("c", "food", 11.58)];
+  for (const random of [0, 0.5, 0.999]) {
+    const ids = chooseSouvenirs(close, legs, ["surprise"], () => random).map((s) => s.id);
+    assert.equal(ids.length, 2);
+    assert.ok(ids.includes("c") && ids.includes("a") !== ids.includes("b"));
+  }
 });
 
 test("multiple themes and Surprise us favour diversity without duplicate venues", () => {

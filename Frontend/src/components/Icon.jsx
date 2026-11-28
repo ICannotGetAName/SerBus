@@ -40,6 +40,7 @@ const SHAPES = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  link: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
   question: '<path d="M9 9a3 3 0 1 1 4.500 2.600c-.9.500-1.500 1.200-1.500 2.400"/><path d="M12 18h.01"/>',

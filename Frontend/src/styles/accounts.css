@@ -116,48 +116,15 @@
 .profile-album header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .profile-album header > span { font: 550 11px/1.2 var(--sans); white-space: nowrap; }
 .profile-album header strong { font: italic 600 21px/1 var(--serif); }
-.profile-stamps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(88%, 258px);
-  gap: 12px;
-  margin: 10px auto 0;
-}
-.profile-stamp {
-  --stock: #fff5da;
-  isolation: isolate;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 4px 2px;
-  padding: 6px 7px 7px;
-  color: #5e3821;
-  filter: drop-shadow(0 2px 1px #26362924);
-  transform: rotate(-2deg);
-}
-.profile-stamp[data-mode="bike"] { --stock: #e3eddb; color: #244b35; transform: rotate(2deg); }
-.profile-stamp::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--stock);
-  /* The four rows of perforations expose the album paper beneath. */
-  mask:
-    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
-    radial-gradient(circle at 50% 0, transparent 2px, #000 2.45px) top / 8px 4px repeat-x,
-    radial-gradient(circle at 50% 100%, transparent 2px, #000 2.45px) bottom / 8px 4px repeat-x,
-    radial-gradient(circle at 0 50%, transparent 2px, #000 2.45px) left / 4px 8px repeat-y,
-    radial-gradient(circle at 100% 50%, transparent 2px, #000 2.45px) right / 4px 8px repeat-y;
-}
-.profile-stamp dt { display: contents; }
-.profile-stamp img { grid-column: 1 / -1; display: block; width: 100%; height: auto; }
-.profile-stamp dt span { padding-left: 1px; font: italic 600 clamp(14px, 4vw, 17px)/1.1 var(--serif); }
-.profile-stamp dd { margin: 0; font: 650 12px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
-.profile-stamp dd span { font-weight: 450; }
-.profile-stamp[data-collected="false"] { --stock: #e9ece6; color: #515d54; }
-.profile-stamp[data-collected="false"] img { filter: grayscale(1); opacity: .5; }
+.profile-eco-total { margin: 8px 0 0; font: 500 13px/1.3 var(--sans); }
+.profile-eco-total strong { margin-right: 4px; font: italic 600 34px/1 var(--serif); letter-spacing: -.03em; }
+.profile-eco-rows { display: grid; gap: 6px; margin: 12px 0 0; }
+.profile-eco-rows > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 8px; }
+.profile-eco-rows dt { font: 600 12px/1.2 var(--sans); }
+.profile-eco-rows dd { display: flex; align-items: center; gap: 7px; margin: 0; font: 600 11px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.profile-eco-rows i { flex: none; max-width: calc(100% - 56px); height: 8px; border-radius: 4px; background: #5b9068; }
+.profile-eco-note { margin: 10px 0 0; color: #4d6654; font: 450 11px/1.4 var(--sans); }
+.profile-eco-note a { color: inherit; }
 
 .page.account-page {
   padding: 15px 18px 26px;

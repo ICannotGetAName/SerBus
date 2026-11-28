@@ -21,14 +21,16 @@ const config = Object.freeze({
   // After a demo message changes course, the rest of its trip takes this long.
   DEMO_REROUTE_SECONDS: Number(process.env.DEMO_REROUTE_SECONDS || 12),
   // Souvenirs one message can carry in total, however often it changes course.
-  FINDS_TOTAL_MAX: 7,
+  FINDS_TOTAL_MAX: 5,
   // How long a list of offered trips can be chosen from.
   OPTION_TTL_MS: 10 * 60000,
   // Sender and recipient closer together than this have no trip between them.
   MIN_TRIP_M: 50,
   // Random target per stretch; fewer finds are fine when the route is sparse.
-  FINDS_MIN: 4,
-  FINDS_MAX: 7,
+  FINDS_MIN: 2,
+  FINDS_MAX: 5,
+  // Of two finds closer together than this, only one is shown.
+  FINDS_APART_M: 200,
   FINDS_RADIUS_M: 600,
 
   // Unofficial MVG API (no key needed).

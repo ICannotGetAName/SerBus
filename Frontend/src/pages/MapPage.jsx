@@ -57,7 +57,7 @@ function PlaceCard({ place }) {
       <div className="atlas-card-content">
         <div className="atlas-place-type">
           <span data-category={theme.id}><Icon name={theme.icon} size={14} />{filterNames[theme.id]}</span>
-          {webLink(place.url) && <a href={place.url} target="_blank" rel="noopener noreferrer" aria-label={`Open website for ${place.name}`} title="Visit website">↗</a>}
+          {webLink(place.url) && <a href={place.url} target="_blank" rel="noopener noreferrer" aria-label={`Open website for ${place.name}`} title="Visit website" className="link-chip"><Icon name="link" size={15} /></a>}
         </div>
         <h2 id="atlas-title">{place.name}</h2>
         <p className="atlas-caption">{[place.venue !== place.name && place.venue, place.type].filter(Boolean).join(" · ")}</p>
@@ -129,7 +129,7 @@ export default function MapPage({ user, friends, live, loaded, error, initialId,
   const dialogPerson = popup?.kind === "person" && people.find(p => p.id === popup.id);
   const dialogEntry = popup && live.find(({ message }) => message.id === popup.id && message.direction === "out");
   const dialogPlace = popup?.kind === "place" && dialogEntry?.message.finds.find(f => f.collected && findKey(f) === popup.key);
-  const showDialog = popup?.kind === "list" || dialogPerson || dialogPlace || (popup?.kind === "letter" && dialogEntry);
+  const showDialog = dialogPerson || dialogPlace || (popup?.kind === "letter" && dialogEntry);
   const select = id => { setActiveId(id); close(); };
   const toggleFilter = id => {
     setFilters(old => id === "all" ? [] : old.includes(id) ? old.filter(f => f !== id) : [...old, id]);
@@ -143,9 +143,6 @@ export default function MapPage({ user, friends, live, loaded, error, initialId,
         onFind={key => setPopup({ kind: "place", id: selectedId, key })} />
       <header className="atlas-toolbar">
         <span className="atlas-city"><Icon name="pin" size={15} />Munich</span>
-        <button type="button" className="atlas-letters" aria-label={`Journeys, ${ongoing.length} in transit`} onClick={() => setPopup({ kind: "list" })}>
-          <Icon name="mail" size={20} />{ongoing.length > 0 && <b>{ongoing.length}</b>}
-        </button>
         {selected && <div className="atlas-filters" role="group" aria-label="Filter discoveries">
           {["all", ...Object.keys(filterNames)].map(id =>
             <button key={id} type="button" aria-pressed={id === "all" ? !filters.length : filters.includes(id)} onClick={() => toggleFilter(id)}>
@@ -159,17 +156,6 @@ export default function MapPage({ user, friends, live, loaded, error, initialId,
         {!error && onWrite && <button type="button" onClick={onWrite}>Write a message <Icon name="send" size={13} /></button>}
       </div>}
       {showDialog && <MapDialog onClose={close}>
-        {popup.kind === "list" && <section className="atlas-card-content">
-          <h2 id="atlas-title">In transit</h2>
-          {!ongoing.length && <p className="atlas-caption">No letters in transit.</p>}
-          {ongoing.map(({ message }) => (
-            <button type="button" key={message.id} className="atlas-choice" aria-pressed={message.id === selectedId} onClick={() => select(message.id)}>
-              <Avatar name={message.recipient.username} />
-              <span><strong>To {message.recipient.username}</strong><small>{message.legs.filter(leg => leg.transit).map(leg => leg.label).join(" → ") || MODE_BY_ID[message.mode]?.label} · ETA {clockTime(message.arrivesAt)}</small></span>
-              {message.id === selectedId && <Icon name="check" size={18} />}
-            </button>
-          ))}
-        </section>}
         {popup.kind === "letter" && <LetterCard key={popup.id} entry={dialogEntry} onChanged={onChanged} />}
         {popup.kind === "place" && <PlaceCard key={popup.key} place={dialogPlace} />}
         {popup.kind === "person" && <section className="atlas-card-content">

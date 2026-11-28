@@ -1762,7 +1762,6 @@ p {
   color: var(--ink);
   text-decoration: none;
 }
-.souvenir-row:has(a:hover) { background: #f8fafc; }
 .souvenir-row a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 .souvenir-row__link { display: flex; align-items: center; flex: 1; min-width: 0; gap: 10px; color: inherit; text-decoration: none; }
 .souvenir-row__photo { position: relative; display: block; flex: 0 0 44px; height: 44px; }
@@ -1782,7 +1781,9 @@ p {
 .souvenir-row__text strong, .souvenir-row__text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .souvenir-row__text strong { font: 700 14px/1.4 var(--sign); }
 .souvenir-row__text small { margin-top: 2px; color: var(--muted); font: 400 12px/1.4 var(--text); }
-.souvenir-row__arrow { display: flex; flex: 0 0 auto; color: var(--muted); }
+/* Anything that opens a website: one round chip with the same "opens elsewhere" icon. */
+.link-chip { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: #eef3f8; color: #395577; text-decoration: none; }
+a.link-chip:hover, a:hover > .link-chip { background: #dfe9f3; }
 .souvenir-row--sealed { color: var(--muted); }
 .peek .souvenirs { margin: 8px 0; }
 

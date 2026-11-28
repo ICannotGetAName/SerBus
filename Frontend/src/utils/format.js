@@ -30,3 +30,9 @@ export function agoText(ms) {
   if (hours < 24) return `${hours} h ago`;
   return `${Math.floor(hours / 24)} d ago`;
 }
+
+// Grams of CO2: "320 g" below a kilogram, "1.2 kg" from there on.
+export function co2Text(grams) {
+  const g = Math.max(0, Math.round(grams));
+  return g < 1000 ? `${g} g` : `${(g / 1000).toFixed(g < 10000 ? 1 : 0)} kg`;
+}

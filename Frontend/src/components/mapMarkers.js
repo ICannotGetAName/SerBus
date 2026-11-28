@@ -47,7 +47,10 @@ export function personIcon(person) {
   return L.divIcon({ className: "", html: pin, iconSize: [62, 55], iconAnchor: [31, 55] });
 }
 
-export function discoveryIcon(find) {
+export const hasPhoto = (find) => webLink(find.photo?.url) && webLink(find.photo?.sourceUrl);
+
+// `offset` moves the photo away from its point; without one the theme's usual place is used.
+export function discoveryIcon(find, offset) {
   const theme = findTheme(find);
   const pin = document.createElement("span");
   pin.className = "atlas-find-pin";
@@ -57,11 +60,13 @@ export function discoveryIcon(find) {
   badge.innerHTML = iconSvg(theme.icon, 15);
   pin.append(badge);
 
-  if (!webLink(find.photo?.url) || !webLink(find.photo?.sourceUrl)) {
+  if (!hasPhoto(find)) {
     return L.divIcon({ className: "atlas-find-marker", html: pin, iconSize: [36, 36], iconAnchor: [18, 37] });
   }
 
-  const { x, y, tilt } = photoLayouts[theme.id] || photoLayouts.together;
+  const usual = photoLayouts[theme.id] || photoLayouts.together;
+  const { x, y } = offset || usual;
+  const tilt = usual.tilt;
   const symbol = document.createElement("span");
   symbol.className = "atlas-photo-symbol";
   symbol.style.setProperty("--pin-tilt", `${tilt}deg`);

@@ -48,7 +48,15 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
           );
         })}
         {coming > 0 && <article className="conversation-message incoming" aria-label={`Incoming letter from ${name}`}>
-          <div className="conversation-letter conversation-pending" aria-hidden="true"><span /><span /><span /></div>
+          <div className="conversation-pending" aria-hidden="true">
+            <svg viewBox="0 0 34 20" width="34" height="20">
+              <path d="M12 5.500 16 1.500l4 4M11 1.500h10" fill="none" stroke="#3d4a5c" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="1" y="5.500" width="32" height="11" rx="3.500" fill="#2459b3" />
+              <path d="M4 8h5.500v4H4Zm7.500 0H17v4h-5.500Zm7.500 0h5.500v4H19Zm7.500 0H30q1 0 1 1v3h-4.500Z" fill="#eaf2fb" />
+              <rect x="1" y="13.300" width="32" height="1.200" fill="#f4e7cd" />
+              <circle cx="8.500" cy="17.300" r="2" fill="#1b2f4d" /><circle cx="25.500" cy="17.300" r="2" fill="#1b2f4d" />
+            </svg>
+          </div>
           <div className="conversation-receipt"><Avatar name={name} /><span>In transit</span></div>
         </article>}
         <div ref={end} />

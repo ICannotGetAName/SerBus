@@ -3,16 +3,15 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import config from "../config.js";
 import { legStyle } from "../constants.js";
-import { discoveryIcon, envelopeIcon, findKey, labelNode, personIcon } from "./mapMarkers.js";
-import "./atlas.css";
+import { discoveryIcon, envelopeIcon, findKey, hasPhoto, labelNode, personIcon } from "./mapMarkers.js";
 
-// The bounds are the inverse of the local projection used to draw Studio's
-// georeferenced 1,200 × 930 central Munich map (viewBox -400 -310 1200 930).
-const CENTRAL_MUNICH = [
-  [48.14 - (620 - 143) / 17200, 11.5735 + (-400 - 200) / 11500],
-  [48.14 - (-310 - 143) / 17200, 11.5735 + (800 - 200) / 11500],
-];
-const BASEMAP_CREDIT = '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>';
+// Where a photo may sit relative to its point: around it, near first, then further out.
+const PHOTO_SPOTS = [62, 96, 132].flatMap(r => [-135, -45, 45, 135, -90, 90, 0, 180, -120, -60, 60, 120, -150, -30, 30, 150].map(deg => {
+  const a = deg * Math.PI / 180;
+  return { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) };
+}));
+const overlap = (a, b) => Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) * Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+import "./atlas.css";
 
 export default function MapView({
   items, selectedId = null, fitKey, people = [], onPerson, onSelect, onLetter, onFind,
@@ -24,6 +23,8 @@ export default function MapView({
   const detail = useRef(null);
   const portraits = useRef(null);
   const fit = useRef(() => {});
+  const findMarkers = useRef([]);
+  const arrange = useRef(() => {});
   const handlers = useRef({});
   handlers.current = { onSelect, onLetter, onFind, onPerson };
 
@@ -35,16 +36,12 @@ export default function MapView({
     }).setView(config.MAP_CENTER, config.MAP_ZOOM);
     m.attributionControl.setPrefix(false);
     L.tileLayer(config.TILE_URL, { attribution: config.TILE_ATTRIBUTION, maxZoom: 19 }).addTo(m);
-    // Preserve the design's locally available street map in the city centre.
-    // The regular OSM base continues outside its coverage.
-    L.imageOverlay("/studio/munich-street-map.svg", CENTRAL_MUNICH, {
-      pane: "tilePane", zIndex: 2, attribution: BASEMAP_CREDIT,
-    }).addTo(m);
+    m.on("zoomend", () => arrange.current());
     map.current = m;
     detail.current = L.layerGroup().addTo(m);
     portraits.current = L.layerGroup().addTo(m);
     const resize = new ResizeObserver(() => {
-      if (map.current === m) { m.invalidateSize({ pan: false }); fit.current(); }
+      if (map.current === m) { m.invalidateSize({ pan: false }); fit.current(); arrange.current(); }
     });
     resize.observe(element.current);
     const routeLayers = routes.current;
@@ -111,6 +108,7 @@ export default function MapView({
     }
   }, [items, selectedId, full, interactive, Boolean(onSelect)]);
 
+  const peopleKey = JSON.stringify(people.map(p => [p.id, p.name, p.lat, p.lon]));
   const selected = items.find(item => item.id === selectedId);
   const legs = selected?.legs;
   // Ignore clock updates to 'passed'; a souvenir opens when the API reveals it.
@@ -127,17 +125,21 @@ export default function MapView({
         }
       }
       [legs[0].from, legs.at(-1).to].forEach((stop, index) => {
+        // A portrait standing on the same spot already marks it.
+        if (people.some(p => L.latLng(p.lat, p.lon).distanceTo([stop.lat, stop.lon]) < 80)) return;
         L.marker([stop.lat, stop.lon], {
           icon: L.divIcon({ className: "atlas-endpoint", html: index ? "B" : "A", iconSize: [20, 20], iconAnchor: [10, 10] }),
           keyboard: false, interactive: false, zIndexOffset: -50,
         }).addTo(group);
       });
     }
+    findMarkers.current = [];
     for (const find of finds) {
       const marker = L.marker([find.lat, find.lon], {
         icon: discoveryIcon(find), keyboard: interactive && Boolean(onFind), interactive,
         title: find.name, zIndexOffset: 300,
       }).addTo(group);
+      findMarkers.current.push({ marker, find, spot: null });
       if (interactive) marker.bindTooltip(labelNode(find.name));
       if (interactive && onFind) {
         const openFind = () => handlers.current.onFind?.(findKey(find));
@@ -149,11 +151,11 @@ export default function MapView({
         });
       }
     }
+    arrange.current();
     // Polling returns new leg objects for the same trip. Keep the existing
     // pins (and their in-flight photos) until the trip or its finds change.
-  }, [selected?.id, selected?.version, endpoints, findSignature, interactive, Boolean(onFind)]);
+  }, [selected?.id, selected?.version, endpoints, findSignature, interactive, Boolean(onFind), peopleKey]);
 
-  const peopleKey = JSON.stringify(people.map(p => [p.id, p.name, p.lat, p.lon]));
   useEffect(() => {
     const group = portraits.current;
     group.clearLayers();
@@ -162,7 +164,44 @@ export default function MapView({
         icon: personIcon(person), title: person.name, keyboard: interactive, interactive, zIndexOffset: 250,
       }).on("click", () => handlers.current.onPerson?.(person.id)).addTo(group);
     }
+    arrange.current();
   }, [peopleKey, interactive]);
+
+  // Places each photo where it covers the least: clear of the portraits, the
+  // A and B marks, the other places and the photos already placed.
+  // Runs when the places, the people or the zoom change. The moving letter is
+  // left out: it is drawn above the photos and passes over everything anyway.
+  arrange.current = () => {
+    const m = map.current;
+    if (!m || !findMarkers.current.length) return;
+    // Measured on the map itself, not the screen, so the result is the same
+    // wherever the map has been dragged to: places off screen are laid out too.
+    const at = (lat, lon) => m.latLngToLayerPoint([lat, lon]);
+    const box = (p, left, up, right, down) => ({ x1: p.x - left, y1: p.y - up, x2: p.x + right, y2: p.y + down });
+    const taken = people.map(person => box(at(person.lat, person.lon), 33, 58, 33, 2));
+    if (endpoints && legs?.length) for (const stop of [legs[0].from, legs.at(-1).to]) taken.push(box(at(stop.lat, stop.lon), 12, 12, 12, 12));
+    for (const { find } of findMarkers.current) {
+      const p = at(find.lat, find.lon);
+      taken.push(hasPhoto(find) ? box(p, 7, 7, 7, 7) : box(p, 20, 40, 20, 2));
+    }
+    for (const entry of findMarkers.current) {
+      if (!hasPhoto(entry.find)) continue;
+      const p = at(entry.find.lat, entry.find.lon);
+      let best = null;
+      for (const spot of PHOTO_SPOTS) {
+        // A little larger than the photo, which is tilted and casts a shadow.
+        const frame = box({ x: p.x + spot.x, y: p.y + spot.y }, 40, 43, 40, 43);
+        const cost = taken.reduce((sum, other) => sum + overlap(frame, other), 0);
+        if (!best || cost < best.cost) best = { spot, frame, cost };
+        if (cost === 0) break;
+      }
+      taken.push(best.frame);
+      if (entry.spot !== best.spot) {
+        entry.spot = best.spot;
+        entry.marker.setIcon(discoveryIcon(entry.find, best.spot));
+      }
+    }
+  };
 
   // Keep the camera steady during animation, polling, filtering and popups.
   // Changing selection or rerouting an envelope explicitly refits the camera.
@@ -182,7 +221,7 @@ export default function MapView({
       maxZoom: 16, animate: false,
     });
   };
-  useEffect(() => { fit.current(); }, [fitKey, selectedId, !items.length && peopleKey, interactive]);
+  useEffect(() => { fit.current(); arrange.current(); }, [fitKey, selectedId, !items.length && peopleKey, interactive]);
 
   return (
     <div className={`atlas-mapframe${full ? " atlas-mapframe--full" : ""}${interactive ? "" : " atlas-mapframe--still"}`}>

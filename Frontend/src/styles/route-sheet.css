@@ -31,9 +31,6 @@
 .ride-times>span:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ride-option-note{gap:3px;color:#365f46;font-weight:600}
 .ride-option:has(input:disabled) .ride-option-note{color:#596575}
-.ride-stops{display:none;grid-column:2 / -1;gap:3px;color:#485768;font:500 11px/1.4 var(--sans)}
-.ride-option:has(input:checked) .ride-stops{display:grid}
-.ride-leg-stops b{margin-right:4px;color:var(--ride-ink);font-weight:650}
 .ride-duration{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}.ride-duration b{font-size:16px;font-weight:650}
 .ride-check{display:grid;place-items:center;width:16px;height:16px;border:1px solid #bdb6b4;border-radius:50%;background:#fffdf8}
 .ride-option:has(input:checked) .ride-check{background:var(--ride-ink);border-color:var(--ride-ink)}
