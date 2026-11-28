@@ -1,6 +1,6 @@
 import config from "../config.js";
 
-const STORAGE_KEY = "postbahn.user";
+const STORAGE_KEY = "serbus.user";
 
 export function storedUser() {
   try {

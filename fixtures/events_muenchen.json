@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T05:46:30.811Z",
+ "fetchedAt": "2026-11-28T07:41:49.581Z",
  "source": "https://www.muenchen.de/veranstaltungen/event/heute",
  "events": [
   {
@@ -39,6 +39,42 @@
    "matchedPlace": "Museum Fünf Kontinente"
   },
   {
+   "name": "Winterzauber Gans am Wasser",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterzauber-gans-am-wasser",
+   "venue": "Gans am Wasser",
+   "date": "2026-11-28",
+   "startTime": "10:00",
+   "endTime": "21:00",
+   "until": "2027-01-01",
+   "lat": 48.125032000000004,
+   "lon": 11.530463200000002,
+   "matchedPlace": "Winterzauber Gans am Wasser"
+  },
+  {
+   "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/stonehenge-uralte-geheimnisse-neue-entdeckungen",
+   "venue": "Archäologische Staatssammlung",
+   "date": "2026-11-28",
+   "startTime": "10:00",
+   "endTime": "17:00",
+   "until": "2027-08-29",
+   "lat": 48.14411163211579,
+   "lon": 11.591276791627896,
+   "matchedPlace": "Archäologische Staatssammlung"
+  },
+  {
+   "name": "Johnny Miller – Unequal Scenes & Salt Works",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/johnny-miller-unequal-scenes-salt-works",
+   "venue": "Amerikahaus",
+   "date": "2026-11-28",
+   "startTime": "10:00",
+   "endTime": "18:00",
+   "until": "2027-01-09",
+   "lat": 48.1444069,
+   "lon": 11.5681141,
+   "matchedPlace": "Amerikahaus-Bibliothek"
+  },
+  {
    "name": "Human und menschlich …? Die regulierte Vertreibung der Sudetendeutschen",
    "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/human-und-menschlich-vertreibung-sudetendeutschen",
    "venue": "Sudetendeutsches Museum",
@@ -63,18 +99,6 @@
    "matchedPlace": "Nationalmuseum/Haus der Kunst"
   },
   {
-   "name": "Between and Beyond",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/between-and-beyond",
-   "venue": "Pinakothek der Moderne",
-   "date": "2026-11-28",
-   "startTime": "10:00",
-   "endTime": "18:00",
-   "until": "2027-08-15",
-   "lat": 48.146050800000005,
-   "lon": 11.5729612,
-   "matchedPlace": "Galerie an der Pinakothek der Moderne eK"
-  },
-  {
    "name": "Ägypten: Geschichte und Modernität. Fotografien von Alfred Seiland",
    "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/aegypten-geschichte-und-modernitaet-fotografien-von-alfred-seiland",
    "venue": "Museum Ägyptischer Kunst",
@@ -85,6 +109,18 @@
    "lat": 48.146988300000004,
    "lon": 11.5682823,
    "matchedPlace": "Staatliches Museum Ägyptischer Kunst"
+  },
+  {
+   "name": "Between and Beyond",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/between-and-beyond",
+   "venue": "Pinakothek der Moderne",
+   "date": "2026-11-28",
+   "startTime": "10:00",
+   "endTime": "18:00",
+   "until": "2027-08-15",
+   "lat": 48.146050800000005,
+   "lon": 11.5729612,
+   "matchedPlace": "Galerie an der Pinakothek der Moderne eK"
   },
   {
    "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
@@ -159,18 +195,6 @@
    "matchedPlace": "Sudetendeutsches Museum"
   },
   {
-   "name": "Yalla. Arabisch-jüdische Berührungen",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/yalla-arabisch-juedische-beruehrungen",
-   "venue": "Jüdisches Museum München",
-   "date": "2026-11-28",
-   "startTime": "10:00",
-   "endTime": "18:00",
-   "until": "2027-02-27",
-   "lat": 48.13432618260315,
-   "lon": 11.5723044609632,
-   "matchedPlace": "Jüdisches Museum"
-  },
-  {
    "name": "Truderinger Christkindlmarkt",
    "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/truderinger-christkindlmarkt",
    "venue": "Kulturzentrum Trudering",
@@ -181,6 +205,18 @@
    "lat": 48.119689,
    "lon": 11.670741,
    "matchedPlace": "Kulturzentrum Trudering"
+  },
+  {
+   "name": "Yalla. Arabisch-jüdische Berührungen",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/yalla-arabisch-juedische-beruehrungen",
+   "venue": "Jüdisches Museum München",
+   "date": "2026-11-28",
+   "startTime": "10:00",
+   "endTime": "18:00",
+   "until": "2027-02-27",
+   "lat": 48.13432618260315,
+   "lon": 11.5723044609632,
+   "matchedPlace": "Jüdisches Museum"
   },
   {
    "name": "Kripperlmarkt am Alten Peter",
@@ -207,42 +243,6 @@
    "matchedPlace": "Museum Mensch und Natur"
   },
   {
-   "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/stonehenge-uralte-geheimnisse-neue-entdeckungen",
-   "venue": "Archäologische Staatssammlung",
-   "date": "2026-11-28",
-   "startTime": "10:00",
-   "endTime": "17:00",
-   "until": "2027-08-29",
-   "lat": 48.14411163211579,
-   "lon": 11.591276791627896,
-   "matchedPlace": "Archäologische Staatssammlung"
-  },
-  {
-   "name": "Winterzauber Gans am Wasser",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterzauber-gans-am-wasser",
-   "venue": "Gans am Wasser",
-   "date": "2026-11-28",
-   "startTime": "10:00",
-   "endTime": "21:00",
-   "until": "2027-01-01",
-   "lat": 48.125032000000004,
-   "lon": 11.530463200000002,
-   "matchedPlace": "Winterzauber Gans am Wasser"
-  },
-  {
-   "name": "Johnny Miller – Unequal Scenes & Salt Works",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/johnny-miller-unequal-scenes-salt-works",
-   "venue": "Amerikahaus",
-   "date": "2026-11-28",
-   "startTime": "10:00",
-   "endTime": "18:00",
-   "until": "2027-01-09",
-   "lat": 48.1444069,
-   "lon": 11.5681141,
-   "matchedPlace": "Amerikahaus-Bibliothek"
-  },
-  {
    "name": "Münchner Eiszauber",
    "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/muenchner-eiszauber",
    "venue": "Karlsplatz (Stachus)",
@@ -267,16 +267,16 @@
    "matchedPlace": "Sendlinger Tor"
   },
   {
-   "name": "Literatur & Haltung. Rachel Salamanders Archiv",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
-   "venue": "Monacensia im Hildebrandhaus",
+   "name": "Christkindlmarkt und Winterdorf unterm Maibaum",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/christkindlmarkt-am-luise-kiesselbach",
+   "venue": "Luise-Kiesselbach-Platz",
    "date": "2026-11-28",
    "startTime": "11:00",
-   "endTime": "18:00",
-   "until": "2028-03-31",
-   "lat": 48.14359146706712,
-   "lon": 11.598905515265487,
-   "matchedPlace": "Monacensia im Hildebrandhaus"
+   "endTime": "21:30",
+   "until": "2027-01-06",
+   "lat": 48.113374,
+   "lon": 11.517237,
+   "matchedPlace": "Luise-Kiesselbach-Platz"
   },
   {
    "name": "Mater: Gonzalo Borondo",
@@ -289,6 +289,18 @@
    "lat": 48.140716,
    "lon": 11.600089,
    "matchedPlace": "Friedensengel/Villa Stuck"
+  },
+  {
+   "name": "Literatur & Haltung. Rachel Salamanders Archiv",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
+   "venue": "Monacensia im Hildebrandhaus",
+   "date": "2026-11-28",
+   "startTime": "11:00",
+   "endTime": "18:00",
+   "until": "2028-03-31",
+   "lat": 48.14359146706712,
+   "lon": 11.598905515265487,
+   "matchedPlace": "Monacensia im Hildebrandhaus"
   },
   {
    "name": "Schwabinger Weihnachtsmarkt",
@@ -447,16 +459,16 @@
    "matchedPlace": "Am Harras"
   },
   {
-   "name": "Christkindlmarkt und Winterdorf unterm Maibaum",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/christkindlmarkt-am-luise-kiesselbach",
-   "venue": "Luise-Kiesselbach-Platz",
+   "name": "Die Münchner Feuerzangenbowle",
+   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/die-muenchner-feuerzangenbowle",
+   "venue": "Isartor",
    "date": "2026-11-28",
-   "startTime": "11:00",
-   "endTime": "21:30",
+   "startTime": "12:00",
+   "endTime": "22:00",
    "until": "2027-01-06",
-   "lat": 48.113374,
-   "lon": 11.517237,
-   "matchedPlace": "Luise-Kiesselbach-Platz"
+   "lat": 48.13387,
+   "lon": 11.582922,
+   "matchedPlace": "Isartor"
   },
   {
    "name": "Lateinamerikanischer Weihnachtsmarkt: Mercado Navideño",
@@ -517,18 +529,6 @@
    "lat": 48.144807400000005,
    "lon": 11.6010427,
    "matchedPlace": "Oberberg Tagesklinik München Bogenhausen"
-  },
-  {
-   "name": "Die Münchner Feuerzangenbowle",
-   "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/die-muenchner-feuerzangenbowle",
-   "venue": "Isartor",
-   "date": "2026-11-28",
-   "startTime": "12:00",
-   "endTime": "22:00",
-   "until": "2027-01-06",
-   "lat": 48.13387,
-   "lon": 11.582922,
-   "matchedPlace": "Isartor"
   },
   {
    "name": "Winterhof",

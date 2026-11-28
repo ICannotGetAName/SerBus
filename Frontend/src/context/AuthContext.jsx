@@ -5,7 +5,7 @@ import * as authApi from "../api/authApi.js";
 import * as userApi from "../api/userApi.js";
 
 const AuthContext = createContext(null);
-const GPS_KEY = "postbahn.gps";
+const GPS_KEY = "serbus.gps";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => storedUser());
