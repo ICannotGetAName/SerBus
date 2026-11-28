@@ -148,7 +148,7 @@
 
 - 发送路线弹层中默认开启 Bring back a little Munich,默认选择 Surprise us。可多选具体主题;Surprise us 与具体主题互斥。关闭收集不影响发送消息。
 - 主题共五项,使用短分类名:Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors、Surprise us。旧版 green/community 分类归入活动,Isar 修复条目归入自然户外;旧客户端参数和已发送消息继续兼容。
-- 当前实现无需 AI key。活动继续使用 `events_muenchen.json` 官方城市门户快照;历史、餐饮、自然等使用 `souvenirs_munich.json` 中基于官方城市/旅游网页整理的 11 条内容,每条带原始来源。餐饮包含 Hofbräuhaus、Café Frischhut 和 Viktualienmarkt,来源为 München Tourismus 的 munich.travel。此版本没有接通开放数据门户的全部数据库,也没有实时抓取每个地点的开放状态、餐厅评分或价格。逐类来源与获取方式见 README 的数据来源表。
+- 当前实现无需 AI key。活动继续使用 `events_muenchen.json` 官方城市门户快照;长期城市发现保存在 `souvenirs_munich.json`,共 33 条:Food & Beverage 15 条(14 家餐厅、咖啡馆、冰淇淋店及 1 个食品市场)、History & Culture 8 条、Nature & Outdoors 8 条,另有 2 个社区活动地点。餐饮覆盖 Altstadt、Maxvorstadt、Neuhausen、Nymphenburg、Pasing、Schwabing、Lehel、Haidhausen、Giesing 和 Ostpark 一带。内容依据官方城市/旅游门户、宫殿管理局、博物馆及场馆官网整理,每条带实际来源链接和区域;新增条目通过一次性的 MVG 地点/地址搜索核对近似坐标并记录 `coordinateSource`。此版本没有接通开放数据门户的全部数据库,也没有实时抓取每个地点的开放状态、餐厅评分或价格。逐类来源、地点列表与获取方式见 README。
 - 每段路线从 600 米范围内抽选最多两件,尽量覆盖不同主题,同一地点不重复。收件人移动触发改道时,保留已收集的纪念品,新路段按原主题补充,整条消息最多六件。若无匹配就不附加纪念品,不换成用户未选择的主题,也不伪造活动。
 - 纪念品选中后存入消息,刷新不会重新抽选。经过附近前服务器不返回名称、介绍或来源;收件人仍要等消息到站后才能看到。
 - 纪念品展示主题、地点、事实介绍或活动日期、沿途发现地点和来源链接。历史文化只写有来源的历史/文化事实,不加幽默、拟人、泛泛的情感文案或邀约。长期城市发现与有日期的活动分开展示,不把长期地点标成“今日活动”。地图标记与卡片使用同一分类颜色。
