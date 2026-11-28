@@ -1,0 +1,810 @@
+<title>Serbus Pitch Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a 1920x1080 film frame, three minutes long. Full-screen slides open and close it
+   (an MVG departure board, the product line, how it's built, what's next). The demo in the
+   middle is one big phone seen from the sender's side, with small windows that pop in for
+   things happening elsewhere (CO2 profile, the recipient's phone, live location), and a
+   narrator column on the right. Only at the end does the phone switch to the recipient.
+   Everything is a pure function of time t (window.render), so it can be rendered frame by frame.
+   Palette and type are the app's own (Frontend/src/styles.css). Single light look on purpose:
+   this is a video frame, so every colour is set explicitly. */
+:root {
+  color-scheme: light;
+  --paper: #f4f6f8;
+  --card: #ffffff;
+  --ink: #15181c;
+  --muted: #59626b;
+  --rule: #c9ced4;
+  --blue: #0065ae;
+  --u6: #0065ae;
+  --green: #408335;
+  --tram: #e30613;
+  --yellow: #ffcb06;
+  --stamp: #d0214a;
+  --board: #0b0d10;
+  --amber: #ffb000;
+  --sign: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --text: "Barlow", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #0c0e11; color: var(--ink); font-family: var(--text);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.record { padding: 0; display: block; }
+p, h1, h2, h3, h4 { margin: 0; }
+#fit { position: relative; flex: none; }
+body.record #fit { width: 1920px; height: 1080px; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #e7eaee; }
+
+/* ---------- the phone ---------- */
+#who { position: absolute; left: 170px; top: 22px; z-index: 5; display: flex; align-items: center; gap: 12px; font: 600 28px var(--sign); }
+#who .av { width: 38px; height: 38px; font-size: 21px; }
+#who small { font: 500 22px var(--text); color: var(--muted); }
+#device { position: absolute; left: 170px; top: 72px; width: 460px; height: 984px; border-radius: 58px; background: var(--ink); padding: 12px; }
+.screen { position: absolute; inset: 12px; border-radius: 46px; overflow: hidden; background: var(--paper); }
+.sbar { position: absolute; left: 0; right: 0; top: 0; height: 38px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; font: 600 16px var(--text); z-index: 5; background: var(--card); }
+.sbar i { display: inline-block; width: 24px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; }
+.view { position: absolute; left: 0; right: 0; top: 38px; bottom: 64px; overflow: hidden; background: var(--paper); }
+.scroll { position: absolute; left: 0; right: 0; top: 0; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; border-top: 2px solid var(--ink); background: var(--card); z-index: 6; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 13px var(--text); color: var(--muted); }
+.tab.on { color: var(--blue); }
+.topbar { height: 58px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.topbar .back { font: 600 17px var(--text); color: var(--blue); }
+.topbar strong { font: 700 23px var(--sign); }
+.topbar .end { margin-left: auto; display: flex; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 17px var(--sign); flex: none; }
+.av.a { background: var(--stamp); }
+.av.b { background: var(--blue); }
+
+.chat { padding: 16px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.day { align-self: center; font: 600 13px var(--text); color: var(--muted); }
+.row { display: flex; }
+.row.out { justify-content: flex-end; }
+.bub { max-width: 84%; padding: 10px 13px 9px; border-radius: 18px; font-size: 17.5px; line-height: 1.28; transform-origin: 0 100%; }
+.bub.in { background: var(--card); border: 2px solid var(--ink); border-bottom-left-radius: 5px; }
+.bub.out { background: var(--blue); color: #fff; border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 5px; font-size: 12.5px; font-weight: 500; opacity: 0.88; }
+.stars { display: inline-flex; align-items: center; gap: 3px; color: var(--stamp); font-weight: 700; }
+.chatbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; display: flex; gap: 8px; align-items: center; background: var(--card); border-top: 2px solid var(--ink); }
+.chatbar .field { flex: 1; min-height: 44px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 22px; font-size: 16.5px; white-space: nowrap; overflow: hidden; }
+.ph { color: #8b939b; }
+.caret { display: inline-block; width: 2px; height: 18px; background: var(--ink); vertical-align: -3px; margin-left: 1px; }
+.sendbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+
+/* route sheet */
+.shade { position: absolute; inset: 0; background: rgba(21, 24, 28, 0.45); z-index: 8; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 60px; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 22px 22px 0 0; overflow: hidden; z-index: 9; }
+.sheet .scroll { padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { font: 700 27px/1 var(--sign); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sheet h2 span { font: 600 15px var(--text); color: var(--blue); }
+.quote { padding: 8px 12px; border-left: 4px solid var(--blue); background: var(--card); font-size: 16px; }
+.hint { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.routes { display: flex; flex-direction: column; gap: 7px; }
+.ropt { padding: 9px 12px; border: 2px solid var(--rule); border-radius: 10px; background: var(--card); display: flex; flex-direction: column; gap: 5px; }
+.ropt.on { border-color: var(--ink); box-shadow: inset 5px 0 0 var(--ink); }
+.ropt .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ropt .dur { font: 700 22px var(--sign); }
+.ropt .bot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.chain { display: inline-flex; align-items: center; gap: 5px; }
+.line { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 6px; border-radius: 5px; font: 700 16px var(--sign); color: #fff; }
+.plain { display: inline-flex; align-items: center; gap: 5px; font: 600 16px var(--text); }
+.co2 { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font: 700 12.5px var(--text); background: #e3efe0; color: var(--green); }
+.co2.zero { background: #eceef0; color: var(--muted); }
+.box { padding: 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); display: flex; flex-direction: column; gap: 9px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.check small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.cb { width: 22px; height: 22px; flex: none; border: 2px solid var(--ink); border-radius: 5px; display: grid; place-items: center; background: var(--card); color: #fff; }
+.cb.on { background: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 2px solid var(--rule); border-radius: 16px; font: 600 13.5px var(--text); background: var(--card); }
+.chip.on { border-color: var(--stamp); background: var(--stamp); color: #fff; }
+.bigbtn { height: 52px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 23px var(--sign); }
+
+/* message page */
+.mapbox { position: relative; height: 340px; border-bottom: 2px solid var(--ink); background: #eef1ec; overflow: hidden; }
+.mapbox svg { display: block; width: 100%; height: 100%; }
+.mapnote { position: absolute; right: 8px; bottom: 4px; font-size: 10px; color: var(--muted); }
+.pad { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.status { padding: 11px 13px; border-radius: 10px; background: var(--card); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 5px; }
+.status.held { background: var(--yellow); }
+.status.arrived { background: var(--green); color: #fff; border-color: var(--green); }
+.status .main { font: 700 22px/1.1 var(--sign); }
+.status .sub { font-size: 14px; font-weight: 500; }
+.status .late { font: 700 16px var(--text); color: var(--tram); }
+.status.arrived .late, .status.arrived .hint, .status.arrived .routeline { color: #fff; }
+.progress { height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+.progress div { height: 100%; background: var(--ink); }
+.status.arrived .progress div { background: #fff; }
+.routeline { font-size: 13.5px; color: var(--muted); }
+.souvs h3 { font: 700 21px var(--sign); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.count { font: 700 14px var(--text); color: var(--stamp); }
+.srow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 9px; border: 2px solid var(--rule); background: var(--card); margin-bottom: 6px; font-size: 13.5px; }
+.srow.sealed { border-style: dashed; color: var(--muted); }
+.srow strong { display: block; font-size: 14.5px; color: var(--ink); }
+.srow .ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: var(--rule); }
+.srow.fresh { animation: none; }
+.letter { padding: 12px 14px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; }
+.letter .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.letter .body { font: 600 19px/1.3 var(--text); margin-top: 4px; }
+.card { border: 2px solid var(--ink); border-radius: 12px; background: var(--card); padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; box-shadow: inset 0 5px 0 var(--ink-c); }
+.card .theme { display: flex; justify-content: space-between; align-items: center; font: 700 13px var(--text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-c); }
+.card .theme span { display: inline-flex; gap: 6px; align-items: center; }
+.card h4 { font: 700 22px/1.05 var(--sign); }
+.card .place { display: flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.card .when { font-size: 13.5px; color: var(--muted); }
+.card .story { font-size: 14px; line-height: 1.38; }
+.card .foot { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.card .foot a { color: var(--blue); font-weight: 600; text-decoration: underline; }
+
+/* ---------- small windows ---------- */
+.pip { position: absolute; left: 676px; width: 390px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; z-index: 12; transform-origin: 0 50%; }
+.pip-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--ink); color: #fff; font: 700 21px var(--sign); letter-spacing: 0.02em; }
+.pip-head .tag { margin-left: auto; padding: 1px 8px 2px; border-radius: 5px; background: var(--yellow); color: var(--ink); font: 700 13px var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+.pip-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.pip-wire { position: absolute; left: 630px; height: 3px; background: var(--ink); z-index: 11; transform-origin: 0 50%; }
+.kg { font: 700 54px/1 var(--sign); color: var(--green); font-variant-numeric: tabular-nums; }
+.kg small { font-size: 24px; color: var(--muted); margin-left: 6px; }
+.lab2 { font: 600 13px var(--text); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.hero { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f1f6ef; border: 2px solid var(--green); }
+.hero .medal { width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; flex: none; }
+.hero strong { display: block; font: 700 21px var(--sign); }
+.hero span { font-size: 13.5px; color: var(--muted); }
+.bar { height: 9px; border-radius: 5px; background: #dfe6dc; overflow: hidden; }
+.bar div { height: 100%; background: var(--green); }
+.mini { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--paper); }
+.mini .topbar { height: 46px; }
+.mini .topbar strong { font-size: 20px; }
+.mini .chat { padding: 12px 12px 14px; }
+.incoming { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 2px dashed var(--ink); border-radius: 14px; background: var(--card); }
+.incoming .env { width: 38px; height: 38px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; flex: none; }
+.incoming strong { display: block; font-size: 16px; }
+.incoming span { font-size: 13.5px; color: var(--muted); }
+.nope { display: flex; gap: 8px; flex-wrap: wrap; }
+.nope span { padding: 3px 10px; border-radius: 12px; background: #eceef0; color: var(--muted); font: 600 13.5px var(--text); text-decoration: line-through; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+.toggle strong { display: block; font-size: 16px; }
+.toggle span { font-size: 13.5px; color: var(--muted); }
+.sw { width: 52px; height: 30px; border-radius: 15px; background: var(--green); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+
+/* ---------- narrator column ---------- */
+#panel { position: absolute; left: 1120px; top: 56px; width: 730px; bottom: 60px; }
+#rail { position: relative; height: 70px; }
+#rail .track { position: absolute; left: 12px; right: 12px; top: 13px; height: 6px; background: var(--rule); border-radius: 3px; }
+#rail .fill { position: absolute; left: 12px; top: 13px; height: 6px; background: var(--ink); border-radius: 3px; }
+#rail .stn { position: absolute; top: 4px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 5px solid var(--ink); background: #e7eaee; }
+#rail .stn.on { background: var(--yellow); }
+#rail .stn span { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font: 600 19px var(--sign); white-space: nowrap; color: var(--muted); }
+#rail .stn.on span { color: var(--ink); }
+.beat { position: absolute; left: 0; right: 0; top: 120px; }
+.eyebrow { font: 600 22px var(--sign); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.beat h1 { font: 700 80px/0.95 var(--sign); letter-spacing: -0.01em; margin-top: 10px; text-wrap: balance; }
+.beat .lede { font: 500 27px/1.36 var(--text); margin-top: 22px; max-width: 30em; }
+.hl { background: var(--yellow); padding: 0 8px; }
+
+/* ---------- full-screen slides ---------- */
+.slide { position: absolute; inset: 0; z-index: 20; }
+.boardslide { background: #1b1f24; display: flex; align-items: center; justify-content: center; }
+.board { width: 1560px; background: var(--board); border-radius: 18px; border: 10px solid #2b3036; padding: 34px 44px 0; color: #fff; overflow: hidden; }
+.board .stn-name { display: flex; justify-content: space-between; align-items: baseline; font: 700 58px var(--sign); padding-bottom: 18px; border-bottom: 3px solid #2b3036; }
+.board .stn-name span { font: 600 44px var(--sign); color: var(--amber); font-variant-numeric: tabular-nums; }
+.brow { display: grid; grid-template-columns: 150px 1fr 220px 200px; align-items: center; gap: 24px; padding: 18px 0; border-bottom: 2px solid #22272d; font: 600 50px var(--sign); }
+.brow .ln { justify-self: start; padding: 2px 16px 4px; border-radius: 8px; font: 700 44px var(--sign); }
+.brow .min { text-align: right; color: var(--amber); font-variant-numeric: tabular-nums; }
+.brow .dl { text-align: right; color: #ff5b4d; font-weight: 700; }
+.ticker { margin: 0 -44px; padding: 18px 44px 22px; background: var(--amber); color: var(--board); font: 700 40px var(--sign); white-space: nowrap; overflow: hidden; }
+.ticker div { display: inline-block; }
+.prod { background: var(--blue); color: #fff; }
+.prod .word { position: absolute; left: 150px; top: 170px; font: 700 300px/0.9 var(--sign); letter-spacing: -0.02em; }
+.prod .line1 { position: absolute; left: 158px; top: 480px; font: 600 62px/1.1 var(--sign); max-width: 1500px; }
+.prod .line2 { position: absolute; left: 158px; top: 560px; font: 600 62px/1.1 var(--sign); color: var(--yellow); }
+.prod .trk { position: absolute; left: 0; right: 0; top: 780px; height: 14px; background: #fff; }
+.prod .trk i { position: absolute; top: -8px; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); border: 6px solid #fff; }
+.prod .envl { position: absolute; top: 750px; width: 80px; height: 56px; background: #fff; border: 4px solid var(--ink); border-radius: 6px; }
+.light { background: var(--paper); }
+.light .ttl { position: absolute; left: 150px; top: 110px; font: 700 96px/1 var(--sign); letter-spacing: -0.01em; }
+.light .eb { position: absolute; left: 154px; top: 72px; font: 600 26px var(--sign); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.src { position: absolute; left: 150px; width: 430px; padding: 22px 26px; border: 3px solid var(--ink); border-radius: 14px; background: var(--card); }
+.src b { display: inline-block; padding: 2px 14px 4px; border-radius: 7px; background: var(--ink); color: #fff; font: 700 36px var(--sign); }
+.src p { margin-top: 10px; font: 500 25px/1.3 var(--text); }
+.engine { position: absolute; left: 760px; top: 330px; width: 460px; padding: 30px 32px; border-radius: 16px; background: var(--ink); color: #fff; }
+.engine h3 { font: 700 50px/1 var(--sign); }
+.engine ul { margin: 18px 0 0; padding: 0 0 0 24px; font: 500 24px/1.5 var(--text); }
+.engine .note { margin-top: 18px; padding-top: 14px; border-top: 2px solid #3a4047; font: 600 21px var(--text); color: var(--yellow); }
+.outm { position: absolute; left: 1400px; top: 360px; width: 370px; padding: 26px 28px; border: 3px solid var(--ink); border-radius: 16px; background: var(--card); }
+.outm h3 { font: 700 44px var(--sign); display: flex; align-items: center; gap: 12px; }
+.outm p { margin-top: 12px; font: 500 24px/1.45 var(--text); }
+.nextcard { position: absolute; top: 290px; width: 760px; padding: 36px 40px; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 10px 10px 0 var(--ink); }
+.nextcard .ic { width: 70px; height: 70px; border-radius: 16px; display: grid; place-items: center; color: #fff; }
+.nextcard h3 { margin-top: 20px; font: 700 56px/1 var(--sign); }
+.nextcard p { margin-top: 16px; font: 500 27px/1.4 var(--text); }
+#servus { position: absolute; inset: 0; z-index: 25; background: var(--blue); color: #fff; }
+#servus h1 { position: absolute; left: 150px; top: 250px; font: 700 250px/0.95 var(--sign); letter-spacing: -0.02em; }
+#servus h1 em { font-style: normal; color: var(--yellow); }
+#servus p { position: absolute; left: 158px; bottom: 110px; font: 500 28px var(--text); }
+
+/* subtitles */
+#sub { position: absolute; z-index: 30; padding: 22px 28px; background: var(--ink); color: #fff; border-radius: 14px; font: 500 29px/1.36 var(--text); display: flex; align-items: center; }
+#sub.side { left: 1120px; width: 730px; bottom: 60px; min-height: 160px; }
+#sub.wide { left: 260px; width: 1400px; bottom: 44px; min-height: 0; justify-content: center; text-align: center; background: rgba(21, 24, 28, 0.92); }
+#sub i { font-style: italic; color: var(--yellow); }
+
+/* overlays */
+#ring { position: absolute; border: 5px solid var(--yellow); border-radius: 14px; box-shadow: 0 0 0 4px rgba(21, 24, 28, 0.85); pointer-events: none; z-index: 15; }
+#tap { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(21, 24, 28, 0.28); border: 3px solid var(--ink); pointer-events: none; z-index: 16; }
+
+/* preview controls (hidden when recording) */
+#controls { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-radius: 12px; background: rgba(12, 14, 17, 0.9); color: #fff; font: 600 15px var(--text); z-index: 50; width: min(760px, calc(100% - 32px)); }
+#controls button { border: 0; border-radius: 8px; padding: 7px 14px; background: #fff; color: var(--ink); font: 700 16px var(--sign); cursor: pointer; }
+#controls button:focus-visible, #scrub:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+#scrub { flex: 1; min-width: 0; }
+#time { font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+body.record #controls { display: none; }
+</style>
+
+<div id="fit"><div id="stage"></div></div>
+<div id="controls">
+  <button type="button" id="playbtn">Play</button>
+  <input type="range" id="scrub" min="0" max="181" step="0.1" value="0" aria-label="Position in the video">
+  <span id="time">0:00 / 3:01</span>
+</div>
+
+<script>
+(() => {
+"use strict";
+const DURATION = 181;
+const RECORD = new URLSearchParams(location.search).has("record");
+if (RECORD) document.body.classList.add("record");
+// Marks the two views that the app does not have yet (CO2 profile, "something is on its way").
+const CONCEPT_TAGS = true;
+
+// ---------------- narration: [start s, text, language] ----------------
+// render_demo.py reads this for the voice track; "de" lines get a German voice.
+const NARRATION = [
+  [0.8, "Wegen einer Stellwerksstörung verzögert sich die Weiterfahrt…", "de", "Due to a signal failure, the onward journey is delayed…"],
+  [5.6, "Every Munich resident knows this sentence by heart. We complain about it every day."],
+  [12.6, "So we thought: what if your messages had to deal with it too?"],
+  [20.6, "This is Serbus. Your message rides Munich's real public transport."],
+  [27.4, "When the train arrives, your message arrives."],
+  [35.6, "Anna wants Ben to come to the Christmas market tonight. She writes, and picks how her message travels."],
+  [43.8, "Greener choices add CO2 savings to her profile. The greenest senders become Munich's local heroes."],
+  [52.8, "She sends it. Ben only knows something is coming. Not how, and not when."],
+  [60.6, "That's the point. Slow is a feature. Waiting turns into looking forward."],
+  [68.8, "The message follows live MVG data. If the U-Bahn is late, so is your message."],
+  [77.6, "Finally, someone else can blame the MVG."],
+  [85.6, "And the route itself is a discovery. Anything happening near the way can be picked up: events, history, a green corner."],
+  [96.6, "On foot, it takes the small paths, right through the Hofgarten. Anna sees every find the moment it happens."],
+  [108.2, "If Ben shares his live location, the message goes to Ben, not to an address. It follows him until it finds him."],
+  [121.2, "Only now does Ben get it: the message, the way it travelled, and everything it found, linked to the official pages."],
+  [135.6, "MVG gives us routes and live delays. muenchen dot de, today's events. OpenStreetMap, the walking and cycling paths."],
+  [145.4, "One trip engine, shared by the server and the app, decides where every message is, second by second."],
+  [155.6, "Next, we want to bring in more of Munich's open data, and let people link their Deutschlandticket, so their messenger can ride anything in the network."],
+  [170.6, "Wegen einer Stellwerksstörung kommt Ihre Nachricht fünf Minuten später.", "de", "Due to a signal failure, your message arrives five minutes late."],
+  [175.2, "Mit einem Souvenir.", "de", "With a souvenir."],
+  [177.6, "Serbus. Servus."],
+];
+window.NARR_DUR = NARRATION.map(([, s]) => s.split(/\s+/).length / 2.7);
+const SUBTEXT = (s) => s.replace("muenchen dot de", "muenchen.de");
+
+// ---------------- helpers ----------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const pop = (x) => { const c = 1.7; x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const span = (t, a, b, f = 0.35) => Math.min(ease(prog(t, a, a + f)), 1 - ease(prog(t, b - f, b)));
+const typed = (text, t, a, b) => text.slice(0, Math.round(text.length * prog(t, a, b)));
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+const P = {
+  mail: "M3 6h18v12H3z M3 7l9 6 9-6", map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",
+  tram: "M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z M5 10h14 M8 21l2-4 M16 21l-2-4",
+  walk: "M13 3.5a1.6 1.6 0 1 1 0 .1 M10 21l2-6 3 3v3 M12 15l-1-5 4 2 2 3 M11 10l-3 3",
+  bike: "M5.5 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M18.5 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M5.5 17.5 10 9h5l3.5 8.5 M10 9 8.5 6H6 M15 9l-3 8.5",
+  car: "M5 16v-5l2-5h10l2 5v5 M3 16h18v3H3z M5 11h14", lock: "M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3",
+  pin: "M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z M12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
+  ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M14 7v10",
+  leaf: "M5 19c0-9 6-14 15-14 0 9-5 15-14 15 M5 19l7-7",
+  sparkles: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+  history: "M4 21V9l8-5 8 5v12 M9 21v-5a3 3 0 0 1 6 0v5 M2 21h20", utensils: "M7 3v18 M4 3v5a3 3 0 0 0 6 0V3 M17 3c-2 0-3 3-3 6s1 4 3 4v8",
+  check: "M5 12l4 4 10-10", send: "M5 12h14 M13 6l6 6-6 6", medal: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14 7 22l5-3 5 3-1.5-8",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+};
+const icon = (n, s = 18, filled = false) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const u6 = `<span class="line" style="background:#0065ae">${icon("tram", 14)}U6</span>`;
+const u3 = `<span class="line" style="background:#ec6725">${icon("tram", 14)}U3</span>`;
+const walkI = `<span class="plain">${icon("walk", 17)}</span>`;
+const sep = `<span style="color:#8b939b">›</span>`;
+const envIcon = (s = 20) => `<svg width="${s}" height="${s * 0.72}" viewBox="0 0 26 19" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="16" rx="2.5" fill="#fff" stroke="#15181c" stroke-width="2.4"/><path d="M2.5 3 13 11 23.5 3" fill="none" stroke="#15181c" stroke-width="2"/></svg>`;
+
+// ---------------- map ----------------
+// Real coordinates, projected for a 436x340 map box.
+const proj = (lat, lon) => [218 + (lon - 11.585) * 8200, 16 + (48.1632 - lat) * 12100];
+const PL = {
+  M: proj(48.1373, 11.5755), O: proj(48.1425, 11.5775),
+  W1: proj(48.1430, 11.5800), W2: proj(48.1432, 11.5838), W3: proj(48.1446, 11.5869), W4: proj(48.1497, 11.5893),
+  CT: proj(48.1527, 11.5920), B2: proj(48.1534, 11.5934), N1: proj(48.1572, 11.5905), MF: proj(48.1617, 11.5865),
+  CK: proj(48.1379, 11.5741), HG: proj(48.1436, 11.5805), WM: proj(48.1527, 11.5935),
+};
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const RIDE = [PL.M, PL.O, PL.W1, PL.W2, PL.W3, PL.W4, PL.CT, PL.B2];
+const cum = RIDE.reduce((acc, p, i) => (acc.push(i ? acc[i - 1] + dist(RIDE[i - 1], p) : 0), acc), []);
+const [dM, dO, dW1, , , dW4, dCT, dB2] = cum;
+const dHold = dO * 0.55;
+const planned = dW4 + dist(PL.W4, PL.CT) + dist(PL.CT, PL.N1) + dist(PL.N1, PL.MF);
+const KEYS = [[55, dM], [69, dHold], [80, dHold], [83, dO], [91.5, dW1], [112, dW4], [117.6, dCT], [120, dB2]];
+function rideDist(t) {
+  if (t <= KEYS[0][0]) return 0;
+  for (let i = 1; i < KEYS.length; i++) {
+    const [t1, d1] = KEYS[i], [t0, d0] = KEYS[i - 1];
+    if (t <= t1) return d0 + (d1 - d0) * ((t - t0) / (t1 - t0));
+  }
+  return dB2;
+}
+function pointAt(d) {
+  for (let i = 1; i < RIDE.length; i++) {
+    if (d <= cum[i]) { const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1); return [RIDE[i - 1][0] + (RIDE[i][0] - RIDE[i - 1][0]) * f, RIDE[i - 1][1] + (RIDE[i][1] - RIDE[i - 1][1]) * f]; }
+  }
+  return RIDE[RIDE.length - 1];
+}
+const pts = (arr) => arr.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+// 600 m on this map, for the discovery corridor.
+const CORRIDOR_PX = 0.0054 * 12100;
+function mapSVG(id) {
+  const ring = [proj(48.1425, 11.5650), proj(48.1430, 11.5800), proj(48.1385, 11.5840), proj(48.1335, 11.5835), proj(48.1318, 11.5700), proj(48.1365, 11.5630), proj(48.1425, 11.5650)];
+  const isar = [proj(48.1660, 11.6010), proj(48.1560, 11.5985), proj(48.1470, 11.5935), proj(48.1400, 11.5880), proj(48.1340, 11.5862), proj(48.1270, 11.5860)];
+  const park = [proj(48.1640, 11.5880), proj(48.1640, 11.5990), proj(48.1470, 11.5935), proj(48.1438, 11.5875), proj(48.1452, 11.5850), proj(48.1560, 11.5880), proj(48.1640, 11.5880)];
+  const hof = [proj(48.1440, 11.5785), proj(48.1440, 11.5830), proj(48.1422, 11.5830), proj(48.1422, 11.5785)];
+  const font = 'font-family="Barlow Condensed, Arial Narrow, sans-serif"';
+  const stop = (p, name, dx, dy, anchor) =>
+    `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" stroke="#15181c" stroke-width="3"/><text x="${p[0] + dx}" y="${p[1] + dy}" text-anchor="${anchor}" ${font} font-weight="600" font-size="14" fill="#15181c">${name}</text>`;
+  const souv = (p, key, color, ic) =>
+    `<g id="${id}-${key}" opacity="0"><circle id="${id}-${key}-ping" cx="${p[0]}" cy="${p[1]}" r="11" fill="none" stroke="${color}" stroke-width="3"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${color}" stroke="#fff" stroke-width="2"/><path transform="translate(${p[0] - 6.5} ${p[1] - 6.5}) scale(0.54)" d="${P[ic]}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="0 0 436 340" aria-hidden="true">
+    <rect width="436" height="340" fill="#eef1ec"/>
+    <polygon points="${pts(park)}" fill="#d6e6cf"/>
+    <polygon points="${pts(hof)}" fill="#cfe2c6"/>
+    <polyline points="${pts(ring)}" fill="#e4e7e2" stroke="#d3d8d2" stroke-width="7" stroke-linejoin="round"/>
+    <polyline points="${pts(isar)}" fill="none" stroke="#a9cbe6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${proj(48.1590, 11.5995)[0] - 4}" y="${proj(48.1590, 11.5995)[1]}" font-family="Barlow, sans-serif" font-style="italic" font-size="12" fill="#5d86a8">Isar</text>
+    <text x="${proj(48.1612, 11.5890)[0]}" y="${proj(48.1612, 11.5890)[1]}" ${font} font-size="12" letter-spacing="1.5" fill="#5f7d55">ENGLISCHER GARTEN</text>
+    <text x="${proj(48.1355, 11.5652)[0]}" y="${proj(48.1355, 11.5652)[1]}" ${font} font-size="12" letter-spacing="1.5" fill="#8b939b">ALTSTADT</text>
+    <polyline id="${id}-corr" points="${pts([PL.M, PL.O, PL.W1, PL.W2, PL.W3, PL.W4, PL.CT, PL.N1, PL.MF])}" fill="none" stroke="#ffcb06" stroke-opacity="0.2" stroke-width="${2 * CORRIDOR_PX}" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <polyline id="${id}-old" points="${pts([PL.W4, PL.CT, PL.N1, PL.MF])}" fill="none" stroke="#59626b" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <polyline points="${pts([PL.O, PL.W1, PL.W2, PL.W3, PL.W4])}" fill="none" stroke="#59626b" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="${id}-new" points="${pts([PL.W4, PL.CT, PL.B2])}" fill="none" stroke="#15181c" stroke-width="4.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/>
+    <polyline points="${pts([PL.M, PL.O])}" fill="none" stroke="#0065ae" stroke-width="7" stroke-linecap="round"/>
+    ${stop(PL.M, "Marienplatz", 10, 5, "start")}${stop(PL.O, "Odeonsplatz", -10, 5, "end")}
+    <text x="${PL.CT[0] - 14}" y="${PL.CT[1] + 4}" text-anchor="end" ${font} font-weight="600" font-size="13" fill="#15181c">Chinesischer Turm</text>
+    <text x="${PL.MF[0] - 10}" y="${PL.MF[1] - 12}" text-anchor="middle" ${font} font-weight="600" font-size="13" fill="#15181c">Münchner Freiheit</text>
+    ${souv(PL.CK, "ck", "#d0214a", "ticket")}${souv(PL.HG, "hg", "#408335", "leaf")}${souv(PL.WM, "wm", "#d0214a", "ticket")}
+    <g id="${id}-ben"><circle id="${id}-ben-ping" r="13" fill="none" stroke="#0065ae" stroke-width="3" opacity="0"/><circle r="13" fill="#0065ae" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" ${font} font-weight="700" font-size="16" fill="#fff">B</text></g>
+    <g id="${id}-env"><rect x="-13" y="-9" width="26" height="18" rx="2.5" fill="#fff" stroke="#15181c" stroke-width="2.5"/><path d="M-12 -7.5 0 1 12 -7.5" fill="none" stroke="#15181c" stroke-width="2"/></g>
+  </svg><span class="mapnote">© OpenStreetMap contributors</span>`;
+}
+
+// ---------------- souvenirs (today's snapshot + sourced catalogue) ----------------
+const SOUV = {
+  ck: { at: 56, color: "#d0214a", ico: "ticket", theme: "Events & Activities", name: "Münchner Christkindlmarkt 2026", venue: "Marienplatz in München", when: "Today 10:00–21:00 · until 24 Dec",
+        story: "Vom 20. November bis 24. Dezember 2026 findet der Münchner Christkindlmarkt rund um den Marienplatz statt. An 138 Standln könnt ihr Weihnachtsgeschenke und Christbaumschmuck…", near: "Marienplatz", src: "Event details" },
+  hg: { at: 91.5, color: "#408335", ico: "leaf", theme: "Nature & Outdoors", name: "Hofgarten", venue: "Hofgarten", when: "",
+        story: "The Hofgarten lies beside the Residenz. The garden has gravel paths, fountains, flower beds and a round pavilion.", near: "Hofgarten", src: "Read the story" },
+  wm: { at: 117.4, color: "#d0214a", ico: "ticket", theme: "Events & Activities", name: "Weihnachtsmarkt am Chinesischen Turm", venue: "Chinesischer Turm", when: "Today 11:00–20:30 · until 23 Dec",
+        story: "Adventsstimmung im Englischen Garten verbreitet der Weihnachtsmarkt am Chinesischen Turm.", near: "Chinesischer Turm", src: "Event details" },
+};
+const card = (k, id) => { const s = SOUV[k]; return `<article class="card" id="${id}" style="--ink-c:${s.color}">
+  <div class="theme"><span>${icon(s.ico, 16)}${s.theme}</span><span>${icon("star", 16, true)}</span></div>
+  <h4>${s.name}</h4><p class="place">${icon("pin", 14)}${s.venue}</p>${s.when ? `<p class="when">${s.when}</p>` : ""}
+  <p class="story">${s.story}</p><div class="foot"><span>Picked up near ${s.near}</span><a id="${id}-src">muenchen.de · Official city portal · ${s.src}</a></div></article>`; };
+
+// ---------------- build ----------------
+const MSG = "Christmas market at the Chinese Tower tonight?";
+const tabs = (p) => `<nav class="tabs">${[["mail", "Chats"], ["map", "Map"], ["user", "Me"]].map(([i, l], k) => `<div class="tab${k === 0 ? " on" : ""}" id="${p}-tab-${l.toLowerCase()}">${icon(i, 22)}<span>${l}</span></div>`).join("")}</nav>`;
+const concept = CONCEPT_TAGS ? '<span class="tag">Concept</span>' : "";
+
+const stage = document.getElementById("stage");
+stage.innerHTML = `
+<div id="who"><span class="av a" id="who-av">A</span><span id="who-name">Anna</span><small id="who-note">sends the message · at Marienplatz</small></div>
+<div id="device">
+  <div class="screen" id="anna">
+    <div class="sbar"><span>18:41</span><i></i></div>
+    <section class="view" id="a-chat">
+      <header class="topbar"><span class="back">‹ Back</span><span class="av b">B</span><strong>ben</strong></header>
+      <div class="chat"><p class="day">Sat 28 Nov</p>
+        <div class="row"><div class="bub in">Done with work at 6 :)<div class="meta">${icon("bike", 13)}Münchner Freiheit → Marienplatz · arrived 17:52</div></div></div>
+      </div>
+      <form class="chatbar" onsubmit="return false"><div class="field" id="a-field"></div><div class="sendbtn" id="a-send">${icon("send", 20)}</div></form>
+    </section>
+    <div class="shade" id="a-shade"></div>
+    <section class="sheet" id="a-sheet"><div class="scroll" id="a-sheet-scroll">
+      <h2>How should it travel to ben? <span>Cancel</span></h2>
+      <p class="quote">${MSG}</p>
+      <div class="routes">
+        <div class="ropt" id="a-opt1"><div class="top"><span class="chain">${u6}${sep}${walkI}</span><span class="dur">31 min</span></div><div class="bot"><span>18:42 – 19:13</span><span class="co2">${icon("leaf", 12)}−410 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="chain">${u3}${sep}${walkI}</span><span class="dur">33 min</span></div><div class="bot"><span>18:45 – 19:18</span><span class="co2">${icon("leaf", 12)}−410 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("walk", 17)}Walk</span><span class="dur">38 min</span></div><div class="bot"><span>arrives 19:19</span><span class="co2">${icon("leaf", 12)}−460 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("bike", 17)}Bike</span><span class="dur">13 min</span></div><div class="bot"><span>arrives 18:54</span><span class="co2">${icon("leaf", 12)}−460 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("car", 17)}Car</span><span class="dur">9 min</span></div><div class="bot"><span>arrives 18:50</span><span class="co2 zero">0 g saved</span></div></div>
+      </div>
+      <div class="box"><div class="check"><span class="cb on">${icon("check", 15)}</span><div><strong>Bring back a little Munich</strong><small>Up to two souvenirs per part of the trip, revealed along the way.</small></div></div>
+        <div class="chips"><span class="chip">${icon("ticket", 14)}Events</span><span class="chip">${icon("history", 14)}History</span><span class="chip">${icon("utensils", 14)}Food</span><span class="chip">${icon("leaf", 14)}Nature</span><span class="chip on">${icon("sparkles", 14)}Surprise us</span></div></div>
+      <div class="box"><div class="check"><span class="cb on">${icon("check", 15)}</span><div><strong>Demo mode</strong><small>The whole trip takes about a minute.</small></div></div></div>
+      <div class="bigbtn" id="a-go">Send</div>
+    </div></section>
+    <section class="view" id="a-msg">
+      <header class="topbar"><span class="back">‹ Back</span><strong>To ben</strong><span class="end" id="a-mode">${icon("tram", 22)}</span></header>
+      <div class="mapbox" id="a-map">${mapSVG("am")}</div>
+      <div class="pad">
+        <div class="status" id="a-status"><p class="main" id="a-st-main"></p><p class="sub" id="a-st-sub"></p><p class="late" id="a-st-late"></p>
+          <div class="progress"><div id="a-prog"></div></div><p class="routeline" id="a-st-route"></p><p class="hint" id="a-st-hint"></p></div>
+        <div class="souvs" id="a-souv"><h3>${icon("star", 18, true)}Little Munich souvenirs <span class="count" id="a-count"></span></h3><div id="a-slots"></div></div>
+      </div>
+    </section>
+    ${tabs("a")}
+  </div>
+  <div class="screen" id="ben">
+    <div class="sbar"><span>19:08</span><i></i></div>
+    <section class="view" id="b-chat">
+      <header class="topbar"><span class="back">‹ Back</span><span class="av a">A</span><strong>anna</strong></header>
+      <div class="chat"><p class="day">Sat 28 Nov</p>
+        <div class="row out"><div class="bub out">Done with work at 6 :)<div class="meta">${icon("bike", 13)}Münchner Freiheit → Marienplatz · arrived 17:52</div></div></div>
+        <div class="row" id="b-bubrow"><div class="bub in" id="b-bubble">${MSG}<div class="meta">${icon("tram", 13)}<span>Marienplatz → Chinesischer Turm · arrived 19:08 · 5 min late</span><span class="stars">${icon("star", 12, true)} 3/3 souvenirs</span></div></div></div>
+      </div>
+      <form class="chatbar" onsubmit="return false"><div class="field"><span class="ph">Message</span></div><div class="sendbtn">${icon("send", 20)}</div></form>
+    </section>
+    <section class="view" id="b-msg"><div class="scroll" id="b-msg-scroll">
+      <header class="topbar"><span class="back">‹ Back</span><strong>From anna</strong><span class="end">${icon("tram", 22)}</span></header>
+      <div class="mapbox" id="b-map">${mapSVG("bm")}</div>
+      <div class="pad">
+        <div class="status arrived"><p class="main">Arrived at Chinesischer Turm</p><p class="sub">Arrived at 19:08</p><p class="late">5 min late on the U6</p>
+          <div class="progress"><div style="width:100%"></div></div><p class="routeline">Marienplatz › U6 › Odeonsplatz › on foot › Chinesischer Turm</p><p class="hint">Changed route once to follow ben.</p></div>
+        <div class="letter"><p class="lab">anna wrote</p><p class="body">${MSG}</p></div>
+        <div class="souvs"><h3 id="b-souvhead">${icon("star", 18, true)}Little Munich souvenirs <span class="count">3/3</span></h3>
+          ${card("ck", "b-card1")}${card("hg", "b-card2")}${card("wm", "b-card3")}</div>
+      </div>
+    </div></section>
+    ${tabs("b")}
+  </div>
+</div>
+
+<div class="pip-wire" id="wire"></div>
+<aside class="pip" id="pip-co2" style="top:250px">
+  <div class="pip-head">${icon("leaf", 20)}Anna's profile${concept}</div>
+  <div class="pip-body">
+    <p class="lab2">This message, compared with a car</p>
+    <p class="kg" style="font-size:44px">−410 g <small>CO₂</small></p>
+    <p class="lab2" style="margin-top:6px">Saved this month</p>
+    <p class="kg" id="co2-total">12.2<small>kg CO₂</small></p>
+    <div class="hero"><span class="medal">${icon("medal", 26)}</span><div><strong>Local Hero · Altstadt</strong><span id="co2-rank">Top 10 senders this month</span></div></div>
+    <div class="bar"><div id="co2-bar"></div></div>
+  </div>
+</aside>
+<aside class="pip" id="pip-ben" style="top:300px">
+  <div class="pip-head">${icon("user", 20)}Meanwhile, on Ben's phone${concept}</div>
+  <div class="pip-body">
+    <div class="mini">
+      <header class="topbar"><span class="back">‹</span><span class="av a">A</span><strong>anna</strong></header>
+      <div class="chat">
+        <div class="row out"><div class="bub out" style="font-size:15px">Done with work at 6 :)</div></div>
+        <div class="incoming" id="b-incoming"><span class="env">${envIcon(22)}</span><div><strong>Something is on its way to you.</strong><span>From anna. That's all you get.</span></div></div>
+      </div>
+    </div>
+    <div class="nope"><span>route</span><span>arrival time</span><span>message text</span></div>
+  </div>
+</aside>
+<aside class="pip" id="pip-loc" style="top:330px">
+  <div class="pip-head">${icon("pin", 20)}Ben's phone</div>
+  <div class="pip-body">
+    <div class="toggle"><div><strong>Share my live location</strong><span>Messages on their way find you wherever you are.</span></div><span class="sw"></span></div>
+    <p class="hint" style="font-size:16px">Ben is walking from Münchner Freiheit to the Chinese Tower.</p>
+  </div>
+</aside>
+
+<aside id="panel">
+  <div id="rail"><div class="track"></div><div class="fill" id="railfill"></div></div>
+  <section class="beat" id="q-a"><p class="eyebrow">Demo · Choose</p><h1>Every ride has a footprint.</h1><p class="lede">Walk, bike, U-Bahn or car. The greener the ride, the more CO₂ counts toward your profile.</p></section>
+  <section class="beat" id="q-b"><p class="eyebrow">Demo · Wait</p><h1>Slow is a feature.</h1><p class="lede">Ben knows something is coming. Not how, not when. Waiting turns into looking forward.</p></section>
+  <section class="beat" id="q-c"><p class="eyebrow">Demo · Live</p><h1><span class="hl">U-Bahn late?</span><br>Message late.</h1><p class="lede">Every message is bound to a real trip. Live MVG data moves it, holds it and delays it.</p></section>
+  <section class="beat" id="q-d"><p class="eyebrow">Demo · Discover</p><h1>The route is the discovery.</h1><p class="lede">Anything within 600 m of the way can be picked up. On foot, that means the small paths. Anna sees each find as it happens.</p></section>
+  <section class="beat" id="q-e"><p class="eyebrow">Demo · Follow</p><h1>It goes to Ben, not to an address.</h1><p class="lede">With live location on, the message changes course and follows him until it finds him.</p></section>
+  <section class="beat" id="q-f"><p class="eyebrow">Demo · Arrive</p><h1>Arrived, with everything it found.</h1><p class="lede">The route, the delay and every find, each linked to its official source.</p></section>
+</aside>
+
+<section class="slide boardslide" id="s-board">
+  <div class="board">
+    <div class="stn-name">Marienplatz <span id="clock1">18:41</span></div>
+    <div class="brow"><span class="ln" style="background:#0065ae">U6</span><span>Garching-Forschungszentrum</span><span class="min">3 min</span><span class="dl">+5</span></div>
+    <div class="brow"><span class="ln" style="background:#15181c;color:#ffcb06;border:2px solid #ffcb06;border-radius:22px">S8</span><span>Flughafen München</span><span class="min">7 min</span><span class="dl">+10</span></div>
+    <div class="brow"><span class="ln" style="background:#ec6725">U3</span><span>Moosach</span><span class="min">9 min</span><span class="dl">+4</span></div>
+    <div class="brow" style="border-bottom:0"><span class="ln" style="background:#00586a">52</span><span>Tierpark (Alemannenstr.)</span><span class="min">12 min</span><span class="dl">+3</span></div>
+    <div class="ticker"><div id="tick1">Wegen einer Stellwerksstörung verzögert sich die Weiterfahrt. Wir bitten um Ihr Verständnis. +++ Wegen einer Stellwerksstörung verzögert sich die Weiterfahrt. +++</div></div>
+  </div>
+</section>
+<section class="slide prod" id="s-prod">
+  <p class="word">Serbus</p>
+  <p class="line1">Your message rides Munich's real public transport.</p>
+  <p class="line2" id="prod2">When the train arrives, your message arrives.</p>
+  <div class="trk"><i style="left:320px"></i><i style="left:860px"></i><i style="left:1400px"></i></div><div class="envl" id="prodenv"></div>
+</section>
+<section class="slide light" id="s-how">
+  <p class="eb">How it's built</p><p class="ttl">Real city data in, one trip engine out.</p>
+  <div class="src" id="h1" style="top:300px"><b>MVG</b><p>Routes, stops and live delays</p></div>
+  <div class="src" id="h2" style="top:470px"><b>muenchen.de</b><p>Today's events, facts read from each official page</p></div>
+  <div class="src" id="h3" style="top:668px"><b>OpenStreetMap</b><p>Walking and cycling paths, the map</p></div>
+  <svg id="h-arrows" width="1920" height="1080" style="position:absolute;left:0;top:0" aria-hidden="true">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#15181c"/></marker></defs>
+    <path d="M586 370 C 680 370, 680 450, 754 450" fill="none" stroke="#15181c" stroke-width="4" marker-end="url(#ah)"/>
+    <path d="M586 540 L 754 520" fill="none" stroke="#15181c" stroke-width="4" marker-end="url(#ah)"/>
+    <path d="M586 740 C 680 740, 680 600, 754 590" fill="none" stroke="#15181c" stroke-width="4" marker-end="url(#ah)"/>
+    <path id="h-out" d="M1226 520 L 1394 520" fill="none" stroke="#15181c" stroke-width="4" marker-end="url(#ah)"/>
+  </svg>
+  <div class="engine" id="h4"><h3>Shared trip engine</h3><ul><li>Where is the message now?</li><li>When will it arrive?</li><li>What has it passed?</li></ul><p class="note">One module for server and app · 57 tests on recorded data</p></div>
+  <div class="outm" id="h5"><h3>${envIcon(40)} Message</h3><p>Moves, waits, gets delayed and picks things up, second by second.</p></div>
+</section>
+<section class="slide light" id="s-next">
+  <p class="eb">What's next</p><p class="ttl">Let the messenger ride further.</p>
+  <div class="nextcard" id="n1" style="left:150px"><span class="ic" style="background:#0065ae">${icon("data", 38)}</span><h3>More of Munich's open data</h3><p>Datasets from opendata.muenchen.de: parks, culture, neighbourhood stories. More to discover on every route.</p></div>
+  <div class="nextcard" id="n2" style="left:1010px"><span class="ic" style="background:#408335">${icon("ticket", 38)}</span><h3>Link your Deutschlandticket</h3><p>Connect your MVG account, and your messenger can ride anything in the network, without limits.</p></div>
+</section>
+<section class="slide boardslide" id="s-close">
+  <div class="board">
+    <div class="stn-name">Chinesischer Turm <span>19:08</span></div>
+    <div class="brow"><span class="ln" style="background:#fff;color:#15181c;display:inline-flex;align-items:center;gap:8px">${envIcon(36)}</span><span>Nachricht von Anna an Ben</span><span class="min">jetzt</span><span class="dl">+5</span></div>
+    <div class="brow" style="border-bottom:0"><span class="ln" style="background:#d0214a">3×</span><span>Souvenirs an Bord</span><span class="min"></span><span class="dl" style="color:var(--amber)">${icon("star", 40, true)}</span></div>
+    <div class="ticker"><div id="tick2">Wegen einer Stellwerksstörung kommt Ihre Nachricht fünf Minuten später. Mit einem Souvenir. +++ Wegen einer Stellwerksstörung kommt Ihre Nachricht fünf Minuten später. +++</div></div>
+  </div>
+</section>
+<section id="servus"><h1>Serbus.<br><em>Servus.</em></h1><p>Messages that take the scenic route · Built at hackaTUM for the City of Munich, Happy vibes Munich</p></section>
+
+<div id="ring"></div><div id="tap"></div>
+<div id="sub" class="side"></div>`;
+
+const $ = (id) => document.getElementById(id);
+
+// ---------------- timeline ----------------
+const PARTS = [[0, "Problem"], [20.2, "Serbus"], [35.2, "Demo"], [135.2, "How"], [155.2, "Next"], [170.2, "Servus"]];
+const BEATS = [[35.2, 52.6, "q-a"], [52.6, 68.6, "q-b"], [68.6, 85.4, "q-c"], [85.4, 108.0, "q-d"], [108.0, 121.0, "q-e"], [121.0, 135.2, "q-f"]];
+const SLIDES = [["s-board", 0, 20.2], ["s-prod", 20.2, 35.2], ["s-how", 135.2, 155.2], ["s-next", 155.2, 170.2], ["s-close", 170.2, 181.5]];
+const PIPS = [["pip-co2", 45.6, 52.8, "a-opt1"], ["pip-ben", 53.6, 67.6, "a-status"], ["pip-loc", 108.4, 115.4, "a-map"]];
+const RINGS = [[36.0, 41.4, "a-field"], [43.0, 45.4, "a-opt1"], [69.4, 77.0, "a-status"], [86.0, 95.6, "a-map"], [96.6, 103.6, "a-souv"], [112.4, 118.4, "a-map"],
+  [122.6, 126.4, "b-bubble"], [130.2, 134.8, "b-card2-src"]];
+const TAPS = [[41.6, "a-send"], [44.6, "a-opt1"], [51.8, "a-go"], [126.8, "b-bubble"]];
+const SCROLLS = { "a-sheet-scroll": [[50.2, "a-go", -560]], "b-msg-scroll": [[128.2, "b-souvhead", -60], [131.4, "b-card2", -40]] };
+
+const RAILW = 730 - 24;
+PARTS.forEach(([, label], i) => {
+  const el = document.createElement("i");
+  el.className = "stn"; el.id = "stn" + i; el.style.left = 12 + (RAILW * i) / (PARTS.length - 1) + "px";
+  el.innerHTML = `<span>${label}</span>`;
+  $("rail").appendChild(el);
+});
+
+let scale = 1;
+function rectOf(id) {
+  const r = $(id).getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale };
+}
+function offsetIn(el, root) { let y = 0; while (el && el !== root) { y += el.offsetTop; el = el.offsetParent; } return y; }
+function scrollFor(id, t) {
+  const root = $(id);
+  let y = 0;
+  for (const [tt, target, extra] of SCROLLS[id]) {
+    const to = Math.max(0, offsetIn($(target), root) + extra);
+    y += (to - y) * ease(prog(t, tt, tt + 0.9));
+  }
+  root.style.transform = `translateY(${-y}px)`;
+}
+const show = (id, o, tf = "") => { const el = $(id); el.style.opacity = o; el.style.visibility = o <= 0.001 ? "hidden" : "visible"; el.style.transform = tf; };
+
+function slotsHTML(t) {
+  const sealed = `<div class="srow sealed"><span class="ico">${icon("lock", 15)}</span><div><strong style="color:var(--muted)">Souvenir not yet collected</strong>Revealed when the message passes nearby.</div></div>`;
+  const got = (k) => `<div class="srow" style="border-color:${SOUV[k].color}"><span class="ico" style="background:${SOUV[k].color}">${icon(SOUV[k].ico, 15)}</span><div><strong>${SOUV[k].name}</strong>${SOUV[k].theme} · near ${SOUV[k].near}</div></div>`;
+  const rows = ["ck", "hg", "wm"].map((k) => (t >= SOUV[k].at ? got(k) : sealed));
+  const n = ["ck", "hg", "wm"].filter((k) => t >= SOUV[k].at).length;
+  return { html: rows.join(""), count: `${n}/3` };
+}
+let lastSlots = "";
+
+function drawMap(p, t) {
+  let [x, y] = pointAt(rideDist(t));
+  if (t > 69 && t < 80) x += Math.sin(t * 38) * 1.6;
+  $(p + "-env").setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const corr = p === "am" ? span(t, 85.8, 100.5, 0.8) : 0;
+  $(p + "-corr").setAttribute("opacity", corr);
+  const turn = ease(prog(t, 111.6, 112.4));
+  $(p + "-old").setAttribute("stroke", turn > 0.5 ? "#c9ced4" : "#59626b");
+  $(p + "-new").setAttribute("opacity", turn);
+  const mv = ease(prog(t, 108.8, 111.6));
+  const bx = PL.MF[0] + (PL.B2[0] + 6 - PL.MF[0]) * mv, by = PL.MF[1] + (PL.B2[1] + 6 - PL.MF[1]) * mv;
+  $(p + "-ben").setAttribute("transform", `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+  const bp = prog(t, 108.8, 110.2);
+  $(p + "-ben-ping").setAttribute("r", 13 + 20 * bp);
+  $(p + "-ben-ping").setAttribute("opacity", bp > 0 && bp < 1 ? 1 - bp : 0);
+  for (const k of ["ck", "hg", "wm"]) {
+    const at = SOUV[k].at;
+    $(`${p}-${k}`).setAttribute("opacity", prog(t, at, at + 0.3));
+    const ping = prog(t, at, at + 1.1);
+    $(`${p}-${k}-ping`).setAttribute("r", 11 + 24 * ping);
+    $(`${p}-${k}-ping`).setAttribute("opacity", ping > 0 && ping < 1 ? 1 - ping : 0);
+  }
+}
+
+function annaStatus(t) {
+  let main, cls = "status", sub, late = "", route = "Marienplatz → Münchner Freiheit", hint = "";
+  const secs = (s) => `in ${Math.max(1, Math.ceil(s))} s`;
+  if (t < 55) { main = "Waiting at Marienplatz for the U6"; sub = `Arrives 19:13 · ${secs(108 - t)}`; }
+  else if (t < 69) { main = "On the U6 · next stop Odeonsplatz"; sub = `Arrives 19:13 · ${secs(108 - t)}`; }
+  else if (t < 80) { main = "U6 is held up before Odeonsplatz"; cls = "status held"; sub = `Arrives 19:18 · ${secs(119 - t)}`; }
+  else if (t < 83) { main = "On the U6 · next stop Odeonsplatz"; sub = `Arrives 19:18 · ${secs(119 - t)}`; }
+  else if (t < 112) { main = "Walking to Münchner Freiheit"; sub = `Arrives 19:18 · ${secs(124 - t)}`; }
+  else if (t < 120) { main = "Walking to Chinesischer Turm"; sub = `Arrives 19:08 · ${secs(120 - t)}`; }
+  else { main = "Arrived at Chinesischer Turm"; cls = "status arrived"; sub = "Arrived at 19:08"; }
+  if (t >= 69) late = "5 min late on the U6";
+  if (t >= 112) { route = "Marienplatz → Chinesischer Turm"; hint = "Changed route once to follow ben."; }
+  $("a-status").className = cls;
+  $("a-st-main").textContent = main; $("a-st-sub").textContent = sub; $("a-st-late").textContent = late;
+  $("a-st-route").textContent = route; $("a-st-hint").textContent = hint;
+  const total = t < 112 ? planned : dB2;
+  $("a-prog").style.width = `${Math.min(100, (100 * rideDist(t)) / total)}%`;
+  $("a-mode").innerHTML = icon(t >= 83 ? "walk" : "tram", 22);
+}
+
+function render(t) {
+  t = clamp(t, 0, DURATION);
+
+  // ----- full-screen slides -----
+  for (const [id, a, b] of SLIDES) {
+    const first = a === 0;
+    show(id, first ? 1 - ease(prog(t, b - 0.5, b)) : span(t, a, b, 0.5));
+  }
+  $("tick1").style.transform = `translateX(${-(t * 150) % 2200}px)`;
+  $("tick2").style.transform = `translateX(${-((t - 170) * 150)}px)`;
+  $("clock1").textContent = t < 10 ? "18:41" : "18:42";
+  $("prod2").style.opacity = ease(prog(t, 27.4, 28.0));
+  $("prodenv").style.left = -120 + 2100 * prog(t, 20.6, 35.2) + "px";
+  ["h1", "h2", "h3", "h4", "h5"].forEach((id, i) => {
+    const at = [136.0, 138.6, 141.4, 145.4, 149.0][i], k = ease(prog(t, at, at + 0.5));
+    show(id, k, `translateY(${(1 - k) * 14}px)`);
+  });
+  $("h-arrows").style.opacity = ease(prog(t, 145.4, 146.2));
+  ["n1", "n2"].forEach((id, i) => { const at = [156.2, 161.4][i], k = ease(prog(t, at, at + 0.5)); show(id, k, `translateY(${(1 - k) * 18}px)`); });
+  show("servus", ease(prog(t, 177.4, 178.0)));
+
+  // ----- whose phone -----
+  const toBen = ease(prog(t, 121.0, 121.6));
+  show("anna", toBen < 1 ? 1 : 0, `translateX(${-28 * toBen}%)`);
+  show("ben", toBen > 0 ? 1 : 0, `translateX(${(1 - toBen) * 100}%)`);
+  $("who-av").className = toBen > 0.5 ? "av b" : "av a";
+  $("who-av").textContent = toBen > 0.5 ? "B" : "A";
+  $("who-name").textContent = toBen > 0.5 ? "Ben" : "Anna";
+  $("who-note").textContent = toBen > 0.5 ? "receives it · at the Chinese Tower" : "sends the message · at Marienplatz";
+
+  // ----- Anna -----
+  const sheet = ease(prog(t, 42.0, 42.6)) * (1 - ease(prog(t, 52.2, 52.7)));
+  show("a-shade", sheet);
+  $("a-sheet").style.transform = `translateY(${(1 - sheet) * 105}%)`;
+  $("a-sheet").style.visibility = sheet > 0.001 ? "visible" : "hidden";
+  const text = t < 41.8 ? typed(MSG, t, 36.4, 40.8) : "";
+  const focused = t > 36 && t < 41.8;
+  $("a-field").innerHTML = text || focused ? `${text}${focused && Math.floor(t * 2.2) % 2 === 0 ? '<span class="caret"></span>' : ""}` : '<span class="ph">Message</span>';
+  $("a-opt1").className = t >= 44.6 ? "ropt on" : "ropt";
+  const toMsg = ease(prog(t, 52.6, 53.0));
+  show("a-chat", toMsg < 1 ? 1 : 0, `translateX(${-30 * toMsg}%)`);
+  show("a-msg", toMsg > 0 ? 1 : 0, `translateX(${(1 - toMsg) * 100}%)`);
+  scrollFor("a-sheet-scroll", t);
+  annaStatus(t);
+  const sl = slotsHTML(t);
+  if (sl.html !== lastSlots) { $("a-slots").innerHTML = sl.html; lastSlots = sl.html; }
+  $("a-count").textContent = sl.count;
+  drawMap("am", t);
+
+  // ----- Ben (only at the end) -----
+  $("b-bubrow").style.display = t >= 122.2 ? "flex" : "none";
+  $("b-bubble").style.transform = `scale(${pop(prog(t, 122.2, 122.7))})`;
+  const toBmsg = ease(prog(t, 127.0, 127.4));
+  show("b-chat", toBmsg < 1 ? 1 : 0, `translateX(${-30 * toBmsg}%)`);
+  show("b-msg", toBmsg > 0 ? 1 : 0, `translateX(${(1 - toBmsg) * 100}%)`);
+  scrollFor("b-msg-scroll", t);
+  drawMap("bm", 121);
+
+  // ----- small windows -----
+  let wire = null;
+  for (const [id, a, b, anchor] of PIPS) {
+    const k = span(t, a, b, 0.4);
+    show(id, k, `scale(${0.85 + 0.15 * pop(prog(t, a, a + 0.45))})`);
+    if (k > 0.01) wire = [id, anchor, k];
+  }
+  if (wire) {
+    const pr = rectOf(wire[0]), ar = rectOf(wire[1]);
+    const y = Math.max(ar.y + 20, Math.min(ar.y + ar.h - 20, pr.y + 60));
+    Object.assign($("wire").style, { display: "block", top: y + "px", width: 676 - 630 + "px", opacity: wire[2] });
+  } else $("wire").style.display = "none";
+  const co2 = 12.19 + 0.41 * ease(prog(t, 47.4, 49.0));
+  $("co2-total").innerHTML = `${co2.toFixed(2)}<small>kg CO₂</small>`;
+  $("co2-bar").style.width = `${62 + 14 * ease(prog(t, 47.4, 49.0))}%`;
+  $("co2-rank").textContent = t >= 49.0 ? "Top 10 senders this month · up 2 places" : "Top 10 senders this month";
+  $("b-incoming").style.transform = `scale(${pop(prog(t, 54.4, 54.9))})`;
+
+  // ----- highlight ring and taps -----
+  let rr = null;
+  for (const r of RINGS) if (t >= r[0] && t < r[1]) rr = r;
+  const ring = $("ring");
+  if (rr) {
+    const r = rectOf(rr[2]), k = span(t, rr[0], rr[1], 0.25), pad = 8 + 10 * (1 - k);
+    Object.assign(ring.style, { display: "block", left: r.x - pad + "px", top: r.y - pad + "px", width: r.w + 2 * pad + "px", height: r.h + 2 * pad + "px", opacity: k });
+  } else ring.style.display = "none";
+  let tp = null;
+  for (const [a, id] of TAPS) if (t >= a - 0.15 && t < a + 0.5) tp = [a, id];
+  const tap = $("tap");
+  if (tp) {
+    const r = rectOf(tp[1]), f = prog(t, tp[0] - 0.15, tp[0] + 0.5);
+    Object.assign(tap.style, { display: "block", left: r.x + r.w / 2 + "px", top: r.y + r.h / 2 + "px", opacity: 1 - f * 0.9, transform: `scale(${0.6 + f * 0.9})` });
+  } else tap.style.display = "none";
+
+  // ----- narrator column -----
+  for (const [a, b, id] of BEATS) {
+    const k = span(t, a, b, 0.45);
+    show(id, k, `translateY(${(1 - ease(prog(t, a, a + 0.45))) * 18}px)`);
+  }
+  let pi = 0;
+  PARTS.forEach(([s], i) => { if (t >= s) pi = i; });
+  PARTS.forEach((_, i) => $("stn" + i).classList.toggle("on", i <= pi));
+  $("railfill").style.width = (RAILW * pi) / (PARTS.length - 1) + "px";
+
+  // ----- subtitles -----
+  let line = "", de = false, en = "";
+  NARRATION.forEach(([s, txt, lang, tr], i) => { if (t >= s && t < s + window.NARR_DUR[i] + 0.7) { line = SUBTEXT(txt); de = lang === "de"; en = tr || ""; } });
+  const sub = $("sub");
+  const onSlide = t < 35.2 || t >= 135.2;
+  sub.className = onSlide ? "wide" : "side";
+  sub.innerHTML = de ? `<span><i>${line}</i><br><small style="font-size:22px;opacity:0.8">${en}</small></span>` : line;
+  sub.style.visibility = line && t < 177.4 ? "visible" : "hidden";
+}
+
+// ---------------- playback ----------------
+window.render = render;
+window.DURATION = DURATION;
+window.NARRATION = NARRATION;
+
+function fit() {
+  if (RECORD) { scale = 1; stage.style.transform = ""; return; }
+  const w = window.innerWidth - 32, h = window.innerHeight - 76;
+  scale = Math.min(w / 1920, h / 1080);
+  $("fit").style.width = 1920 * scale + "px"; $("fit").style.height = 1080 * scale + "px";
+  stage.style.transform = `scale(${scale})`;
+}
+fit();
+let now = 0, playing = false, last = 0;
+addEventListener("resize", () => { fit(); render(now); });
+const scrub = $("scrub");
+const stamp = () => { scrub.value = now; $("time").textContent = `${mmss(now)} / ${mmss(DURATION)}`; };
+function frame(ts) {
+  if (!playing) return;
+  now += (ts - last) / 1000; last = ts;
+  if (now >= DURATION) { now = DURATION; playing = false; $("playbtn").textContent = "Play again"; }
+  render(now); stamp();
+  if (playing) requestAnimationFrame(frame);
+}
+function toggle() {
+  if (!playing && now >= DURATION) now = 0;
+  playing = !playing; $("playbtn").textContent = playing ? "Pause" : "Play";
+  if (playing) { last = performance.now(); requestAnimationFrame(frame); }
+}
+$("playbtn").addEventListener("click", toggle);
+scrub.addEventListener("input", () => { now = +scrub.value; render(now); stamp(); });
+addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); toggle(); } });
+const start = () => render(now);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+start(); stamp();
+})();
+</script>
