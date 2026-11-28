@@ -442,3 +442,26 @@ test("friends see each other on the map unless that is switched off", async () =
   assert.ok(!JSON.stringify(eves).includes("lat"));
   await call("DELETE", `/friends/requests/${users.anna.id}`, { as: eve });
 });
+
+test("a message is unread for its recipient until they open the chat, and never for the sender", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "read me", mode: "TRAIN", demo: true });
+  const id = sent.data.message.id;
+  // The sender has nothing to read: it is their own message.
+  assert.equal(sent.data.message.read, null);
+
+  // While it is on its way, opening the chat marks nothing: ben cannot see it yet.
+  const early = await call("POST", "/messages/read", { as: users.ben, body: { senderId: users.anna.id } });
+  assert.ok(!(await call("GET", "/messages", { as: users.ben })).data.messages.some((m) => m.id === id));
+  await sleep(1200);
+  const arrived = (await call("GET", "/messages", { as: users.ben })).data.messages.find((m) => m.id === id);
+  assert.equal(arrived.read, false);
+  assert.ok(early.data.read >= 0);
+
+  const opened = await call("POST", "/messages/read", { as: users.ben, body: { senderId: users.anna.id } });
+  assert.ok(opened.data.read >= 1);
+  assert.equal((await call("GET", `/messages/${id}`, { as: users.ben })).data.message.read, true);
+  assert.equal((await call("GET", `/messages/${id}`, { as: users.anna })).data.message.read, null);
+  // Nothing left to mark, and a missing sender is refused.
+  assert.equal((await call("POST", "/messages/read", { as: users.ben, body: { senderId: users.anna.id } })).data.read, 0);
+  assert.equal((await call("POST", "/messages/read", { as: users.ben, body: {} })).status, 400);
+});

@@ -63,6 +63,9 @@ function view(message, viewer, now) {
     recorded: message.recorded,
     // How often it changed course because the recipient moved.
     reroutes: message.reroutes,
+    // Only means something to the recipient: whether they have opened the
+    // chat since this message arrived. The sender is not told.
+    read: isSender ? null : message.readAt != null,
     replyTo: message.replyTo,
     createdAt: message.createdAt,
     legs: message.legs,
@@ -117,6 +120,22 @@ export function getOne(req, res) {
   refreshLiveDelay(message, now);
   chase(message.id, now).catch(() => {});
   res.json({ message: view(message, req.user, now) });
+}
+
+// The recipient opened the chat with this person: every message from them
+// that has arrived counts as read. Messages still on the way are untouched
+// (the recipient cannot see those yet).
+export function markRead(req, res) {
+  const senderId = Number(req.body?.senderId);
+  if (!Number.isInteger(senderId)) return res.status(400).json({ message: "senderId is required" });
+  const now = Date.now();
+  let count = 0;
+  for (const message of Message.unreadBetween(req.user.id, senderId)) {
+    if (!canSee(message, req.user, now)) continue;
+    Message.markRead(message.id, now);
+    count += 1;
+  }
+  res.json({ read: count });
 }
 
 // A message travels from where the sender is to where the recipient is.

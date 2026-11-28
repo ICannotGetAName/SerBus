@@ -19,6 +19,7 @@ function toMessage(row) {
     demo: row.demo === 1,
     recorded: row.recorded === 1,
     replyTo: row.reply_to,
+    readAt: row.read_at ?? null,
     lastLiveCheck: row.last_live_check,
     createdAt: row.created_at,
   };
@@ -76,6 +77,16 @@ const Message = {
   // Messages on their way to this person may need to change course.
   toRecipient(userId) {
     return db.prepare("SELECT * FROM messages WHERE recipient_id = ?").all(userId).map(toMessage);
+  },
+  // The unread messages one person sent to another.
+  unreadBetween(recipientId, senderId) {
+    return db
+      .prepare("SELECT * FROM messages WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL")
+      .all(recipientId, senderId)
+      .map(toMessage);
+  },
+  markRead(id, when) {
+    db.prepare("UPDATE messages SET read_at = ? WHERE id = ? AND read_at IS NULL").run(when, id);
   },
   touchLiveCheck(id, when) {
     db.prepare("UPDATE messages SET last_live_check = ? WHERE id = ?").run(when, id);

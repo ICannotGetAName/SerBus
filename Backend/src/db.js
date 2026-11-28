@@ -68,6 +68,13 @@ for (const column of ["target TEXT", "reroutes INTEGER NOT NULL DEFAULT 0"]) {
   }
 }
 
+// When the recipient first opened the chat with an arrived message in it.
+try {
+  db.exec("ALTER TABLE messages ADD COLUMN read_at INTEGER");
+} catch {
+  // The column is already there.
+}
+
 // Where a user is: `gps` is the last position their device shared, `home` the
 // address they chose to use instead. Both are JSON, or NULL.
 for (const column of ["gps", "home"]) {
