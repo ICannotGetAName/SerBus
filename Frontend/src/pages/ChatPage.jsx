@@ -4,12 +4,13 @@ import Icon from "../components/Icon.jsx";
 import RouteSheet from "../components/RouteSheet.jsx";
 import MessagePeek from "../components/MessagePeek.jsx";
 import BubbleCard from "../components/BubbleCard.jsx";
-import { shownAt } from "../utils/chat.js";
+import { shownAt, isUnread } from "../utils/chat.js";
+import { markRead } from "../api/messageApi.js";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
 // Every message exchanged with one person, each as a card.
-export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile }) {
+export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile, onRead }) {
   const [text, setText] = useState("");
   // The text being sent while its route is chosen; null when the sheet is closed.
   const [sending, setSending] = useState(null);
@@ -22,6 +23,18 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
   }, [entries.length]);
+
+  // Opening the chat reads what has arrived in it; so does a message
+  // arriving while the chat is open.
+  const otherId = chat?.user.id ?? friend?.id ?? null;
+  const unread = entries.filter(isUnread).length;
+  useEffect(() => {
+    if (unread === 0 || otherId == null) return;
+    markRead(otherId)
+      .then(() => onRead?.())
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unread, otherId]);
 
   const submit = (e) => {
     e.preventDefault();

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import { useMessages, useNow, useRoute } from "./utils/hooks.js";
 import { liveState } from "./utils/trip.js";
-import { conversations, otherUser } from "./utils/chat.js";
+import { conversations, otherUser, isUnread } from "./utils/chat.js";
 import { fetchFriends } from "./api/friendApi.js";
 import config from "./config.js";
 import Navbar from "./components/Navbar.jsx";
@@ -70,6 +70,9 @@ function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, openMissing && loaded]);
 
+  // Arrived messages from others that I have not opened yet.
+  const unreadTotal = live.filter(isUnread).length;
+
   if (!user) return <LoginPage />;
 
   // Remember where a message was opened from, so Back returns there.
@@ -103,6 +106,7 @@ function Shell() {
         onBack={() => navigate("home")}
         onOpen={open}
         onProfile={() => navigate("profile")}
+        onRead={refresh}
         onSent={async (message) => {
           await refresh();
           open(message.id);
@@ -114,7 +118,7 @@ function Shell() {
   } else if (route.page === "friends") {
     page = <FriendsPage friends={friends} requests={requests} onChanged={loadFriends} onOpenChat={openChat} />;
   } else if (route.page === "profile") {
-    page = <ProfilePage />;
+    page = <ProfilePage live={live} />;
   } else {
     page = (
       <HomePage
@@ -135,7 +139,7 @@ function Shell() {
       <TopBar user={user} now={serverNow} />
       {page}
       {route.page !== "chat" && (
-        <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} badges={{ friends: requests.incoming.length }} />
+        <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} badges={{ home: unreadTotal, friends: requests.incoming.length }} />
       )}
     </div>
   );

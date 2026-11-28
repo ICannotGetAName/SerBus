@@ -9,8 +9,14 @@ export function shownAt(message) {
   return message.direction === "in" ? message.arrivesAt : message.createdAt;
 }
 
+// A message waiting to be read: someone sent it to me, it has arrived, and I
+// have not opened that chat since. My own messages are never unread.
+export function isUnread({ message, state }) {
+  return message.direction === "in" && state.arrived && message.read === false;
+}
+
 // live: [{ message, state }]. Returns conversations, most recent first:
-// [{ user, entries (oldest first), last, onTheWay }]
+// [{ user, entries (oldest first), last, onTheWay, unread }]
 export function conversations(live) {
   const byUser = new Map();
   for (const entry of live) {
@@ -24,6 +30,8 @@ export function conversations(live) {
       ...chat,
       last: chat.entries[chat.entries.length - 1],
       onTheWay: chat.entries.filter((e) => !e.state.arrived).length,
+      // Messages from the other person that arrived and I have not opened yet.
+      unread: chat.entries.filter(isUnread).length,
     };
   });
   return result.sort((a, b) => shownAt(b.last.message) - shownAt(a.last.message));
