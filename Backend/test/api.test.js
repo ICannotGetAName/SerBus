@@ -465,3 +465,34 @@ test("a message is unread for its recipient until they open the chat, and never 
   assert.equal((await call("POST", "/messages/read", { as: users.ben, body: { senderId: users.anna.id } })).data.read, 0);
   assert.equal((await call("POST", "/messages/read", { as: users.ben, body: {} })).status, 400);
 });
+
+test("the eco summary counts only the messages a person sent, once they have arrived", async () => {
+  const fresh = (await call("POST", "/auth/login", { body: { username: "ecotester" } })).data.user;
+  await call("POST", "/friends", { as: fresh, body: { username: "ben" } });
+  await call("POST", `/friends/requests/${fresh.id}`, { as: users.ben, body: { accept: true } });
+  await call("PATCH", "/users/me", { as: fresh, body: { home: { name: "Marienplatz", lat: 48.1372, lon: 11.5755 } } });
+
+  const empty = (await call("GET", "/users/me/eco", { as: fresh })).data.eco;
+  assert.equal(empty.trips, 0);
+  assert.equal(empty.savedG, 0);
+  assert.equal(empty.factors.carGPerKm, 164);
+  assert.ok(empty.source.url.startsWith("https://"));
+
+  const sent = await post(fresh, { recipientId: users.ben.id, body: "by bike", mode: "BIKE", demo: true });
+  assert.equal(sent.status, 201);
+  // Still on its way: nothing counted yet.
+  assert.equal((await call("GET", "/users/me/eco", { as: fresh })).data.eco.trips, 0);
+  await sleep(1200);
+  const eco = (await call("GET", "/users/me/eco", { as: fresh })).data.eco;
+  assert.equal(eco.trips, 1);
+  assert.ok(eco.km > 0);
+  assert.equal(eco.emittedG, 0);
+  assert.equal(eco.savedG, eco.carG);
+  assert.deepEqual(eco.byKind.map((row) => row.kind), ["BIKE"]);
+  // The recipient did not choose the route, so it does not count for them.
+  const before = (await call("GET", "/users/me/eco", { as: users.clara })).data.eco;
+  await post(fresh, { recipientId: users.ben.id, body: "again", mode: "BIKE", demo: true });
+  await sleep(1200);
+  assert.deepEqual((await call("GET", "/users/me/eco", { as: users.clara })).data.eco, before);
+  assert.equal((await call("GET", "/users/me/eco")).status, 401);
+});

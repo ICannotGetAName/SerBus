@@ -1,9 +1,28 @@
 import User from "../models/User.js";
 import { nearestStation } from "../services/mvgService.js";
 import { chaseAllTo } from "../services/chaseService.js";
+import Message from "../models/Message.js";
+import { stateAt, tripTime } from "../../../shared/tripEngine.js";
+import { ecoSummary, ECO_SOURCE, CAR_G_PER_KM, G_PER_KM } from "../../../shared/eco.js";
 
 export function me(req, res) {
   res.json({ user: req.user });
+}
+
+// The carbon this person's messages saved by not going by car: every message
+// they sent that has arrived, leg by leg, against the same distance driven.
+export function eco(req, res) {
+  const now = Date.now();
+  const arrived = Message.forUser(req.user.id).filter(
+    (m) => m.senderId === req.user.id && stateAt(m.legs, tripTime(m.clock, now)).status === "arrived"
+  );
+  res.json({
+    eco: {
+      ...ecoSummary(arrived.map((m) => m.legs)),
+      factors: { carGPerKm: CAR_G_PER_KM, gPerKm: G_PER_KM },
+      source: ECO_SOURCE,
+    },
+  });
 }
 
 function readCoordinates(value) {
