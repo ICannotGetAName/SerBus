@@ -10,7 +10,6 @@ hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`�
 - `Backend/`:Express + SQLite。`src/` 下分 `routes`、`controllers`、`models`、`middleware`、`services`。
 - `Frontend/`:React + Vite + Leaflet。`src/` 下分 `pages`、`components`、`api`、`context`、`utils`。
 - `fixtures/`:录制的 MVG 响应、当天活动快照 `events_muenchen.json`,以及从慕尼黑开放数据下载的城市纪念品快照 `city_munich.json`。
-- `pitch/`:`serbus-pitch.html` 是按键翻页的 pitch(空格或 → 下一页,← 上一页,F 全屏,T 计时,B 播放备用录屏 `demo-backup.mp4`);`serbus-film.html` 是一分钟的概念片。用浏览器直接打开。
 
 ## 运行
 
