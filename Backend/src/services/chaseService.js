@@ -10,6 +10,7 @@ import { transitOptions } from "./mvgService.js";
 import { planPath } from "./routingService.js";
 import { TRANSIT_MODE } from "./tripService.js";
 import { findsAlong } from "./eventService.js";
+import { souvenirsAlong } from "./souvenirService.js";
 import { divertAt, demoClockFrom, fixedSpeedLeg, haversineM, passPoint, tripTime } from "../../../shared/tripEngine.js";
 
 const lastCheck = new Map(); // message id -> real time of the last check
@@ -18,16 +19,19 @@ const working = new Set(); // message ids being re-routed right now
 const coords = (p) => [p.lat, p.lon];
 
 async function legsFrom(origin, destination, mode, startMs) {
-  if (haversineM(coords(origin), coords(destination)) < config.MIN_TRIP_M) return [];
-  if (mode === TRANSIT_MODE) {
-    const { routes } = await transitOptions({ origin, destination, now: startMs, limit: 1 });
-    if (routes.length > 0) return routes[0];
+  if (haversineM(coords(origin), coords(destination)) < config.MIN_TRIP_M) return { legs: [], recorded: false };
+  const transit = mode === TRANSIT_MODE || mode === "TRAIN";
+  if (transit) {
+    const { routes, recorded } = await transitOptions({ origin, destination, now: startMs, limit: 1 });
+    // The recording is Hbf -> Ostbahnhof, regardless of the requested endpoints.
+    // It cannot serve as a diversion from an arbitrary stop to a moving person.
+    if (routes.length > 0 && !recorded) return { legs: routes[0], recorded: false };
   }
   // On foot when there is no connection, otherwise the way it was sent.
-  const kind = mode === TRANSIT_MODE ? "WALK" : mode;
-  const { path, distanceM } = await planPath({ origin, destination, kind });
+  const kind = transit ? "WALK" : mode;
+  const { path, distanceM, recorded } = await planPath({ origin, destination, kind });
   const to = { name: destination.name, lat: destination.lat, lon: destination.lon, id: destination.id || null };
-  return [fixedSpeedLeg({ kind, from: origin, to, path, distanceM, startMs })];
+  return { legs: [fixedSpeedLeg({ kind, from: origin, to, path, distanceM, startMs })], recorded };
 }
 
 // Re-routes one message if its recipient is no longer where it is heading.
@@ -52,11 +56,18 @@ export async function chase(messageId, now, { force = false } = {}) {
 
   working.add(messageId);
   try {
-    const onward = await legsFrom(plan.from, here, message.mode, plan.at);
+    const onwardTrip = await legsFrom(plan.from, here, message.mode, plan.at);
+    const onward = onwardTrip.legs;
     // The trip may have been delayed by hand while the route was being planned.
     const fresh = Message.findById(messageId);
     const again = fresh && divertAt(fresh.legs, t);
     if (!again) return false;
+    if (again.at !== plan.at) {
+      // A concurrent delay changed the time at the diversion stop. Retry on the
+      // next poll rather than attach a connection planned for the wrong time.
+      lastCheck.delete(messageId);
+      return false;
+    }
     let legs = [...again.kept, ...onward];
     if (legs.length === 0) {
       // Not set off yet, and the recipient has come to where the message is.
@@ -64,12 +75,17 @@ export async function chase(messageId, now, { force = false } = {}) {
     }
     // What it already picked up stays; the new stretch can add more.
     let finds = fresh.finds;
-    if (finds.length > 0) {
+    const themes = fresh.souvenirCategories;
+    if (themes.length > 0 || finds.length > 0) {
       const kept = finds
-        .map((find) => ({ ...find, collectedAt: find.collectedAt ?? passPoint(fresh.legs, coords(find)).t }))
-        .filter((find) => find.collectedAt <= t);
-      const known = new Set(kept.map((find) => find.name));
-      const more = onward.length > 0 ? findsAlong(onward, now).filter((find) => !known.has(find.name)) : [];
+        .map((find) => ({ find, passAt: find.collectedAt ?? passPoint(fresh.legs, coords(find)).t }))
+        // A train still visits the stops before the diversion point. Keep the
+        // finds there sealed until passed, and never hide an already found item.
+        .filter(({ passAt }) => passAt <= again.at)
+        .map(({ find, passAt }) => passAt <= t ? { ...find, collectedAt: passAt } : find);
+      const more = onward.length === 0 ? [] : themes.length > 0
+        ? souvenirsAlong(onward, now, themes, { exclude: kept })
+        : findsAlong(onward, now).filter((find) => !kept.some((known) => known.name === find.name || known.venue === find.venue));
       finds = [...kept, ...more].slice(0, config.FINDS_TOTAL_MAX);
     }
     Message.reroute(messageId, {
@@ -77,6 +93,7 @@ export async function chase(messageId, now, { force = false } = {}) {
       destName: here.name,
       target: { lat: here.lat, lon: here.lon },
       finds,
+      recorded: fresh.recorded || onwardTrip.recorded,
       // A demo trip is squeezed into seconds. The new route may include a long
       // wait for the next vehicle, so what is left is squeezed again.
       clock: fresh.demo ? demoClockFrom(legs, t, now, config.DEMO_REROUTE_SECONDS) : fresh.clock,

@@ -12,7 +12,22 @@
    "until": "2026-11-29",
    "lat": 48.131856,
    "lon": 11.58612,
-   "matchedPlace": "Deutsches Museum"
+   "matchedPlace": "Deutsches Museum",
+   "description": "Das Deutsche Museum München zeigt Maschinen von Felix Scharstein",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/freie-maschinen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Kabuki – Schauspiel, Drucke, Fankultur",
@@ -24,7 +39,22 @@
    "until": "2027-05-02",
    "lat": 48.13753842642311,
    "lon": 11.58552902676676,
-   "matchedPlace": "Museum Fünf Kontinente"
+   "matchedPlace": "Museum Fünf Kontinente",
+   "description": "Japanisches Theater im Museum Fünf Kontinente: „Kabuki“ zeigt vom 23.10.2026 bis 2.5.2027 Farbholzschnitte, Textilien und Bühnenmitschnitte.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/kabuki-schauspiel-drucke-fankultur",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Out of Place. Kunst und Geschichten aus den Flüchtlingslagern der Welt",
@@ -36,7 +66,22 @@
    "until": "2027-05-30",
    "lat": 48.13753842642311,
    "lon": 11.58552902676676,
-   "matchedPlace": "Museum Fünf Kontinente"
+   "matchedPlace": "Museum Fünf Kontinente",
+   "description": "„Out of Place“ im Museum Fünf Kontinente zeigt vom 26.11.2026 bis 30.5.2027 Kunst und Geschichten aus Flüchtlingslagern weltweit und vier Münchner Positionen.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/out-place",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Winterzauber Gans am Wasser",
@@ -48,7 +93,22 @@
    "until": "2027-01-01",
    "lat": 48.125032000000004,
    "lon": 11.530463200000002,
-   "matchedPlace": "Winterzauber Gans am Wasser"
+   "matchedPlace": "Winterzauber Gans am Wasser",
+   "description": "Der Winterzauber beim Gans am Wasser findet im Westpark statt. Auf die Besucher*innen wartet ein abwechslungsreiches Programm.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterzauber-gans-am-wasser",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
@@ -60,7 +120,22 @@
    "until": "2027-08-29",
    "lat": 48.14411163211579,
    "lon": 11.591276791627896,
-   "matchedPlace": "Archäologische Staatssammlung"
+   "matchedPlace": "Archäologische Staatssammlung",
+   "description": "Ausstellung in der Archäologischen Staatssammlung ab 18. September",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/stonehenge-uralte-geheimnisse-neue-entdeckungen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Johnny Miller – Unequal Scenes & Salt Works",
@@ -72,7 +147,22 @@
    "until": "2027-01-09",
    "lat": 48.1444069,
    "lon": 11.5681141,
-   "matchedPlace": "Amerikahaus-Bibliothek"
+   "matchedPlace": "Amerikahaus-Bibliothek",
+   "description": "Entdeckt Johnny Millers eindrucksvolle Fotos im Amerikahaus",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/johnny-miller-unequal-scenes-salt-works",
+     "selector": "script[type=\"application/ld+json\"] Event.description"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Human und menschlich …? Die regulierte Vertreibung der Sudetendeutschen",
@@ -84,7 +174,22 @@
    "until": "2027-01-10",
    "lat": 48.1302257802062,
    "lon": 11.588797362185037,
-   "matchedPlace": "Sudetendeutsches Museum"
+   "matchedPlace": "Sudetendeutsches Museum",
+   "description": "Sonderausstellung im Sudetendeutschen Museum in der Au",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/human-und-menschlich-vertreibung-sudetendeutschen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Steina: Playback",
@@ -96,7 +201,22 @@
    "until": "2026-12-07",
    "lat": 48.143078,
    "lon": 11.588519,
-   "matchedPlace": "Nationalmuseum/Haus der Kunst"
+   "matchedPlace": "Nationalmuseum/Haus der Kunst",
+   "description": "Ausstellung im Haus der Kunst bis 7. Dezember",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/steina-playback",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Ägypten: Geschichte und Modernität. Fotografien von Alfred Seiland",
@@ -108,7 +228,22 @@
    "until": "2027-04-04",
    "lat": 48.146988300000004,
    "lon": 11.5682823,
-   "matchedPlace": "Staatliches Museum Ägyptischer Kunst"
+   "matchedPlace": "Staatliches Museum Ägyptischer Kunst",
+   "description": "Pyramiden und Tempel inmitten moderner Siedlungen, touristischer Infrastruktur und gelebten Alltags: Die Sonderausstellung „Ägypten: Geschichte und Modernität“ im Staatlichen Museum Ägyptischer Kunst zeigt anhand…",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/aegypten-geschichte-und-modernitaet-fotografien-von-alfred-seiland",
+     "selector": "[itemprop=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Between and Beyond",
@@ -120,7 +255,22 @@
    "until": "2027-08-15",
    "lat": 48.146050800000005,
    "lon": 11.5729612,
-   "matchedPlace": "Galerie an der Pinakothek der Moderne eK"
+   "matchedPlace": "Galerie an der Pinakothek der Moderne eK",
+   "description": "Ausstellung in München über Betrachtungsräume ab 3. Juli 2026",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/between-and-beyond",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
@@ -132,7 +282,22 @@
    "until": "2027-08-29",
    "lat": 48.14411163211579,
    "lon": 11.591276791627896,
-   "matchedPlace": "Archäologische Staatssammlung"
+   "matchedPlace": "Archäologische Staatssammlung",
+   "description": "Ausstellung in der Archäologischen Staatssammlung ab 18. September",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/stonehenge-uralte-geheimnisse-neue-entdeckungen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Maria Jarema",
@@ -144,7 +309,22 @@
    "until": "2027-04-25",
    "lat": 48.146930000000005,
    "lon": 11.564049,
-   "matchedPlace": "Garten der Städtischen Galerie im Lenbachhaus und Kunstbau"
+   "matchedPlace": "Garten der Städtischen Galerie im Lenbachhaus und Kunstbau",
+   "description": "Ausstellung im Lenbachhaus über die polnische Künstlerin ab Oktober 2026",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/maria-jarema",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Münchner Christkindlmarkt 2026",
@@ -156,7 +336,22 @@
    "until": "2026-12-24",
    "lat": 48.1379292,
    "lon": 11.574134,
-   "matchedPlace": "Medizin am Marienplatz"
+   "matchedPlace": "Medizin am Marienplatz",
+   "description": "Vom 20. November bis 24. Dezember 2026 findet der Münchner Christkindlmarkt rund um den Marienplatz statt. An 138 Standln könnt ihr Weihnachtsgeschenke und Christbaumschmuck…",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/muenchner-christkindlmarkt-marienplatz",
+     "selector": "[itemprop=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "STONEHENGE. Uralte Geheimnisse, neue Entdeckungen",
@@ -168,7 +363,22 @@
    "until": "2027-08-29",
    "lat": 48.14411163211579,
    "lon": 11.591276791627896,
-   "matchedPlace": "Archäologische Staatssammlung"
+   "matchedPlace": "Archäologische Staatssammlung",
+   "description": "Ausstellung in der Archäologischen Staatssammlung ab 18. September",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/stonehenge-uralte-geheimnisse-neue-entdeckungen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Barcelona Moderna",
@@ -180,7 +390,22 @@
    "until": "2027-02-21",
    "lat": 48.14022730000001,
    "lon": 11.576012,
-   "matchedPlace": "KUNSTHALLE MÜNCHEN"
+   "matchedPlace": "KUNSTHALLE MÜNCHEN",
+   "description": "Ausstellung in der Kunsthalle München ab 23. Oktober",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/barcelona-moderna",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Weihnachtszauber im Sudetendeutschen Museum",
@@ -192,7 +417,26 @@
    "until": "2027-01-17",
    "lat": 48.1302257802062,
    "lon": 11.588797362185037,
-   "matchedPlace": "Sudetendeutsches Museum"
+   "matchedPlace": "Sudetendeutsches Museum",
+   "description": "Entdeckt Weihnachtsschmuck aus Böhmen und Mähren ab 24. November",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellungen/weihnachtszauber-im-sudetendeutschen-museum-2026",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellungen/weihnachtszauber-im-sudetendeutschen-museum-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Truderinger Christkindlmarkt",
@@ -204,7 +448,22 @@
    "until": "2026-11-29",
    "lat": 48.119689,
    "lon": 11.670741,
-   "matchedPlace": "Kulturzentrum Trudering"
+   "matchedPlace": "Kulturzentrum Trudering",
+   "description": "Der Truderinger Christkindlmarkt findet im Truderinger Kulturzentrum statt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/truderinger-christkindlmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Yalla. Arabisch-jüdische Berührungen",
@@ -216,7 +475,22 @@
    "until": "2027-02-27",
    "lat": 48.13432618260315,
    "lon": 11.5723044609632,
-   "matchedPlace": "Jüdisches Museum"
+   "matchedPlace": "Jüdisches Museum",
+   "description": "Sonderausstellung im Jüdischen Museum München ab 29. April",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/yalla-arabisch-juedische-beruehrungen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Kripperlmarkt am Alten Peter",
@@ -228,7 +502,22 @@
    "until": "2026-12-24",
    "lat": 48.1379292,
    "lon": 11.574134,
-   "matchedPlace": "Medizin am Marienplatz"
+   "matchedPlace": "Medizin am Marienplatz",
+   "description": "Der Kripperlmarkt ist in der Adventszeit einen Besuch am Alten Peter wert.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/kripperlmarkt-muenchner-christkindlmarkt-2026",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Jetzt geht’s rund – Kreisläufe statt Abfälle",
@@ -240,7 +529,22 @@
    "until": "2027-01-10",
    "lat": 48.1602752,
    "lon": 11.5038365,
-   "matchedPlace": "Museum Mensch und Natur"
+   "matchedPlace": "Museum Mensch und Natur",
+   "description": "Sonderausstellung im Museum Mensch und Natur bis 10.1.2027",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/ausstellung-museen/familie-kinder/jetzt-gehts-rund-kreislaeufe-statt-abfaelle",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Münchner Eiszauber",
@@ -252,7 +556,22 @@
    "until": "2027-01-10",
    "lat": 48.139505,
    "lon": 11.566133,
-   "matchedPlace": "Karlsplatz (Stachus)"
+   "matchedPlace": "Karlsplatz (Stachus)",
+   "description": "Eislaufen vom 13. November 2026 bis 10. Januar 2027. Infos zu Laufzeiten, Eintrittspreisen, Schlittschuhverleih und Anfahrt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/muenchner-eiszauber",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Christkindlmarkt am Sendlinger Tor",
@@ -264,7 +583,22 @@
    "until": "2026-12-22",
    "lat": 48.133444,
    "lon": 11.566681,
-   "matchedPlace": "Sendlinger Tor"
+   "matchedPlace": "Sendlinger Tor",
+   "description": "Der Christkindlmarkt am Sendlinger Tor mit Kunsthandwerk und weihnachtlichen Schmankerln findet in der Münchner Innenstadt statt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/christkindlmarkt-am-sendlinger-tor",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Christkindlmarkt und Winterdorf unterm Maibaum",
@@ -276,7 +610,22 @@
    "until": "2027-01-06",
    "lat": 48.113374,
    "lon": 11.517237,
-   "matchedPlace": "Luise-Kiesselbach-Platz"
+   "matchedPlace": "Luise-Kiesselbach-Platz",
+   "description": "Der Weihnachtsmarkt am Luise-Kiesselbach-Platz findet immer in der Adventszeit statt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/christkindlmarkt-am-luise-kiesselbach",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Mater: Gonzalo Borondo",
@@ -288,7 +637,22 @@
    "until": "2027-03-29",
    "lat": 48.140716,
    "lon": 11.600089,
-   "matchedPlace": "Friedensengel/Villa Stuck"
+   "matchedPlace": "Friedensengel/Villa Stuck",
+   "description": "„Mater“ von Gonzalo Borondo bis 29. März 2027 in der Villa Stuck: Installationen, Klang und ein Glaslabyrinth. Infos zu Besuch und Eintritt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/mater-gonzalo-borondo",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Literatur & Haltung. Rachel Salamanders Archiv",
@@ -300,7 +664,26 @@
    "until": "2028-03-31",
    "lat": 48.14359146706712,
    "lon": 11.598905515265487,
-   "matchedPlace": "Monacensia im Hildebrandhaus"
+   "matchedPlace": "Monacensia im Hildebrandhaus",
+   "description": "Kostenlose Ausstellung in der Monacensia bis März 2028",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Schwabinger Weihnachtsmarkt",
@@ -312,7 +695,22 @@
    "until": "2026-12-24",
    "lat": 48.161962,
    "lon": 11.586497,
-   "matchedPlace": "Münchner Freiheit"
+   "matchedPlace": "Münchner Freiheit",
+   "description": "Der Schwabinger Weihnachtsmarkt an der Münchner Freiheit ist in erster Linie ein Kunstmarkt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/schwabinger-weihnachtsmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Literatur & Haltung. Rachel Salamanders Archiv",
@@ -324,7 +722,26 @@
    "until": "2028-03-31",
    "lat": 48.14359146706712,
    "lon": 11.598905515265487,
-   "matchedPlace": "Monacensia im Hildebrandhaus"
+   "matchedPlace": "Monacensia im Hildebrandhaus",
+   "description": "Kostenlose Ausstellung in der Monacensia bis März 2028",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/monacensia-literatur-haltung-rachel-salamanders-archiv",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Weihnachtsmarkt am Chinesischen Turm",
@@ -336,7 +753,22 @@
    "until": "2026-12-23",
    "lat": 48.152746,
    "lon": 11.593468,
-   "matchedPlace": "Chinesischer Turm"
+   "matchedPlace": "Chinesischer Turm",
+   "description": "Adventsstimmung im Englischen Garten verbreitet der Weihnachtsmarkt am Chinesischen Turm.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/weihnachtsmarkt-am-chinesischen-turm",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Christkindltram",
@@ -348,7 +780,22 @@
    "until": "2026-12-20",
    "lat": 48.1336437,
    "lon": 11.567892700000002,
-   "matchedPlace": "Sendlinger-Tor-Platz 14"
+   "matchedPlace": "Sendlinger-Tor-Platz 14",
+   "description": "Die MVG-Christkindltram fährt vom 27. November bis 20. Dezember 2026 durch München. Alle Termine, Abfahrtszeiten, Ticketpreise und Infos zum Vorverkauf.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachten/christkindltram",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "What the City. Perspektiven unserer Stadt",
@@ -360,7 +807,26 @@
    "until": "2027-04-18",
    "lat": 48.13514284153649,
    "lon": 11.57319212082328,
-   "matchedPlace": "Münchner Stadtmuseum"
+   "matchedPlace": "Münchner Stadtmuseum",
+   "description": "Sonderausstellung im Zeughaus des Münchner Stadtmuseums",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellungen/what-city-perspektiven-unserer-stadt-stadtmuseum",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellungen/what-city-perspektiven-unserer-stadt-stadtmuseum",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Neuhauser Weihnachtsmarkt",
@@ -372,7 +838,22 @@
    "until": "2026-12-23",
    "lat": 48.153423,
    "lon": 11.53312,
-   "matchedPlace": "Rotkreuzplatz"
+   "matchedPlace": "Rotkreuzplatz",
+   "description": "Zur Adventszeit findet auf dem Rotkreuzplatz der Neuhauser Weihnachtsmarkt statt",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/neuhauser-weihnachtsmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "„Glaub mir“ von Jutta Pilgram",
@@ -384,7 +865,22 @@
    "until": "2027-01-31",
    "lat": 48.14359146706712,
    "lon": 11.598905515265487,
-   "matchedPlace": "Monacensia im Hildebrandhaus"
+   "matchedPlace": "Monacensia im Hildebrandhaus",
+   "description": "Pop-up-Ausstellung in der Monacensia bis 31.1.2027",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/ausstellung-museen/glaub-mir-von-jutta-pilgram",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Winter Wonderland",
@@ -396,7 +892,22 @@
    "until": "2027-01-06",
    "lat": 48.14691687205997,
    "lon": 11.523341408962459,
-   "matchedPlace": "Casa Padel Pineapple Park"
+   "matchedPlace": "Casa Padel Pineapple Park",
+   "description": "Taucht ein ins Winter Wonderland: Vom 20. November 2026 bis 6. Januar 2027 findet im Pineapple Park ein Wintermarkt statt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winter-wonderland",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Tollwood-Winterfestival 2026",
@@ -408,7 +919,22 @@
    "until": "2026-12-23",
    "lat": 48.135165,
    "lon": 11.551544,
-   "matchedPlace": "Theresienwiese"
+   "matchedPlace": "Theresienwiese",
+   "description": "Weihnachtsmarkt mit Artistik und Silvesterparty auf der Theresienwiese",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/tollwood-winterfestival-2026",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Münchner Adventsspektakel",
@@ -420,7 +946,22 @@
    "until": "2026-12-23",
    "lat": 48.143117190331424,
    "lon": 11.57661205594751,
-   "matchedPlace": "Wittelsbacherplatz"
+   "matchedPlace": "Wittelsbacherplatz",
+   "description": "Das Münchner Adventsspektakel ist auch als Mittelaltermarkt bekannt",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/muenchner-adventsspektakel",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Winterworld in der Motorworld",
@@ -432,7 +973,22 @@
    "until": "2026-12-20",
    "lat": 48.196454476576456,
    "lon": 11.606784477776227,
-   "matchedPlace": "Motorworld München"
+   "matchedPlace": "Motorworld München",
+   "description": "Die Winterworld lockt im Advent mit Riesenrad und besonderen Events in die Motorworld in Freimann.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterworld",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Haidhauser Weihnachtsmarkt",
@@ -444,7 +1000,22 @@
    "until": "2026-12-24",
    "lat": 48.1294958,
    "lon": 11.5958974,
-   "matchedPlace": "Weißenburger Platz 6c"
+   "matchedPlace": "Weißenburger Platz 6c",
+   "description": "Der Haidhauser Weihnachtsmarkt ist immer am Weißenburger Platz zu finden.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/haidhauser-weihnachtsmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Sendlinger Bergweihnacht",
@@ -456,7 +1027,22 @@
    "until": "2026-12-23",
    "lat": 48.117014,
    "lon": 11.539659,
-   "matchedPlace": "Am Harras"
+   "matchedPlace": "Am Harras",
+   "description": "Am Harras wird im Advent die „Sendlinger Bergweihnacht“ gefeiert. Dort steht Münchens größter Adventskranz.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/sendlinger-bergweihnacht",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Die Münchner Feuerzangenbowle",
@@ -468,7 +1054,22 @@
    "until": "2027-01-06",
    "lat": 48.13387,
    "lon": 11.582922,
-   "matchedPlace": "Isartor"
+   "matchedPlace": "Isartor",
+   "description": "Bei der Münchner Feuerzangenbowle im Isartor gibt es das weihnachtliche Heißgetränk.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/die-muenchner-feuerzangenbowle",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Lateinamerikanischer Weihnachtsmarkt: Mercado Navideño",
@@ -480,7 +1081,22 @@
    "until": "2026-11-29",
    "lat": 48.14691687205997,
    "lon": 11.523341408962459,
-   "matchedPlace": "Casa Padel Pineapple Park"
+   "matchedPlace": "Casa Padel Pineapple Park",
+   "description": "Foodtrucks, Kunsthandwerk und Kinderprogramm im Pineapple Park",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/lateinamerikanischer-weihnachtsmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Moosacher Hüttenzauber",
@@ -492,7 +1108,22 @@
    "until": "2026-12-22",
    "lat": 48.18187,
    "lon": 11.517875,
-   "matchedPlace": "Moosacher St.-Martins-Platz"
+   "matchedPlace": "Moosacher St.-Martins-Platz",
+   "description": "Münchens vielleicht kleinster Weihnachtsmarkt ist der Moosacher Hüttenzauber, der am St.-Martins-Platz stattfindet.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/moosacher-huettenzauber",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Weihnachtsmarkt Alpenwahn",
@@ -504,7 +1135,22 @@
    "until": "2027-01-01",
    "lat": 48.134751400000006,
    "lon": 11.5751968,
-   "matchedPlace": "Der Pschorr"
+   "matchedPlace": "Der Pschorr",
+   "description": "Der Weihnachtsmarkt Alpenwahn befindet sich direkt neben dem Viktualienmarkt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/weihnachtsmarkt-alpenwahn",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Winterrausch im Hexenhaus",
@@ -516,7 +1162,22 @@
    "until": "2026-12-23",
    "lat": 48.118242059243364,
    "lon": 11.574801971036075,
-   "matchedPlace": "Gans Woanders"
+   "matchedPlace": "Gans Woanders",
+   "description": "Zum Winterrausch im Hexenhaus verwandelt sich das Gans Woanders in einen winterlichen Markt mit Kunsthandwerk, Speisen, Punsch und Feuerzangenbowle.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterrausch-im-hexenhaus",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Weihnachtszauberwald München-Bogenhausen",
@@ -528,7 +1189,22 @@
    "until": "2026-12-23",
    "lat": 48.144807400000005,
    "lon": 11.6010427,
-   "matchedPlace": "Oberberg Tagesklinik München Bogenhausen"
+   "matchedPlace": "Oberberg Tagesklinik München Bogenhausen",
+   "description": "Der Weihnachtszauberwald in Bogenhausen, der vor dem Cosimawellenbad stattfindet, ist vor allem für seine große Auswahl an Glühwein bekannt.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/weihnachtszauberwald-muenchen-bogenhausen",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Winterhof",
@@ -540,7 +1216,22 @@
    "until": "2026-12-23",
    "lat": 48.1383929,
    "lon": 11.578558200000002,
-   "matchedPlace": "Alter Hof 5"
+   "matchedPlace": "Alter Hof 5",
+   "description": "Weihnachtsmarkt im Alten Hof ab 16. November 2026",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterhof",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Mondscheinexpress",
@@ -552,7 +1243,26 @@
    "until": "2026-12-23",
    "lat": 48.12212388105227,
    "lon": 11.55498401493687,
-   "matchedPlace": "Bahnwärter Thiel"
+   "matchedPlace": "Bahnwärter Thiel",
+   "description": "Der „Mondscheinexpress“ im Bahnwärter Thiel ist nicht zuletzt wegen der Location einen Besuch wert.",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/mondscheinexpress",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/mondscheinexpress",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Pink Christmas",
@@ -564,7 +1274,22 @@
    "until": "2026-12-20",
    "lat": 48.130782,
    "lon": 11.565899,
-   "matchedPlace": "Stephansplatz"
+   "matchedPlace": "Stephansplatz",
+   "description": "Pink Christmas ist Münchens queerer Weihnachtsmarkt, der auf dem Stephansplatz stattfindet.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/pink-christmas",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Perlacher Christkindlmarkt",
@@ -576,7 +1301,22 @@
    "until": "2026-11-29",
    "lat": 48.101226700000005,
    "lon": 11.627820100000001,
-   "matchedPlace": "Blasorchester St. Michael Perlach"
+   "matchedPlace": "Blasorchester St. Michael Perlach",
+   "description": "Christkindlmarkt St. Michael Perlach am 28. und 29.11.2026: mit Nikolaus, Krippenausstellung und Adventssingen mit Segnung der Adventskränze.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/perlacher-christkindlmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Andreasmarkt",
@@ -588,7 +1328,22 @@
    "until": "2026-11-28",
    "lat": 48.092212585923896,
    "lon": 11.484012719575446,
-   "matchedPlace": "Andreaskirche"
+   "matchedPlace": "Andreaskirche",
+   "description": "Der Andreasmarkt findet vor der Andreaskirche in der Zenettistraße statt – mit einem abwechslungsreichen Rahmenprogramm.",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/andreasmarkt",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Himmelswerkstatt",
@@ -600,7 +1355,35 @@
    "until": "2026-12-13",
    "lat": 48.13778423234895,
    "lon": 11.575930950767951,
-   "matchedPlace": "Neues Rathaus"
+   "matchedPlace": "Neues Rathaus",
+   "description": "Christmas craft workshop where children make their own gifts.",
+   "facts": {
+    "audience": "6–12 years",
+    "admission": "Free",
+    "registration": "Advance registration required"
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p",
+     "method": "craft-activity-rule"
+    },
+    "audience": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    },
+    "registration": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Die Weihnachtsmacherei",
@@ -612,7 +1395,26 @@
    "until": "2026-12-19",
    "lat": 48.135267,
    "lon": 11.633515,
-   "matchedPlace": "Berg am Laim"
+   "matchedPlace": "Berg am Laim",
+   "description": "Kommt zum Afterwork-Weihnachtsmarkt in Berg am Laim",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": "Advance registration required"
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/die-weihnachtsmacherei",
+     "selector": "meta[name=\"description\"]"
+    },
+    "registration": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/die-weihnachtsmacherei",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Sternenflotte",
@@ -624,7 +1426,22 @@
    "until": "2026-12-23",
    "lat": 48.11993964260518,
    "lon": 11.556280731100692,
-   "matchedPlace": "Alte Utting"
+   "matchedPlace": "Alte Utting",
+   "description": "In der Adventszeit wird die Alte Utting zum Weihnachtsmarkt",
+   "facts": {
+    "audience": null,
+    "admission": null,
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/sternenflotte",
+     "selector": "meta[name=\"description\"]"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Himmelswerkstatt",
@@ -636,7 +1453,35 @@
    "until": "2026-12-13",
    "lat": 48.13778423234895,
    "lon": 11.575930950767951,
-   "matchedPlace": "Neues Rathaus"
+   "matchedPlace": "Neues Rathaus",
+   "description": "Christmas craft workshop where children make their own gifts.",
+   "facts": {
+    "audience": "6–12 years",
+    "admission": "Free",
+    "registration": "Advance registration required"
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p",
+     "method": "craft-activity-rule"
+    },
+    "audience": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    },
+    "registration": {
+     "url": "https://www.muenchen.de/veranstaltungen/kinder/himmelswerkstatt-christkindlmarkt-2026",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   },
   {
    "name": "Harry-Potter-Weihnachtsmarkt",
@@ -648,7 +1493,27 @@
    "until": "2026-12-06",
    "lat": 48.13616567697906,
    "lon": 11.589921325708945,
-   "matchedPlace": "Praterinsel 4"
+   "matchedPlace": "Praterinsel 4",
+   "description": "Der Harry-Potter-Weihnachtsmarkt kommt 2026 auf die Praterinsel in München. Alle Infos zu Termin, Öffnungszeiten, Aktionen und Eintritt.",
+   "facts": {
+    "audience": null,
+    "admission": "Free",
+    "registration": null
+   },
+   "factSources": {
+    "description": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/harry-potter-weihnachtsmarkt",
+     "selector": "meta[name=\"description\"]"
+    },
+    "admission": {
+     "url": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/harry-potter-weihnachtsmarkt",
+     "selector": "[itemprop=\"description\"], .m-content p"
+    }
+   },
+   "detailsFetchedAt": "2026-11-28T10:08:35.371Z",
+   "extractionMethod": "official-page-rules",
+   "detailsFetchFailed": false
   }
- ]
+ ],
+ "detailsUpdatedAt": "2026-11-28T10:08:37.728Z"
 }

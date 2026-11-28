@@ -1,0 +1,126 @@
+// A small, sourced city collection plus the existing official event snapshot.
+// Selection happens once when sending; the selected souvenirs live with the
+// message, so refreshing never rerolls the surprise. No AI or live fetch here.
+import fs from "node:fs";
+import config from "../config.js";
+import { eventsOn, eventByUrl } from "./eventService.js";
+import { haversineM, passPoint, stateAt } from "../../../shared/tripEngine.js";
+import { souvenirCategory } from "../../../shared/souvenirs.js";
+
+const timeFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" });
+
+function catalogue() {
+  try {
+    const snapshot = JSON.parse(fs.readFileSync(config.SOUVENIRS_FILE, "utf8"));
+    return (snapshot.souvenirs || []).map((s) => ({ ...s, category: souvenirCategory(s.category), reviewedOn: snapshot.reviewedOn }));
+  } catch {
+    return [];
+  }
+}
+
+// Classify only when the publisher hasn't supplied a supported theme. General
+// exhibitions and markets stay Events & Activities; no inference that an event is free.
+export function eventTheme(event) {
+  const category = souvenirCategory(event.category);
+  if (["together", "history", "food", "nature"].includes(category)) return category;
+  const text = `${event.name} ${event.venue}`.toLowerCase();
+  // A Repair Café is a community activity, not a restaurant recommendation.
+  if (/repair|reparatur|recycling|nachhaltig|tausch|secondhand|ehrenamt|freiwillig|benefiz|charity|volunteer|nachbarschaft/.test(text)) return "together";
+  if (/street.?food|food.?festival|kulinar|weinverkost|bierverkost|wine.?tasting|beer.?tasting/.test(text)) return "food";
+  if (/naturführung|naturfuehrung|vogelbeobachtung|botanische führung/.test(text)) return "nature";
+  return "together";
+}
+
+export function eventSouvenir(event) {
+  return {
+    ...event,
+    id: event.id || event.url,
+    kind: "event",
+    category: eventTheme(event),
+    description: event.description || null,
+    sourceLabel: "muenchen.de · Official city portal",
+  };
+}
+
+export function souvenirContent(find) {
+  const entries = catalogue();
+  const byId = find.id && entries.find((item) => item.id === find.id);
+  const byUrl = entries.filter((item) => item.url === find.url);
+  const current = byId || (byUrl.length === 1 ? byUrl[0] : null);
+  const event = !current && eventByUrl(find.url);
+  const updated = current || (event && eventSouvenir(event));
+  const content = { ...find, category: souvenirCategory(find.category) };
+  // Correct old copied prose as well as new messages, without rerolling finds
+  // or changing historical dates, coordinates, source links or discovery stops.
+  for (const field of ["name", "category", "kind", "description", "facts", "factSources", "detailsFetchedAt", "extractionMethod"]) {
+    if (updated && Object.hasOwn(updated, field)) content[field] = updated[field];
+  }
+  if (/^Something to share at .*Your message found this along its journey\./.test(content.description || "")) content.description = null;
+  delete content.invitation;
+  return content;
+}
+
+function shuffled(values, random) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+// Exported separately so category, geography and diversity can be checked
+// using fixed candidates and a deterministic random source.
+export function chooseSouvenirs(candidates, legs, preferences, random = Math.random) {
+  preferences = preferences.map(souvenirCategory);
+  const surprise = preferences.includes("surprise");
+  const near = candidates
+    .map((s) => ({ ...s, category: souvenirCategory(s.category) }))
+    .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && (surprise || preferences.includes(s.category)))
+    .map((souvenir) => {
+      const pass = passPoint(legs, [souvenir.lat, souvenir.lon]);
+      const state = stateAt(legs, pass.t);
+      const stops = legs.flatMap((leg) => leg.stops);
+      const closest = stops.reduce((best, stop) => {
+        const distance = haversineM([stop.lat, stop.lon], [souvenir.lat, souvenir.lon]);
+        return !best || distance < best.distance ? { name: stop.name, distance } : best;
+      }, null);
+      return {
+        souvenir,
+        pass,
+        // A small random variation gives repeated journeys different keepsakes.
+        score: pass.distanceM + random() * 200 - (state.status === "waiting" ? 100 : 0),
+        discovery: { kind: state.status === "waiting" ? "waiting" : "passing", stopName: closest?.name || state.at },
+      };
+    })
+    .filter(({ pass }) => pass.distanceM <= config.FINDS_RADIUS_M)
+    .sort((a, b) => a.score - b.score);
+
+  // Try different themes first. No promise to fill two slots or every theme.
+  const themes = shuffled([...new Set(near.map(({ souvenir }) => souvenir.category))], random);
+  const chosen = [];
+  const add = (candidate) => {
+    if (!candidate || chosen.length >= config.FINDS_MAX) return;
+    if (chosen.some((c) => c.souvenir.venue === candidate.souvenir.venue || c.souvenir.id === candidate.souvenir.id)) return;
+    chosen.push(candidate);
+  };
+  for (const theme of themes) add(near.find((c) => c.souvenir.category === theme));
+  for (const candidate of near) add(candidate);
+  return chosen.sort((a, b) => a.pass.t - b.pass.t).map(({ souvenir, discovery }) => ({ ...souvenir, discovery }));
+}
+
+export function souvenirsAlong(legs, now, preferences, { exclude = [] } = {}) {
+  const today = dayFormat.format(new Date(now));
+  const time = timeFormat.format(new Date(now));
+  const events = eventsOn(now)
+    // Don't recommend an event whose known end time today has already passed.
+    .filter((event) => !event.endTime || event.endTime > time || (event.until && event.until > today))
+    .map(eventSouvenir);
+  const candidates = [...events, ...catalogue()].filter((candidate) => !exclude.some((known) =>
+    (candidate.id && candidate.id === known.id) ||
+    (candidate.url && candidate.url === known.url) ||
+    candidate.name === known.name || candidate.venue === known.venue
+  ));
+  return chooseSouvenirs(candidates, legs, preferences);
+}

@@ -78,4 +78,9 @@ for (const column of ["gps", "home"]) {
   }
 }
 
+// Old messages keep their original event souvenirs and have no preferences.
+if (!db.prepare("PRAGMA table_info(messages)").all().some((column) => column.name === "souvenir_categories")) {
+  db.exec("ALTER TABLE messages ADD COLUMN souvenir_categories TEXT NOT NULL DEFAULT '[]'");
+}
+
 export default db;

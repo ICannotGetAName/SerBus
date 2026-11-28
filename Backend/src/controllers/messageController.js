@@ -7,6 +7,8 @@ import { liveDelay } from "../services/mvgService.js";
 import { keepOption, takeOption } from "../services/optionStore.js";
 import { chase } from "../services/chaseService.js";
 import { findsAlong } from "../services/eventService.js";
+import { souvenirsAlong, souvenirContent } from "../services/souvenirService.js";
+import { validSouvenirPreferences } from "../../../shared/souvenirs.js";
 import {
   stateAt,
   timeline,
@@ -42,7 +44,7 @@ function view(message, viewer, now) {
     // Once picked up it stays picked up, also when the route changes later.
     const passAt = find.collectedAt ?? passPoint(message.legs, [find.lat, find.lon]).t;
     return t >= passAt || state.status === "arrived"
-      ? { ...find, passAt, collected: true }
+      ? { ...souvenirContent(find), passAt, collected: true }
       : { lat: find.lat, lon: find.lon, passAt, collected: false };
   });
   const arrived = state.status === "arrived";
@@ -70,6 +72,7 @@ function view(message, viewer, now) {
     arrived,
     arrivesAt: realTimeFor(message.clock, state.eta),
     finds,
+    souvenirCategories: message.souvenirCategories,
     body: arrived || isSender ? message.body : null,
   };
 }
@@ -88,7 +91,7 @@ function refreshLiveDelay(message, now) {
     .then((delayMin) => {
       if (delayMin == null) return;
       const fresh = Message.findById(message.id);
-      if (!fresh || fresh.legs[index].depDelayMin === delayMin) return;
+      if (!fresh || fresh.reroutes !== message.reroutes || !fresh.legs[index] || fresh.legs[index].depDelayMin === delayMin) return;
       Message.updateLegs(message.id, setLiveDelay(fresh.legs, index, delayMin));
     })
     .catch(() => {});
@@ -170,12 +173,19 @@ export function send(req, res) {
   const body = String(req.body?.body ?? "").trim();
   const demo = req.body?.demo === true;
   const pickUp = req.body?.pickUp === true;
+  const preferences = req.body?.souvenirCategories;
   const now = Date.now();
 
+  if (preferences !== undefined && !validSouvenirPreferences(preferences)) {
+    return res.status(400).json({ message: "Choose at least one souvenir theme, or Surprise us on its own" });
+  }
   if (!body) return res.status(400).json({ message: "Write a message first" });
   if (body.length > 1000) return res.status(400).json({ message: "Message is too long (max 1000 characters)" });
   const option = takeOption(String(req.body?.optionId ?? ""), req.user.id, now);
   if (!option) return res.status(400).json({ message: "Choose a route (the list may be out of date)" });
+  if (!Friendship.exists(req.user.id, option.recipientId)) {
+    return res.status(403).json({ message: "You must be friends to send a message" });
+  }
   if (option.mode === TRANSIT_MODE && !req.user.hasTicket) {
     return res.status(403).json({ message: "Public transport needs a Deutschlandticket" });
   }
@@ -203,7 +213,10 @@ export function send(req, res) {
     demo,
     recorded: option.recorded,
     replyTo,
-    finds: pickUp ? findsAlong(legs, now) : [],
+    // Old clients keep their events-only behaviour; the new route sheet sends
+    // explicit themes. Turning collection off always wins over preferences.
+    finds: !pickUp ? [] : preferences ? souvenirsAlong(legs, now, preferences) : findsAlong(legs, now),
+    souvenirCategories: pickUp ? preferences ?? ["together"] : [],
     target: option.target,
     createdAt: now,
   });

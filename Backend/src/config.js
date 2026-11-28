@@ -12,6 +12,7 @@ const config = Object.freeze({
   FRONTEND_DIST: path.resolve(root, "..", "Frontend", "dist"),
   // Snapshot of today's events in Munich, written by `npm run fetch-events`.
   EVENTS_FILE: process.env.EVENTS_FILE || path.resolve(root, "..", "fixtures", "events_muenchen.json"),
+  SOUVENIRS_FILE: process.env.SOUVENIRS_FILE || path.resolve(root, "..", "fixtures", "souvenirs_munich.json"),
   // A message changes course when its recipient has moved further than this
   // from where it is heading. Messages are checked this often (real time).
   CHASE_MIN_MOVE_M: 200,
@@ -19,7 +20,7 @@ const config = Object.freeze({
   CHASE_CHECK_DEMO_MS: 1500,
   // After a demo message changes course, the rest of its trip takes this long.
   DEMO_REROUTE_SECONDS: Number(process.env.DEMO_REROUTE_SECONDS || 12),
-  // Events one message can carry in total, however often it changes course.
+  // Souvenirs one message can carry in total, however often it changes course.
   FINDS_TOTAL_MAX: 6,
   // How long a list of offered trips can be chosen from.
   OPTION_TTL_MS: 10 * 60000,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import MapView from "./MapView.jsx";
 import IconButton from "./IconButton.jsx";
 import RouteOptions from "./RouteOptions.jsx";
+import SouvenirPicker from "./SouvenirPicker.jsx";
 import { sendMessage, fetchOptions } from "../api/messageApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -14,6 +15,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
   const [note, setNote] = useState("…");
   const [demo, setDemo] = useState(false);
   const [pickUp, setPickUp] = useState(true);
+  const [souvenirCategories, setSouvenirCategories] = useState(["surprise"]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const hasTicket = user.hasTicket;
@@ -52,7 +54,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
     setBusy(true);
     setError("");
     try {
-      const data = await sendMessage({ optionId: selected.id, body, demo, pickUp });
+      const data = await sendMessage({ optionId: selected.id, body, demo, pickUp, souvenirCategories });
       onSent(data.message);
     } catch (err) {
       setError(err.message);
@@ -95,12 +97,7 @@ export default function RouteSheet({ friend, body, onSent, onClose, onProfile })
           <p className="hint">Recorded timetable</p>
         )}
 
-        <label className="check">
-          <input type="checkbox" checked={pickUp} onChange={(e) => setPickUp(e.target.checked)} />
-          <span>
-            <strong>Pick something up on the way</strong>
-          </span>
-        </label>
+        <SouvenirPicker enabled={pickUp} onEnabledChange={setPickUp} value={souvenirCategories} onChange={setSouvenirCategories} disabled={busy} />
         <label className="check">
           <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
           <span>

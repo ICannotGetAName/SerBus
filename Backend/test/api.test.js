@@ -12,7 +12,7 @@ writeFileSync(
   eventsFile,
   JSON.stringify({
     events: [
-      { name: "Market at Marienplatz", venue: "Marienplatz", url: "https://example.org/a", date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1372, lon: 11.5755 },
+      { name: "Market at Marienplatz", venue: "Marienplatz", url: "https://example.org/a", description: "Christmas market with craft stalls.", facts: { audience: null, admission: "Free", registration: null }, date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1372, lon: 11.5755 },
       { name: "Second stall", venue: "Marienplatz", url: "https://example.org/b", date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1373, lon: 11.5756 },
       { name: "Ice rink at Stachus", venue: "Karlsplatz", url: "https://example.org/c", date: today, startTime: "10:30", endTime: "22:00", until: null, lat: 48.1394, lon: 11.5657 },
       { name: "Far away fair", venue: "Pasing", url: "https://example.org/d", date: today, startTime: "10:00", endTime: "18:00", until: null, lat: 48.1499, lon: 11.4614 },
@@ -21,6 +21,12 @@ writeFileSync(
   })
 );
 process.env.EVENTS_FILE = eventsFile;
+const souvenirsFile = join(mkdtempSync(join(tmpdir(), "souvenirs-")), "souvenirs.json");
+writeFileSync(souvenirsFile, JSON.stringify({ reviewedOn: today, souvenirs: [
+  { id: "clock", category: "history", kind: "story", name: "A backwards clock", venue: "Isartor", description: "A local story", invitation: "Find it together", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1337, lon: 11.5828 },
+  { id: "park", category: "nature", kind: "place", name: "A green pause", venue: "Karlsplatz park", description: "A little green corner", url: "https://www.muenchen.de/", sourceLabel: "City portal", lat: 48.1394, lon: 11.5657 },
+] }));
+process.env.SOUVENIRS_FILE = souvenirsFile;
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -244,6 +250,55 @@ test("a message picks up events along its route and reveals them as it passes", 
   assert.ok(arrived.data.message.finds.every((f) => f.collected && f.url));
 });
 
+test("themed souvenirs are saved, stay sealed in transit, and arrive with their sources", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "A little Munich for you", mode: "TRAIN", demo: true, pickUp: true, souvenirCategories: ["history", "nature"] });
+  assert.equal(sent.status, 201);
+  const message = sent.data.message;
+  assert.deepEqual(message.souvenirCategories, ["history", "nature"]);
+  assert.equal(message.finds.length, 2);
+  assert.ok(message.finds.every((s) => !s.collected && !s.name && !s.description && !s.url && !s.category));
+  assert.equal((await call("GET", `/messages/${message.id}`, { as: users.ben })).status, 404);
+
+  await sleep(1200);
+  const delivered = (await call("GET", `/messages/${message.id}`, { as: users.ben })).data.message;
+  assert.equal(delivered.body, "A little Munich for you");
+  assert.deepEqual(new Set(delivered.finds.map((s) => s.category)), new Set(["history", "nature"]));
+  assert.ok(delivered.finds.every((s) => s.collected && s.url && s.sourceLabel && s.description && s.discovery.stopName));
+  const again = (await call("GET", `/messages/${message.id}`, { as: users.anna })).data.message;
+  assert.deepEqual(again.finds.map((s) => s.id), delivered.finds.map((s) => s.id));
+});
+
+test("collection can be switched off and invalid themes are rejected", async () => {
+  const base = { recipientId: users.ben.id, body: "x", mode: "TRAIN" };
+  const disabled = await post(users.anna, { ...base, pickUp: false, souvenirCategories: ["history"] });
+  assert.deepEqual(disabled.data.message.finds, []);
+  assert.deepEqual(disabled.data.message.souvenirCategories, []);
+  const noMatches = await post(users.anna, { ...base, pickUp: true, souvenirCategories: ["food"] });
+  assert.deepEqual(noMatches.data.message.finds, []);
+  for (const preferences of [[], ["unknown"], ["surprise", "history"], "history"]) {
+    const invalid = await post(users.anna, { ...base, pickUp: true, souvenirCategories: preferences });
+    assert.equal(invalid.status, 400);
+  }
+});
+
+test("stored souvenirs receive factual presentation updates without changing their itinerary or discovery", async () => {
+  const { default: Message } = await import("../src/models/Message.js");
+  const { fixedSpeedLeg, REAL_CLOCK } = await import("../../shared/tripEngine.js");
+  const discovery = { kind: "passing", stopName: "Marienplatz" };
+  const saved = Message.create({ senderId: users.anna.id, recipientId: users.ben.id, body: "An existing message", mode: "WALK", originName: HBF.name, destName: OST.name,
+    legs: [fixedSpeedLeg({ kind: "WALK", from: HBF, to: OST, startMs: Date.now() - 7200000 })], clock: REAL_CLOCK,
+    finds: [{ name: "Market at Marienplatz", url: "https://example.org/a", venue: "Marienplatz", lat: 48.1372, lon: 11.5755, description: "Something to share at Marienplatz. Your message found this along its journey.", invitation: "Could this be your next little plan together?", discovery }],
+  });
+  const delivered = (await call("GET", `/messages/${saved.id}`, { as: users.ben })).data.message;
+  assert.equal(delivered.finds[0].description, "Christmas market with craft stalls.");
+  assert.equal(delivered.finds[0].facts.admission, "Free");
+  assert.equal(delivered.finds[0].invitation, undefined);
+  assert.deepEqual(delivered.finds[0].discovery, discovery);
+  assert.equal(delivered.finds[0].lat, saved.finds[0].lat);
+  assert.equal(delivered.finds[0].url, saved.finds[0].url);
+  assert.deepEqual(delivered.legs, saved.legs);
+});
+
 test("a message travels from the sender's place to the recipient's place", async () => {
   const body = { recipientId: users.ben.id, body: "x", mode: "WALK" };
   const sent = await post(users.anna, body);
@@ -351,8 +406,12 @@ test("a request can be withdrawn and a friendship ended", async () => {
   await call("POST", "/friends", { as: dora, body: { username: "anna" } });
   await call("POST", `/friends/requests/${dora.id}`, { as: users.anna, body: { accept: true } });
   assert.ok((await call("GET", "/friends", { as: dora })).data.friends.some((u) => u.username === "anna"));
+  await call("PATCH", "/users/me", { as: dora, body: { home: OST } });
+  const offered = await call("GET", `/messages/options?recipientId=${dora.id}`, { as: users.anna });
+  const option = offered.data.options.find((o) => o.mode === "WALK");
   assert.equal((await call("DELETE", `/friends/${dora.id}`, { as: users.anna })).data.status, "removed");
   assert.ok(!(await call("GET", "/friends", { as: dora })).data.friends.some((u) => u.username === "anna"));
   assert.equal((await call("GET", `/messages/options?recipientId=${dora.id}`, { as: users.anna })).status, 403);
+  assert.equal((await call("POST", "/messages", { as: users.anna, body: { optionId: option.id, body: "An old route offer" } })).status, 403);
   assert.equal((await call("DELETE", `/friends/${dora.id}`, { as: users.anna })).status, 404);
 });

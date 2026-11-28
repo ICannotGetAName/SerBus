@@ -434,94 +434,6 @@ export function stateAt(legs, t) {
   return { ...common, status: "arrived", legIndex: legs.length - 1, lat: last.to.lat, lon: last.to.lon, at: last.to.name, nextStop: null, label: last.label, kind: last.kind };
 }
 
-// ---------- changing course on the way ----------
-
-// Index of the next stop a transit leg reaches after time t.
-function nextStopIndex(leg, dep, base, t) {
-  const span = leg.plannedArr - leg.plannedDep;
-  for (let k = 1; k < leg.stops.length; k++) {
-    const sf = span > 0 ? (leg.stops[k].planned - leg.plannedDep) / span : 1;
-    const stopFraction = k === leg.stops.length - 1 ? 1 : Math.min(Math.max(sf, 0), 1);
-    if (wallTimeForMoving(leg, dep, stopFraction * base) > t) return k;
-  }
-  return leg.stops.length - 1;
-}
-
-// Where and when a trip that is under way can leave its planned route.
-// On a vehicle that is the next stop (a message cannot jump off a moving
-// train); on foot, by bike or by car it is right where it is now; while
-// waiting for a vehicle it is the place it is waiting at.
-// Returns { kept, from, at }: the part of the trip that still happens, the
-// place the new route starts from, and the time it starts. Null once arrived.
-// Up to that moment the kept legs are in the same place as the original trip.
-export function divertAt(legs, t) {
-  const tl = timeline(legs);
-  if (t >= tl[tl.length - 1].arr) return null;
-  const i = legs.findIndex((_, index) => t < tl[index].arr);
-  const leg = legs[i];
-  const { dep, base } = tl[i];
-  const before = legs.slice(0, i);
-  const here = (p, name) => ({ name: name ?? p.name, lat: p.lat, lon: p.lon, id: p.id ?? null });
-
-  // Not on this leg yet: forget it and everything after it.
-  if (t < dep) return { kept: before, from: here(leg.from), at: t };
-
-  if (leg.transit) {
-    const k = nextStopIndex(leg, dep, base, t);
-    if (k === leg.stops.length - 1) return { kept: legs.slice(0, i + 1), from: here(leg.to), at: tl[i].arr };
-    const stop = leg.stops[k];
-    // Cut the path where it passes this stop, looking for each stop in order.
-    let index = 0;
-    for (let s = 1; s <= k; s++) {
-      let best = index;
-      let bestM = Infinity;
-      for (let n = index; n < leg.path.length; n++) {
-        const d = haversineM(leg.path[n], [leg.stops[s].lat, leg.stops[s].lon]);
-        if (d < bestM) {
-          bestM = d;
-          best = n;
-        }
-      }
-      index = best;
-    }
-    const span = leg.plannedArr - leg.plannedDep;
-    const sf = span > 0 ? (stop.planned - leg.plannedDep) / span : 1;
-    const cut = {
-      ...leg,
-      to: here(stop),
-      plannedArr: stop.planned,
-      // Keeps the vehicle at this stop at the same moment as on the full leg.
-      arrDelayMin: leg.depDelayMin + sf * (leg.arrDelayMin - leg.depDelayMin),
-      path: index >= 1 ? leg.path.slice(0, index + 1) : [leg.path[0], [stop.lat, stop.lon]],
-      stops: leg.stops.slice(0, k + 1),
-    };
-    const kept = [...before, cut];
-    return { kept, from: here(stop), at: timeline(kept)[i].arr };
-  }
-
-  // Walking, cycling, driving: stop the leg right here.
-  const timeFraction = Math.min(movingTime(leg, dep, t) / base, 1);
-  const pathFraction = timeToPathFraction(leg, timeFraction);
-  const cum = cumulative(leg.path);
-  const target = pathFraction * cum[cum.length - 1];
-  const point = pointAlong(leg.path, pathFraction);
-  const path = leg.path.filter((_, n) => cum[n] < target);
-  path.push(point);
-  if (path.length < 2) path.unshift(leg.path[0]);
-  const spot = { name: "On the way", lat: point[0], lon: point[1], id: null };
-  const plannedArr = leg.plannedDep + timeFraction * (leg.plannedArr - leg.plannedDep);
-  const cut = {
-    ...leg,
-    to: spot,
-    plannedArr,
-    arrDelayMin: leg.depDelayMin,
-    path,
-    stops: [leg.stops[0], { ...spot, planned: plannedArr }],
-    distanceM: target,
-  };
-  return { kept: [...before, cut], from: spot, at: t };
-}
-
 // The moment the trip passes closest to a point, and how close it gets.
 // Found by sampling the trip; good to a few seconds on a city trip.
 export function passPoint(legs, point, samples = 240) {
@@ -536,6 +448,74 @@ export function passPoint(legs, point, samples = 240) {
     if (distanceM < best.distanceM) best = { t, distanceM };
   }
   return best;
+}
+
+// Keep the travelled part of a leg, ending at a stop or the current position.
+function cutLeg(leg, timing, at, to, planned) {
+  const moving = movingTime(leg, timing.dep, at);
+  const fraction = timeToPathFraction(leg, Math.min(moving / timing.base, 1));
+  const distances = cumulative(leg.path);
+  const endDistance = distances[distances.length - 1] * fraction;
+  const path = leg.path.filter((_, i) => distances[i] < endDistance);
+  path.push([to.lat, to.lon]);
+  if (path.length < 2) path.unshift([leg.from.lat, leg.from.lon]);
+  const holds = leg.holds
+    .filter((hold) => hold.start < at)
+    .map((hold) => ({ ...hold, durationMs: Math.min(hold.durationMs, at - hold.start) }));
+  const held = holds.reduce((sum, hold) => sum + hold.durationMs, 0);
+  return {
+    ...leg,
+    to,
+    plannedArr: planned,
+    arrDelayMin: (at - planned - held) / MIN,
+    holds,
+    path,
+    stops: [...leg.stops.filter((stop) => stop.planned < planned), { ...to, planned }],
+  };
+}
+
+// Where a message can leave its old route. Public transport continues to the
+// next stop; walking, cycling and driving can turn at their current position.
+// Completed legs stay in the itinerary so past positions and souvenirs survive.
+export function divertAt(legs, t) {
+  if (legs.length === 0) return null;
+  const state = stateAt(legs, t);
+  if (state.status === "arrived") return null;
+  const index = state.legIndex;
+  const leg = legs[index];
+  const times = timeline(legs);
+  const timing = times[index];
+  const kept = legs.slice(0, index);
+  if (state.status === "waiting") {
+    if (index > 0 && t > times[index - 1].arr) {
+      // Preserve the time already spent waiting before starting the new route.
+      const wait = fixedSpeedLeg({ kind: "WALK", from: leg.from, to: leg.from, distanceM: 0, startMs: times[index - 1].arr });
+      wait.label = "Wait";
+      wait.plannedArr = Math.max(t, wait.plannedDep + 1000);
+      wait.stops[1].planned = wait.plannedArr;
+      kept.push(wait);
+    }
+    return { kept, from: leg.from, at: kept.length ? arrivalTime(kept) : t };
+  }
+  if (leg.transit) {
+    const span = leg.plannedArr - leg.plannedDep;
+    for (const stop of leg.stops.slice(1)) {
+      const fraction = span > 0 ? (stop.planned - leg.plannedDep) / span : 1;
+      const at = wallTimeForMoving(leg, timing.dep, fraction * timing.base);
+      if (at < t) continue;
+      const from = { name: stop.name, lat: stop.lat, lon: stop.lon, id: stop.id || null };
+      kept.push(stop === leg.stops.at(-1) ? leg : cutLeg(leg, timing, at, from, stop.planned));
+      return { kept, from, at };
+    }
+  }
+  const from = { name: `Near ${state.at}`, lat: state.lat, lon: state.lon, id: null };
+  // There is no travelled segment to retain at the exact departure instant.
+  if (t > timing.dep) {
+    const fraction = Math.min(movingTime(leg, timing.dep, t) / timing.base, 1);
+    const planned = leg.plannedDep + fraction * (leg.plannedArr - leg.plannedDep);
+    kept.push(cutLeg(leg, timing, t, from, planned));
+  }
+  return { kept, from, at: t };
 }
 
 // ---------- delays ----------
@@ -587,12 +567,9 @@ export function demoClock(legs, realNow, demoSeconds = 15) {
   return { r0: realNow, v0, scale: (end - v0) / (demoSeconds * 1000) };
 }
 
-// A demo clock for a trip that is already under way (for example after it
-// changed course): trip time carries on from `t` without a jump, and what is
-// left of the trip takes `demoSeconds` of real time.
-export function demoClockFrom(legs, t, realNow, demoSeconds = 15) {
-  const end = arrivalTime(legs);
-  return { r0: realNow, v0: t, scale: Math.max(end - t, 1000) / (demoSeconds * 1000) };
+// Speed up the remaining trip while keeping its current virtual time intact.
+export function demoClockFrom(legs, t, realNow, demoSeconds = 12) {
+  return { r0: realNow, v0: t, scale: Math.max(arrivalTime(legs) - t, 1) / (demoSeconds * 1000) };
 }
 
 export function tripTime(clock, realNow) {

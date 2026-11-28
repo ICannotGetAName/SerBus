@@ -4,8 +4,10 @@
 // Run on the day of a demo: `npm run fetch-events`.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import config from "./config.js";
 import { getJson } from "./services/http.js";
+import { enrichEvents } from "./services/eventDetails.js";
 
 const PAGE = "https://www.muenchen.de/veranstaltungen/event/heute";
 const SITE = "https://www.muenchen.de";
@@ -76,6 +78,14 @@ export function matchVenue(venue, results) {
 }
 
 async function main() {
+  if (process.argv.includes("--enrich-only")) {
+    const snapshot = JSON.parse(fs.readFileSync(config.EVENTS_FILE, "utf8"));
+    snapshot.events = await enrichEvents(snapshot.events || []);
+    snapshot.detailsUpdatedAt = new Date().toISOString();
+    fs.writeFileSync(config.EVENTS_FILE, JSON.stringify(snapshot, null, 1) + "\n");
+    console.log(`Updated official event details: ${snapshot.events.filter((e) => e.description).length}/${snapshot.events.length} descriptions. Saved to ${config.EVENTS_FILE}`);
+    return;
+  }
   const res = await fetch(PAGE, {
     headers: { "User-Agent": config.HTTP_USER_AGENT },
     signal: AbortSignal.timeout(20000),
@@ -96,7 +106,7 @@ async function main() {
     await sleep(200);
   }
 
-  const located = events.filter((e) => coords.has(e.venue)).map((e) => ({ ...e, ...coords.get(e.venue) }));
+  const located = await enrichEvents(events.filter((e) => coords.has(e.venue)).map((e) => ({ ...e, ...coords.get(e.venue) })));
   const file = path.join(config.FIXTURES_DIR, "events_muenchen.json");
   fs.writeFileSync(
     file,
@@ -105,7 +115,7 @@ async function main() {
   console.log(`${events.length} events found, ${located.length} with coordinates (${coords.size} venues). Saved to ${file}`);
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
     console.error(err.message);
     process.exit(1);

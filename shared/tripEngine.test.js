@@ -36,6 +36,61 @@ const u5 = () => legsFromMvgRoute(routes[1]); // single U5 leg, no delay
 const HBF = { name: "Hbf", lat: 48.1402, lon: 11.561 };
 const MARIENPLATZ = { name: "Marienplatz", lat: 48.1372, lon: 11.5755 };
 
+test("a walking diversion keeps the travelled path and turns from the current position", () => {
+  const leg = fixedSpeedLeg({ kind: "WALK", from: HBF, to: MARIENPLATZ, distanceM: 1000, startMs: 1000 });
+  const t = (leg.plannedDep + leg.plannedArr) / 2;
+  const original = stateAt([leg], t);
+  const plan = divertAt([leg], t);
+  assert.equal(plan.at, t);
+  assert.ok(haversineM([plan.from.lat, plan.from.lon], [original.lat, original.lon]) < 1);
+  assert.equal(arrivalTime(plan.kept), t);
+  const onward = fixedSpeedLeg({ kind: "WALK", from: plan.from, to: { ...MARIENPLATZ, lat: 48.15 }, startMs: plan.at });
+  const next = [...plan.kept, onward];
+  for (const when of [leg.plannedDep, t / 2, t]) {
+    const before = stateAt([leg], when);
+    const after = stateAt(next, when);
+    assert.ok(haversineM([before.lat, before.lon], [after.lat, after.lon]) < 1);
+  }
+  assert.equal(divertAt([leg], leg.plannedArr), null);
+});
+
+test("a transit diversion waits for the next stop and respects a hold", () => {
+  const original = u5();
+  const t = original[0].plannedDep + 1000;
+  const delayed = addDelay(original, t, 2);
+  const plan = divertAt(delayed, t + 30000);
+  const stop = original[0].stops[1];
+  assert.equal(plan.from.name, stop.name);
+  assert.equal(plan.at, stop.planned + 2 * MIN);
+  assert.equal(arrivalTime(plan.kept), plan.at);
+  assert.equal(stateAt(plan.kept, t + 30000).status, "held");
+  const oldPosition = stateAt(delayed, t + 30000);
+  const keptPosition = stateAt(plan.kept, t + 30000);
+  assert.ok(haversineM([oldPosition.lat, oldPosition.lon], [keptPosition.lat, keptPosition.lon]) < 150);
+  assert.equal(delayed[0].to.name, original[0].to.name);
+});
+
+test("a diversion during a transfer preserves elapsed waiting time", () => {
+  const first = fixedSpeedLeg({ kind: "WALK", from: HBF, to: MARIENPLATZ, distanceM: 100, startMs: 1000 });
+  const second = { ...first, transit: true, plannedDep: first.plannedArr + 5 * MIN, plannedArr: first.plannedArr + 10 * MIN,
+    from: MARIENPLATZ, to: HBF, path: [[MARIENPLATZ.lat, MARIENPLATZ.lon], [HBF.lat, HBF.lon]] };
+  const t = first.plannedArr + MIN;
+  const plan = divertAt([first, second], t);
+  assert.equal(plan.at, t);
+  assert.equal(plan.from.name, MARIENPLATZ.name);
+  assert.equal(arrivalTime(plan.kept), t);
+  const onward = fixedSpeedLeg({ kind: "WALK", from: plan.from, to: HBF, startMs: t });
+  assert.equal(timeline([...plan.kept, onward]).at(-1).dep, t);
+});
+
+test("rebasing a demo clock preserves current time and speeds up the remaining trip", () => {
+  const legs = u5();
+  const t = legs[0].plannedDep + MIN;
+  const clock = demoClockFrom(legs, t, 1000000, 12);
+  assert.equal(tripTime(clock, 1000000), t);
+  assert.ok(Math.abs(realTimeFor(clock, arrivalTime(legs)) - 1012000) < 1);
+});
+
 test("decodePolyline decodes the documented example", () => {
   const points = decodePolyline("_p~iF~ps|U_ulLnnqC_mqNvxq`@");
   assert.deepEqual(points, [
@@ -279,7 +334,8 @@ test("a trip on foot changes course right where it is, and a waiting one where i
   assert.equal(at, t);
   assert.ok(haversineM([before.lat, before.lon], [from.lat, from.lon]) < 2);
   assert.equal(arrivalTime(kept), t);
-  assert.ok(Math.abs(kept[0].distanceM - 1000 * (4 / 12)) < 60);
+  // A third of the walk is done: 4 of its 12 minutes.
+  assert.ok(Math.abs(pathLengthM(kept[0].path) / pathLengthM(walk.path) - 4 / 12) < 0.02);
 
   // Walk, then S2: while still walking the train is dropped altogether.
   const legs = s2();
