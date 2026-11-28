@@ -107,7 +107,7 @@ def main():
             narration = page.evaluate("NARRATION")
 
             audio = None
-            if not args.no_voice:
+            if not args.no_voice and narration:
                 voice = pick_voice(args.voice)
                 if voice:
                     print(f"voice: {voice}")

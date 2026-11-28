@@ -49,19 +49,16 @@ body.record #fit { width: 1920px; height: 1080px; }
 .scene { position: absolute; inset: 0; }
 
 /* ---------- opening: the platform ---------- */
-#s-open { background: var(--wall); overflow: hidden; }
-.tag { position: absolute; padding: 10px 22px 12px; background: var(--yellow); color: var(--ink); font: 700 40px/1.05 var(--sign); box-shadow: 6px 6px 0 rgba(21, 24, 28, 0.85); border: 3px solid var(--ink); }
-.tag small { display: block; font: 600 22px var(--text); color: #5b4a00; margin-bottom: 2px; }
 
 /* ---------- product: the name ---------- */
 #s-prod { background: var(--blue); color: #fff; overflow: hidden; }
+#s-open { background: var(--wall); overflow: hidden; }
+.tag { position: absolute; padding: 10px 22px 12px; background: var(--yellow); color: var(--ink); font: 700 40px/1.05 var(--sign); box-shadow: 6px 6px 0 rgba(21, 24, 28, 0.85); border: 3px solid var(--ink); }
+.tag small { display: block; font: 600 22px var(--text); color: #5b4a00; margin-bottom: 2px; }
 #word { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font: 700 320px/1 var(--sign); letter-spacing: -0.01em; white-space: nowrap; }
 #word .slot { position: relative; display: inline-block; }
 #word #lb { position: absolute; left: 0; top: 0; color: var(--yellow); }
 #bus { position: absolute; top: 450px; }
-#pun { position: absolute; left: 0; right: 0; top: 485px; text-align: center; font: 600 46px var(--sign); color: #cfe3f5; }
-#pun b { color: #fff; }
-#pun em { font-style: normal; color: var(--yellow); }
 .tagl { position: absolute; left: 0; right: 0; text-align: center; font: 600 60px/1.1 var(--sign); }
 
 /* ---------- who is holding the phone ---------- */
@@ -316,15 +313,12 @@ body.record #fit { width: 1920px; height: 1080px; }
 
 /* ---------- ending: the smiling city ---------- */
 #s-map { background: #eef1ec; overflow: hidden; }
-#slogan { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); width: 1240px; padding: 46px 60px 52px; background: var(--card); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 12px 12px 0 var(--ink); text-align: center; }
-#slogan p { font: 700 104px/1 var(--sign); letter-spacing: -0.01em; }
-#slogan p + p { margin-top: 16px; color: var(--blue); }
 #s-end { background: var(--blue); color: #fff; overflow: hidden; }
 #logo { position: absolute; left: 150px; top: 200px; font: 700 300px/0.9 var(--sign); letter-spacing: -0.02em; white-space: nowrap; }
-#servus { position: absolute; left: 158px; top: 500px; font: 700 150px/0.95 var(--sign); color: var(--yellow); }
-#late-pill { position: absolute; left: 158px; top: 330px; display: flex; align-items: center; gap: 18px; padding: 14px 26px; border-radius: 12px; background: #0b0d10; color: var(--amber); font: 700 56px var(--sign); }
-#late-pill .dl { color: #ff5b4d; }
-#credit { position: absolute; left: 158px; bottom: 120px; font: 500 28px var(--text); }
+#logo .slot { position: relative; display: inline-block; }
+#logo #eb, #word #lv { display: inline-block; }
+#logo #ev { position: absolute; left: 0; top: 0; color: var(--yellow); }
+#bus2 { position: absolute; left: 0; top: 480px; }
 
 /* ---------- the envelope character ---------- */
 #mascot { position: absolute; left: 0; top: 0; width: 240px; height: 200px; transform-origin: 120px 110px; z-index: 35; }
@@ -345,9 +339,9 @@ body.record #controls { display: none; }
 @media (prefers-reduced-motion: reduce) { #controls button { transition: none; } }
 
 /* ---------- the 3D city on the right, Choose to Arrive (after serbus-film.html) ---------- */
-#city3d { position: absolute; left: 1090px; top: 0; width: 830px; height: 1080px; pointer-events: none; }
+#city3d { position: absolute; left: 760px; top: 0; width: 1160px; height: 1080px; pointer-events: none; }
 #c3d { position: absolute; inset: 0; width: 100%; height: 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 170px), linear-gradient(180deg, transparent 0, transparent 300px, #000 480px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 420px), linear-gradient(180deg, transparent 0, transparent 240px, #000 450px);
   -webkit-mask-composite: source-in; mask-composite: intersect; }
 .hud3d { position: absolute; inset: 0; font-family: Inter, var(--a-sans); }
 .hud3d > * { position: absolute; left: 0; top: 0; visibility: hidden; transform-origin: 50% 100%; }
@@ -393,8 +387,8 @@ window.makeCity3D = function makeCity3D(root, cfg) {
   "use strict";
   const D = window.CITY, NORTH = window.CITY_NORTH, DATA = window.CITY3D_DATA;
   if (!window.THREE || !D || !DATA) throw new Error("the 3D city files did not load");
-  const W = 830, H = 1080, LEFT = 1090;       // the canvas, in stage pixels
-  const AX = 0.56, AY = 0.62;                  // where the camera's subject sits in it, below the titles
+  const W = 1160, H = 1080, LEFT = 760;       // the canvas, in stage pixels
+  const AX = 0.6852, AY = 0.62;                // where the camera's subject sits in it, below the titles
   const FW = 2 * Math.max(AX, 1 - AX) * W, FH = 2 * Math.max(AY, 1 - AY) * H;
   const canvas = root.querySelector("canvas"), hud = root.querySelector(".hud3d");
 
@@ -1029,10 +1023,11 @@ window.makeCity3D = function makeCity3D(root, cfg) {
     { from: 81.6, rig: (t) => { const p = messageAt(t), look = p.clone().lerp(CORR_MID, 0.55); return { pos: look.clone().add(V(-1250, 2700, 1500)), look, fov: 42 }; } },
     // Closer again, from the other side, the Siegestor ahead.
     { from: 96.4, rig: (t) => { const p = messageAt(t), d = rideDir(t); return { pos: p.clone().addScaledVector(d, -300).addScaledVector(side(d), 220).add(V(0, 270, 0)), look: p.clone().addScaledVector(d, 30), fov: 40 }; } },
-    // Ben moves: the letter, Münchner Freiheit and the Chinese Tower in one view.
-    { from: 107.6, rig: (t) => {
-      const p = messageAt(t), look = p.clone().multiplyScalar(0.3).addScaledVector(MF3, 0.36).addScaledVector(towerP, 0.34);
-      return { pos: look.clone().add(V(-640, 1650, 980)), look, fov: 42 };
+    // Ben moves: the letter, Münchner Freiheit and the Chinese Tower in one still view from the
+    // south, far enough back that where he was and where he goes are both well inside it.
+    { from: 107.6, rig: () => {
+      const look = V((MF3.x + towerP.x) / 2 + 70, 0, (MF3.z + towerP.z) / 2 - 100);
+      return { pos: look.clone().add(V(-300, 2350, 1400)), look, fov: 42 };
     } },
     // Out at Giselastraße and on foot through the park, the tower ahead.
     { from: 112.4, rig: (t) => { const p = messageAt(t), d = walkDir(t), k = smooth(ramp(t, 113, 117)); return { pos: p.clone().addScaledVector(d, -lerp(200, 170, k)).addScaledVector(side(d), -40).add(V(0, lerp(190, 150, k), 0)), look: p, fov: 42 }; } },
@@ -1207,7 +1202,7 @@ window.makeCity3D = function makeCity3D(root, cfg) {
     fade(walkPlan, 0.9 * plan);
     drawUpTo(walkDone, walkS(t));
     fade(walkDone, t > WALK0 ? plan : 0);
-    stick(tagFoot, (() => { const p = walk.at(walk.len * 0.42); return V(p[0], 1, p[1]); })(), window1(t, 112.3, 115.6, 0.4), -6);
+    stick(tagFoot, (() => { const p = walk.at(walk.len * 0.42); return V(p[0], 1, p[1]); })(), window1(t, 111.75, 115.6, 0.3), -6);
     fade(wayDone, 0.9 * smooth(ramp(t, 126.8, 128.4)));
     fade(wayWalk, 0.9 * smooth(ramp(t, 128.4, 130)));
 
@@ -1273,7 +1268,25 @@ window.makeCity3D = function makeCity3D(root, cfg) {
 <script>
 (() => {
 "use strict";
-const DURATION = 182;
+// Every time in this file is on the film's own clock. Playback runs it at a different pace in a
+// few stretches, [from, to, pace]: pace 0 skips the stretch, 1.7 plays it 1.7 times slower.
+//   13 to 17       the platform, between the last sigh and Anna's phone lighting up
+//   107.6 to 120.4 the message follows Ben: slower, so the change of course and the walk can be followed;
+//                  slowest of all (111.6 to 112.4) while the new way on foot is drawn and named
+//   172.6 to 175.6 the still seconds after the last smile has landed on the network map
+//   176.4 to 177.3 the empty end card, before the logo is pushed in
+const PACE = [[13.0, 17.0, 0], [107.6, 111.6, 1.7], [111.6, 112.4, 5], [112.4, 120.4, 1.7], [172.6, 175.6, 0], [176.4, 177.3, 0]];
+function filmTime(T) {
+  let t = 0, left = T;
+  for (const [a, b, pace] of PACE) {
+    if (left <= a - t) return t + left;
+    left -= a - t;
+    if (pace > 0) { if (left < (b - a) * pace) return a + left / pace; left -= (b - a) * pace; }
+    t = b;
+  }
+  return t + left;
+}
+const DURATION = 183 + PACE.reduce((sum, [a, b, pace]) => sum + (b - a) * (pace - 1), 0);
 const RECORD = new URLSearchParams(location.search).has("record");
 if (RECORD) document.body.classList.add("record");
 
@@ -1288,31 +1301,31 @@ const NARRATION = [
   [4.3, "Und Schienenersatzverkehr.", "de", "And rail replacement buses."],
   [6.8, "Every day, thousands of us stand on a platform, staring at a plus five."],
   [12.6, "We can't fix the S-Bahn. We're a hackathon team, not a miracle."],
-  [17.6, "But we can make the wait put a smile on your face."],
-  [22.4, "Meet Serbus. That's Servus, plus Bus."],
+  [17.6, "But we can make the journey something to look forward to."],
+  [22.4, "Meet Serbus."],
   [26.2, "A messenger where your messages ride Munich's real public transport."],
-  [30.6, "When the train arrives, your message arrives. Not a second earlier."],
+  [30.6, "Each one travels the way between you, and brings back a surprise."],
   [35.6, "Anna wants Ben to come to the Christmas market tonight. She writes, and picks how her message travels."],
-  [43.8, "Every route shows how much CO2 it saves compared with driving. Once the message arrives, it counts toward her profile."],
+  [43.8, "Every option shows the CO2 it saves compared with driving. Greener rides add up on her profile."],
   [52.8, "She sends it. Ben only sees that something is in transit. Not how, and not when."],
   [60.6, "That's the point. Slow is a feature. Waiting turns into looking forward."],
-  [68.8, "The message follows live MVG data. If the U-Bahn is late, so is your message."],
-  [77.6, "Finally, someone else can blame the MVG."],
-  [85.6, "And the route itself is a discovery. Anything near the way can be picked up: events, history, food, a green corner."],
-  [96.6, "Anna sees every find on her map the moment it happens, with a photo and a link to the source."],
+  [68.8, "The message follows live MVG data, so it moves exactly like the real train does."],
+  [77.6, "When the train waits, the message waits with it."],
+  [85.6, "This is the heart of it. On the way between Anna and Ben, the message picks up what's on today: events, history, food, a green corner."],
+  [96.6, "Anna watches each find appear on her map: real places from the city's own data, with a photo and a link."],
   [108.2, "The message goes to Ben, not to an address. When Ben moves, it changes course at the next stop and follows him."],
-  [121.2, "Only now does Ben get it: the message, the way it travelled, and everything it found, linked to the official pages."],
-  [129.6, "One smile, delivered. And his answer takes the scenic route, too."],
+  [114.0, "It gets off at Giselastraße and walks the last stretch through the English Garden, with one more find on the way."],
+  [121.2, "Only now does Ben get it: the message, and three surprises from the way between them. Places they can go together."],
+  [129.6, "The message made the trip. So can they. Ben's answer is on its way."],
   [135.8, "Under the hood, it's all real Munich data."],
   [139.4, "MVG for routes and live delays. muenchen dot de for today's events. OpenStreetMap for the paths in between."],
   [146.4, "One shared trip engine moves every message, second by second."],
   [150.8, "And the line keeps growing: more of Munich's open data, so there's more to discover on every route."],
   [157.6, "And your Deutschlandticket, so your message can ride anything."],
   [161.8, "Every message that arrives leaves a smile somewhere in Munich."],
-  [166.2, "And every green ride makes its sender a little bit of a city hero."],
-  [171.4, "So, be a city hero. Put a smile on Munich's face."],
+  [166.2, "Friends meet up, the city's events get found, and the ride becomes part of the fun."],
   [176.2, "Serbus…"],
-  [178.6, "Servus!"],
+  [180.0, "Servus!"],
 ];
 window.NARR_DUR = NARRATION.map(([, s]) => s.split(/\s+/).length / 2.7 + (s.length > 18 && s.split(/\s+/).length < 3 ? 0.8 : 0));
 
@@ -1322,17 +1335,15 @@ const BUBBLES = [
   [36.0, 40.6, "Hi, I'm the message. I'll take it from here."],
   [48.4, 52.2, "A cape? For me?"],
   [55.0, 60.2, "Shh. Don't tell Ben."],
-  [70.2, 74.8, "Stellwerksstörung. Classic."],
-  [80.4, 85.0, "I'm not late. I'm authentically Munich."],
+  [70.2, 74.8, "A little pause. Still coming!"],
+  [80.4, 85.0, "Good things take a few stops."],
   [87.4, 91.4, "Ooh, the Hofgarten!"],
-  [100.8, 105.6, "Two souvenirs. I'm basically a tourist now."],
+  [100.8, 105.6, "Two little surprises for Ben!"],
   [109.0, 113.4, "Ben! Wait up!"],
-  [117.8, 120.8, "Souvenir number three!"],
+  [117.8, 120.8, "Surprise number three!"],
   [122.4, 125.8, "Special delivery!"],
   [153.9, 156.9, "More to discover? Ooh."],
   [157.6, 161.0, "Unlimited rides? Yes please."],
-  [164.2, 168.8, "Look at all those faces."],
-  [177.9, 181.6, "Sorry. I took the S8."],
 ];
 
 // ---------------- helpers ----------------
@@ -1389,6 +1400,8 @@ const face = (name, size = 41) => {
 const TRAM = `<svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true"><path d="M12 5.5 16 1.5l4 4M11 1.5h10" fill="none" stroke="#3d4a5c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="1" y="5.5" width="32" height="11" rx="3.5" fill="#2459b3"/><path d="M4 8h5.5v4H4Zm7.5 0H17v4h-5.5Zm7.5 0h5.5v4H19Zm7.5 0H30q1 0 1 1v3h-4.5Z" fill="#eaf2fb"/><rect x="1" y="13.3" width="32" height="1.2" fill="#f4e7cd"/><circle cx="8.5" cy="17.3" r="2" fill="#1b2f4d"/><circle cx="25.5" cy="17.3" r="2" fill="#1b2f4d"/></svg>`;
 const ENVELOPE = `<svg width="47" height="42" viewBox="0 0 47 42" aria-hidden="true"><circle cx="23" cy="36" r="5.5" fill="#225cb0" opacity=".32"/><g transform="rotate(-6 23 17)" stroke-linejoin="round"><path d="m18 28 5 8 5-8" fill="white" stroke="#74859a"/><rect x="2" y="3" width="42" height="26" rx="4.5" fill="white" stroke="#657789" stroke-width="1.4"/><path d="m4 27 14-12m23 12L28 15" fill="none" stroke="#c4cfd8"/><path d="m3 6 18 13q2 1.6 4 0L43 6" fill="white" stroke="#4c6176" stroke-width="1.6"/></g></svg>`;
 const STATUS_ICONS = `<svg width="47" height="12" viewBox="0 0 47 12" aria-hidden="true"><path d="M0 11V8h3v3h1V6h3v5h1V3h3v8h1V1h3v10z" fill="currentColor"/><path d="M18 3Q23-1 28 3m-9 2q4-3 8 0m-6 2q2-2 4 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="23" cy="9" r="1"/><rect x="31" y="2" width="13" height="8" rx="2" fill="none" stroke="currentColor"/><rect x="33" y="4" width="9" height="4" rx="1"/><path d="M46 4v4" stroke="currentColor"/></svg>`;
+
+// ---------------- the opening platform ----------------
 
 // ---------------- the opening platform ----------------
 const PEOPLE = [ // x, coat, skin, hair, what they sigh
@@ -1605,10 +1618,9 @@ function annaMap() {
 // ---------------- the line (how it's built + planned extension) ----------------
 const LINE_Y = 560;
 const STN = [
-  { id: "l1", x: 260, name: "MVG", sub: "Routes and live delays" },
-  { id: "l2", x: 640, name: "muenchen.de", sub: "Today's events, from each official page" },
-  { id: "l3", x: 1020, name: "OpenStreetMap", sub: "Walking and cycling paths" },
-  { id: "l4", x: 1480, name: "Trip engine", sub: "One module for server and app · 57 tests", big: true },
+  { id: "l1", x: 240, name: "Anna's phone", sub: "Sends the message" },
+  { id: "l2", x: 760, name: "Online data", sub: "Today's events, from each official page" },
+  { id: "l3", x: 1280, name: "OpenStreetMap", sub: "Walking and cycling paths" },
   { id: "l5", x: 1800, name: "Ben's phone", sub: "Arrives with a smile" },
   { id: "l6", x: 2290, name: "More open data", sub: "opendata.muenchen.de: parks, culture, neighbourhood stories", plan: true },
   { id: "l7", x: 2790, name: "Deutschlandticket", sub: "Link it, and your message rides anything", plan: true },
@@ -1626,21 +1638,33 @@ function lineSVG() {
 }
 
 // ---------------- the smiling city ----------------
+// The real network, drawn cute: U1 to U6 and the S-Bahn trunk through the inner city, every station
+// where it really is (stops and their order from OpenStreetMap, © OpenStreetMap contributors).
+// s: [x, y, name] per station in stage pixels; d: a small sideways shift so lines that share a
+// tunnel run next to each other. p is the shifted line the envelopes travel on.
 const CITY_LINES = {
-  U6: { c: "#0065ae", p: [[860, -20], [880, 300], [900, 600], [860, 900], [820, 1100]] },
-  U3: { c: "#ec6725", p: [[480, 60], [700, 330], [900, 600], [930, 880], [1010, 1100]] },
-  S: { c: "#408335", p: [[-20, 650], [400, 632], [700, 612], [900, 600], [1200, 640], [1500, 700], [1940, 720]] },
-  U5: { c: "#bc7a00", p: [[180, 920], [600, 700], [900, 600], [1300, 560], [1600, 380], [1940, 300]] },
-  T: { c: "#e30613", p: [[260, 300], [600, 420], [800, 470], [1100, 420], [1420, 250], [1700, 160]] },
-  U2: { c: "#c20831", p: [[1520, 1100], [1300, 830], [1100, 700], [900, 600], [700, 420], [560, -20]] },
+  S: { c: "#4c9046", d: [0, 0], s: [[1641,-223,"Unterföhring"],[1633,127,"Johanneskirchen"],[1658,296,"Englschalking"],[1667,407,"Daglfing"],[1326,642,"Leuchtenbergring"],[1199,744,"Ostbahnhof"],[1084,724,"Rosenheimer Platz"],[981,647,"Isartor"],[903,594,"Marienplatz"],[808,555,"Karlsplatz"],[745,557,"Hauptbahnhof"],[620,525,"Hackerbrücke"],[495,513,"Donnersbergerbrücke"],[317,500,"Hirschgarten"],[145,484,"Laim"],[-284,401,"Pasing"]] },
+  U1: { c: "#3c7333", d: [-4, -4], s: [[939,1225,"Mangfallplatz"],[962,1110,"Sankt-Quirin-Platz"],[903,1050,"Wettersteinplatz"],[861,976,"Candidplatz"],[911,870,"Kolumbusplatz"],[887,722,"Fraunhoferstraße"],[810,658,"Sendlinger Tor"],[745,557,"Hauptbahnhof"],[708,433,"Stiglmaierplatz"],[589,400,"Maillingerstraße"],[458,336,"Rotkreuzplatz"],[418,199,"Gern"],[412,87,"Westfriedhof"],[418,-24,"Georg-Brauchle-Ring"],[433,-105,"Olympia-Einkaufszentrum"]] },
+  U2: { c: "#c20831", d: [4, 4], s: [[875,-81,"Milbertshofen"],[873,65,"Scheidplatz"],[829,208,"Hohenzollernplatz"],[811,312,"Josephsplatz"],[785,376,"Theresienstraße"],[772,478,"Königsplatz"],[745,557,"Hauptbahnhof"],[810,658,"Sendlinger Tor"],[887,722,"Fraunhoferstraße"],[911,870,"Kolumbusplatz"],[957,951,"Silberhornstraße"],[1025,984,"Untersbergstraße"],[1110,1009,"Giesing"],[1242,902,"Karl-Preis-Platz"],[1349,862,"Innsbrucker Ring"],[1507,766,"Josephsburg"],[1640,779,"Kreillerstraße"],[1802,780,"Trudering"],[1894,701,"Moosfeld"],[2099,660,"Messestadt West"]] },
+  U3: { c: "#ec6725", d: [-6, 0], s: [[594,1135,"Thalkirchen"],[623,984,"Brudermühlstraße"],[617,866,"Implerstraße"],[637,782,"Poccistraße"],[713,726,"Goetheplatz"],[810,658,"Sendlinger Tor"],[903,594,"Marienplatz"],[918,508,"Odeonsplatz"],[959,395,"Universität"],[989,299,"Giselastraße"],[1013,222,"Münchner Freiheit"],[929,140,"Bonner Platz"],[873,65,"Scheidplatz"],[800,0,"Petuelring"],[699,-56,"Olympiazentrum"]] },
+  U4: { c: "#00a984", d: [0, -6], s: [[1384,345,"Arabellapark"],[1327,427,"Richard-Strauss-Straße"],[1316,501,"Böhmerwaldplatz"],[1227,567,"Prinzregentenplatz"],[1141,625,"Max-Weber-Platz"],[1029,562,"Lehel"],[918,508,"Odeonsplatz"],[808,555,"Karlsplatz"],[745,557,"Hauptbahnhof"],[658,624,"Theresienwiese"],[542,653,"Schwanthalerhöhe"],[451,657,"Heimeranplatz"],[338,638,"Westendstraße"]] },
+  U5: { c: "#bc7a00", d: [0, 6], s: [[135,628,"Laimer Platz"],[227,633,"Friedenheimer Straße"],[338,638,"Westendstraße"],[451,657,"Heimeranplatz"],[542,653,"Schwanthalerhöhe"],[658,624,"Theresienwiese"],[745,557,"Hauptbahnhof"],[808,555,"Karlsplatz"],[918,508,"Odeonsplatz"],[1029,562,"Lehel"],[1141,625,"Max-Weber-Platz"],[1199,744,"Ostbahnhof"],[1349,862,"Innsbrucker Ring"],[1485,894,"Michaelibad"],[1639,1053,"Quiddestraße"],[1634,1160,"Neuperlach Zentrum"]] },
+  U6: { c: "#0065ae", d: [6, 0], s: [[1182,-46,"Alte Heide"],[1123,40,"Nordfriedhof"],[1059,133,"Dietlindenstraße"],[1013,222,"Münchner Freiheit"],[989,299,"Giselastraße"],[959,395,"Universität"],[918,508,"Odeonsplatz"],[903,594,"Marienplatz"],[810,658,"Sendlinger Tor"],[713,726,"Goetheplatz"],[637,782,"Poccistraße"],[617,866,"Implerstraße"],[509,915,"Harras"],[392,914,"Partnachplatz"],[289,899,"Westpark"],[138,924,"Holzapfelkreuth"],[-7,892,"Haderner Stern"],[-126,959,"Großhadern"]] },
 };
+for (const l of Object.values(CITY_LINES)) l.p = l.s.map(([x, y]) => [x + l.d[0], y + l.d[1]]);
+// Each trip: line, from station, to station, start time, duration. A smile stays where it arrives.
 const TRIPS = [
-  ["U6", 0.1, 0.48, 162.0, 2.6], ["S", 0.05, 0.42, 162.4, 2.8], ["U3", 0.3, 0.82, 162.8, 2.4], ["U5", 0.6, 0.95, 163.0, 2.6],
-  ["T", 0.0, 0.62, 163.3, 2.5], ["U2", 0.2, 0.7, 163.6, 2.6], ["S", 0.95, 0.55, 164.0, 2.8], ["U6", 0.95, 0.6, 164.3, 2.4],
-  ["U3", 0.0, 0.34, 164.8, 2.2], ["U5", 0.12, 0.44, 165.1, 2.6], ["T", 1.0, 0.7, 165.5, 2.4], ["U2", 0.76, 1.0, 165.8, 2.2],
-  ["S", 0.25, 0.62, 166.2, 2.4], ["U6", 0.3, 0.76, 166.6, 2.4], ["U3", 0.86, 0.98, 167.0, 1.8], ["U5", 0.42, 0.76, 167.4, 2.2],
-  ["T", 0.3, 0.12, 167.8, 2.0], ["U2", 0.4, 0.05, 168.2, 2.2],
-];
+  ["U6", "Nordfriedhof", "Universität", 162.0, 2.6], ["S", "Laim", "Donnersbergerbrücke", 162.4, 2.8], ["U3", "Implerstraße", "Goetheplatz", 162.8, 2.4], ["U5", "Innsbrucker Ring", "Max-Weber-Platz", 163.0, 2.6],
+  ["U1", "Westfriedhof", "Rotkreuzplatz", 163.3, 2.5], ["U2", "Scheidplatz", "Theresienstraße", 163.6, 2.6], ["S", "Leuchtenbergring", "Rosenheimer Platz", 164.0, 2.8], ["U6", "Westpark", "Harras", 164.3, 2.4],
+  ["U4", "Arabellapark", "Prinzregentenplatz", 164.8, 2.2], ["U5", "Laimer Platz", "Schwanthalerhöhe", 165.1, 2.6], ["U1", "Mangfallplatz", "Candidplatz", 165.5, 2.4], ["U2", "Trudering", "Karl-Preis-Platz", 165.8, 2.2],
+  ["S", "Pasing", "Hirschgarten", 166.2, 2.4], ["U3", "Olympiazentrum", "Bonner Platz", 166.6, 2.4], ["U4", "Westendstraße", "Theresienwiese", 167.0, 1.8], ["U5", "Neuperlach Zentrum", "Michaelibad", 167.4, 2.2],
+  ["U1", "Hauptbahnhof", "Stiglmaierplatz", 167.8, 2.0], ["U2", "Sendlinger Tor", "Silberhornstraße", 168.2, 2.2],
+].map(([k, from, to, t0, dur]) => {
+  const l = CITY_LINES[k], at = [0];
+  for (let i = 1; i < l.p.length; i++) at.push(at[i - 1] + Math.hypot(l.p[i][0] - l.p[i - 1][0], l.p[i][1] - l.p[i - 1][1]));
+  const frac = (name) => { const i = l.s.findIndex((q) => q[2] === name); if (i < 0) throw new Error(`no station ${name} on ${k}`); return at[i] / at[at.length - 1]; };
+  return [k, frac(from), frac(to), t0, dur];
+});
 function polyAt(p, f) {
   const segs = []; let total = 0;
   for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); segs.push(d); total += d; }
@@ -1653,22 +1677,39 @@ function polyAt(p, f) {
 }
 const smileFace = (id) => `<g id="${id}" opacity="0"><circle r="24" fill="#ffcb06" stroke="#15181c" stroke-width="4"/><circle cx="-8" cy="-5" r="3.5" fill="#15181c"/><circle cx="8" cy="-5" r="3.5" fill="#15181c"/><path d="M-11 5 Q0 17 11 5" fill="none" stroke="#15181c" stroke-width="3.5" stroke-linecap="round"/></g>`;
 function citySVG() {
-  const isar = "M1390 -20 C 1330 200, 1250 380, 1250 540 C 1250 700, 1300 820, 1220 1100";
-  const ptsS = (p) => p.map((q) => q.join(",")).join(" ");
+  const pr = mkProj(48.1372, 11.5755, 140, 900, 600);
+  const geo = (list) => list.map(([la, lo]) => pr(la, lo).map((v) => v.toFixed(0)).join(",")).join(" ");
+  // A soft curve through every station, so the lines bend instead of kinking.
+  const curve = (p) => p.map((q, i) => {
+    if (i === 0) return `M${q[0]} ${q[1]}`;
+    const a = p[Math.max(0, i - 2)], b = p[i - 1], d = p[Math.min(p.length - 1, i + 1)], k = 0.2;
+    return `C${(b[0] + (q[0] - a[0]) * k).toFixed(1)} ${(b[1] + (q[1] - a[1]) * k).toFixed(1)} ${(q[0] - (d[0] - b[0]) * k).toFixed(1)} ${(q[1] - (d[1] - b[1]) * k).toFixed(1)} ${q[0]} ${q[1]}`;
+  }).join("");
+  const L = Object.entries(CITY_LINES);
+  // A station served by several lines gets one big dot; the others a small one in their line's colour.
+  const seen = {};
+  for (const [, l] of L) for (const [x, y, name] of l.s) (seen[name] ??= { x, y, n: 0 }).n++;
+  const small = L.map(([, l]) => l.s.filter(([, , name]) => seen[name].n === 1).map(([x, y]) => `<circle cx="${x + l.d[0]}" cy="${y + l.d[1]}" r="6.5" fill="#fff" stroke="${l.c}" stroke-width="4"/>`).join("")).join("");
+  const hubs = Object.values(seen).filter((h) => h.n > 1).map((h) => `<circle cx="${h.x}" cy="${h.y}" r="${h.n > 2 ? 17 : 13}" fill="#fff" stroke="#15181c" stroke-width="${h.n > 2 ? 6 : 5}"/>`).join("");
+  const name = (n, dx, dy, anchor = "start") => `<text x="${seen[n].x + dx}" y="${seen[n].y + dy}" text-anchor="${anchor}" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="28" fill="#15181c" stroke="#eef1ec" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${n}</text>`;
+  const badge = (k, x, y) => `<g transform="translate(${x} ${y})"><rect x="-27" y="-19" width="54" height="38" rx="${k === "S" ? 19 : 8}" fill="${CITY_LINES[k].c}" stroke="#fff" stroke-width="4"/><text y="9" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="26" fill="#fff">${k}</text></g>`;
   return `<svg width="1920" height="1080" aria-hidden="true" style="position:absolute;left:0;top:0"><g id="cityg">
     <rect x="-400" y="-300" width="2720" height="1680" fill="#eef1ec"/>
-    <path d="M1040 70 C 1160 40, 1290 90, 1300 200 C 1310 330, 1260 470, 1180 500 C 1110 520, 1060 430, 1050 330 C 1040 230, 980 120, 1040 70 Z" fill="#d6e6cf"/>
-    <ellipse cx="900" cy="600" rx="190" ry="140" fill="#e2e5df" stroke="#d3d8d2" stroke-width="10"/>
-    <path d="${isar}" fill="none" stroke="#a9cbe6" stroke-width="34" stroke-linecap="round"/>
-    ${Object.values(CITY_LINES).map((l) => `<polyline points="${ptsS(l.p)}" fill="none" stroke="${l.c}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
-    <circle cx="900" cy="600" r="22" fill="#fff" stroke="#15181c" stroke-width="8"/>
-    <text x="930" y="660" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="34" fill="#15181c">Marienplatz</text>
-    <text x="1090" y="260" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="26" letter-spacing="2" fill="#5f7d55">ENGLISCHER GARTEN</text>
-    <text x="1290" y="980" font-family="Barlow, sans-serif" font-style="italic" font-size="28" fill="#5d86a8">Isar</text>
+    <polygon points="${geo(GEO.garden)}" fill="#d6e6cf" stroke="#d6e6cf" stroke-width="40" stroke-linejoin="round"/>
+    <polyline points="${geo(GEO.isar)}" fill="none" stroke="#a9cbe6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+    ${L.map(([k, l]) => `<path d="${curve(l.p)}" fill="none" stroke="${l.c}" stroke-width="${k === "S" ? 17 : 13}" stroke-linecap="round" stroke-linejoin="round"/>${k === "S" ? `<path d="${curve(l.p)}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="12 12"/>` : ""}`).join("")}
+    ${small}${hubs}
+    ${CITY_LABELS.map((a) => name(...a)).join("")}
+    ${CITY_BADGES.map((a) => badge(...a)).join("")}
+    <text x="${pr(48.1665, 11.5975)[0].toFixed(0)}" y="${pr(48.1665, 11.5975)[1].toFixed(0)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="24" letter-spacing="2" fill="#5f7d55">ENGLISCHER GARTEN</text>
+    <text x="1050" y="800" font-family="Barlow, sans-serif" font-style="italic" font-size="28" fill="#5d86a8">Isar</text>
     ${TRIPS.map((_, i) => smileFace("sm" + i)).join("")}
     ${TRIPS.map((_, i) => `<g id="ce${i}" opacity="0"><rect x="-17" y="-12" width="34" height="24" rx="3" fill="#fff" stroke="#15181c" stroke-width="3.5"/><path d="M-15 -10 0 1 15 -10" fill="none" stroke="#15181c" stroke-width="3"/></g>`).join("")}
   </g></svg>`;
 }
+// Station names worth reading, with where the text sits from the dot; line badges at [x, y].
+const CITY_LABELS = [["Marienplatz", 24, 34], ["Hauptbahnhof", -22, -24, "end"], ["Sendlinger Tor", -22, 34, "end"], ["Odeonsplatz", 24, -16], ["Münchner Freiheit", 22, 8], ["Ostbahnhof", 22, 34]];
+const CITY_BADGES = [["U1", 345, 150], ["U2", 690, 250], ["U3", 690, 1010], ["U4", 1270, 440], ["U5", 190, 600], ["U6", 250, 870], ["S", 200, 470]];
 
 // ---------------- the envelope character ----------------
 const MASCOT = `<svg id="mascot" viewBox="-20 -30 240 200" width="240" height="200" aria-hidden="true">
@@ -1711,12 +1752,11 @@ const row = (s) => `<div class="srw">${photo(s).replace(/<\/span>$/, '<em>ⓘ</e
 
 const stage = document.getElementById("stage");
 stage.innerHTML = `
-<section class="scene" id="s-open">${openingSVG()}</section>
 
+<section class="scene" id="s-open">${openingSVG()}</section>
 <section class="scene" id="s-prod">
   <div id="word"><span>S</span><span>e</span><span>r</span><span class="slot"><span id="lv">v</span><span id="lb">b</span></span><span>u</span><span>s</span></div>
   <div id="bus">${BUS}</div>
-  <p id="pun"><b>Servus</b> (hello, in Bavarian) + <b>Bus</b> = <em>Serbus</em></p>
   <p class="tagl" id="tl1" style="top:640px">Your messages ride Munich's real public transport.</p>
   <p class="tagl" id="tl2" style="top:720px;color:var(--yellow)">When the train arrives, your message arrives.</p>
 </section>
@@ -1832,33 +1872,30 @@ stage.innerHTML = `
   </div>
 </aside>
 
-<div id="city3d"><canvas id="c3d" width="830" height="1080"></canvas><div class="hud3d"></div></div>
+<div id="city3d"><canvas id="c3d" width="1160" height="1080"></canvas><div class="hud3d"></div></div>
 
 <aside id="panel">
   <div id="rail"><div class="track"></div><div class="fill" id="railfill"></div></div>
   <section class="beat" id="q-a"><p class="eyebrow">Choose</p><h1>Every ride has a footprint.</h1></section>
   <section class="beat" id="q-b"><p class="eyebrow">Wait</p><h1>Slow is a feature.</h1></section>
-  <section class="beat" id="q-c"><p class="eyebrow">Live</p><h1><span class="hl">U-Bahn late?</span><br>Message late.</h1></section>
+  <section class="beat" id="q-c"><p class="eyebrow">Live</p><h1><span class="hl">Real train.</span><br>Real time.</h1></section>
   <section class="beat" id="q-d"><p class="eyebrow">Discover</p><h1>The route is the discovery.</h1></section>
   <section class="beat" id="q-e"><p class="eyebrow">Follow</p><h1>It goes to Ben, not to an address.</h1></section>
-  <section class="beat" id="q-f"><p class="eyebrow">Arrive</p><h1>Delivered: one smile.</h1></section>
+  <section class="beat" id="q-f"><p class="eyebrow">Arrive</p><h1>Three places to go. Together.</h1></section>
 </aside>
 
+
 <section class="scene" id="s-line">
-  <div class="ttl-wrap" id="ttlA"><p class="eb">Under the hood</p><h2>Real Munich data, one trip engine.</h2></div>
+  <div class="ttl-wrap" id="ttlA"><p class="eb">Under the hood</p><h2>Real Munich data.</h2></div>
   <div class="ttl-wrap" id="ttlB"><p class="eb">Planned extension</p><h2>Opening soon.<br><em>Before the second Stammstrecke.</em></h2></div>
   <div id="linegrp">${lineSVG()}</div>
 </section>
-
 <section class="scene" id="s-map">${citySVG()}
-  <div id="slogan"><p>Be a city hero.</p><p>Put a smile on Munich's face.</p></div>
 </section>
 
 <section class="scene" id="s-end">
-  <div id="late-pill"><span>Serbus</span><span style="color:#fff;font-weight:600">arriving</span><span class="dl">+5</span></div>
-  <p id="logo">Serbus.</p>
-  <p id="servus">Servus!</p>
-  <p id="credit">Messages that take the scenic route· Built at hackaTUM for the City of Munich</p>
+  <p id="logo">Ser<span class="slot"><span id="eb">b</span><span id="ev">v</span></span>us.</p>
+  <div id="bus2">${BUS}</div>
 </section>
 
 ${MASCOT}
@@ -1937,7 +1974,8 @@ function drawAnnaMap(t) {
 }
 
 // ---------------- the line ----------------
-const LINE_RIDE = [[135.9, 150], [138.0, 260], [141.0, 640], [143.6, 1020], [146.6, 1480], [149.6, 1800], [151.6, 1800], [153.8, 2290], [157.4, 2790]];
+// ---------------- the line ----------------
+const LINE_RIDE = [[135.9, 240], [140.4, 760], [145.0, 1280], [149.6, 1800], [151.6, 1800], [153.8, 2290], [157.4, 2790]];
 const panAt = (t) => -1250 * ease(prog(t, 150.2, 151.6));
 const lineX = (t) => through(t, LINE_RIDE);
 
@@ -1961,9 +1999,8 @@ function mascotPlace(t) {
     return [lerp(c[0], HOME[0], k), lerp(c[1], HOME[1], k) - Math.sin(Math.PI * k) * 170, lerp(c[2], HOME[2], k)];
   }
   if (t < 135.2) return HOME;
-  const onLine = [lineX(t) + panAt(t), LINE_Y - 82, 0.72];
-  if (t < 136.0) return mv(HOME, [150, LINE_Y - 82, 0.72], 135.2, 136.0);
-  if (t < 161.2) return onLine;
+  if (t < 136.0) return mv(HOME, [240, LINE_Y - 82, 0.72], 135.2, 136.0);
+  if (t < 161.2) return [lineX(t) + panAt(t), LINE_Y - 82, 0.72];
   const CITY = [1720, 880, 0.82];
   if (t < 162.4) return mv([2790 - 1250, LINE_Y - 82, 0.72], CITY, 161.2, 162.4);
   if (t < 176.0) return CITY;
@@ -1981,11 +2018,12 @@ function drawMascot(t) {
   if (t > 55 && t < 69 || t > 81 && t < 112.5) { dy = Math.sin(t * 9) * 4; rot = Math.sin(t * 4.5) * 3; }
   if (t > 69 && t < 81) dx = Math.sin(t * 46) * 2.5;
   if (t > 23.6 && t < 24.4) dy = -70 * Math.sin(Math.PI * prog(t, 23.6, 24.4));
+  if (t > 179.6 && t < 180.4) dy = -70 * Math.sin(Math.PI * prog(t, 179.6, 180.4));
   if (t > 162.4 && t < 176) dy = -Math.abs(Math.sin(t * 4)) * 22;
   if (t > 135.9 && t < 157.4) dy = Math.sin(t * 7) * 3;
   const m = $("mascot");
   m.style.transform = `translate(${x - 120 + dx}px, ${y - 110 + dy}px) scale(${s}) rotate(${rot}deg)`;
-  m.style.visibility = s > 0.01 && t < 182 ? "visible" : "hidden";
+  m.style.visibility = s > 0.01 && t < 184 ? "visible" : "hidden";
 
   // feelings
   const excited = (t > 18.0 && t < 21.0) || FINDS.some((k) => t > SOUV[k].at && t < SOUV[k].at + 1.6) || (t > 122.0 && t < 126.0) || (t > 177.6);
@@ -2029,10 +2067,11 @@ function drawMascot(t) {
 }
 
 // ---------------- render ----------------
-function render(t) {
-  t = clamp(t, 0, DURATION);
+function render(T) {
+  let t = filmTime(clamp(T, 0, DURATION));
 
   // ----- scenes -----
+  // The blue page comes up under the last notes as they gather into its word; later it lifts like a curtain.
   show("s-open", t < 22.0 ? 1 : 0);
   PEOPLE.forEach((p, i) => {
     const k = ease(prog(t, SMILE_AT[i], SMILE_AT[i] + 0.6));
@@ -2062,7 +2101,6 @@ function render(t) {
   const bd = prog(t, 24.0, 24.5);
   $("lb").style.transform = `translateY(${(-500 * (1 - pop(bd))).toFixed(1)}px)`;
   $("lb").style.opacity = bd > 0 ? 1 : 0;
-  show("pun", span(t, 25.4, 34.0, 0.4), `translateY(${(1 - ease(prog(t, 25.4, 25.8))) * 16}px)`);
   show("tl1", ease(prog(t, 26.2, 26.7)), `translateY(${(1 - ease(prog(t, 26.2, 26.7))) * 16}px)`);
   show("tl2", ease(prog(t, 30.6, 31.1)), `translateY(${(1 - ease(prog(t, 30.6, 31.1))) * 16}px)`);
 
@@ -2188,15 +2226,20 @@ function render(t) {
     $("sm" + i).setAttribute("opacity", k >= 1 ? 1 : 0);
     $("sm" + i).setAttribute("transform", `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${sk.toFixed(3)})`);
   });
-  const sg = ease(prog(t, 171.2, 171.8));
-  show("slogan", sg, `translateX(-50%) translateY(${(1 - sg) * 30}px) scale(${0.94 + 0.06 * sg})`);
 
   // ----- the end card, with a late logo -----
   show("s-end", ease(prog(t, 175.8, 176.4)));
-  show("late-pill", span(t, 176.2, 177.6, 0.2), `translateX(${t > 176.2 && t < 177.6 ? Math.sin(t * 30) * 2 : 0}px)`);
   $("logo").style.transform = `translateX(${logoX(t) - 150}px)`;
-  show("servus", ease(prog(t, 178.6, 179.0)), `translateY(${(1 - ease(prog(t, 178.6, 179.0))) * 20}px)`);
-  show("credit", ease(prog(t, 179.2, 179.8)));
+  // The opening, backwards: the bus drives off the other way and takes the b with it. Servus.
+  const bus2X = lerp(-500, 2100, prog(t, 179.05, 181.65));
+  $("bus2").style.transform = `translateX(${bus2X}px) translateY(${Math.sin(t * 20) * 2}px) scaleX(-1)`;
+  const back = prog(t, 179.6, 180.4);
+  $("eb").style.transform = `translate(${60 * back}px, ${-420 * back + 300 * back * back}px) rotate(${200 * back}deg)`;
+  $("eb").style.opacity = 1 - prog(t, 180.1, 180.4);
+  $("eb").style.visibility = back >= 1 ? "hidden" : "visible";
+  const vd = prog(t, 179.8, 180.3);
+  $("ev").style.transform = `translateY(${(-500 * (1 - pop(vd))).toFixed(1)}px)`;
+  $("ev").style.opacity = vd > 0 ? 1 : 0;
 
   // ----- the 3D city on the right, from Choose to Arrive -----
   const cityOn = city3d ? span(t, 34.8, 135.6, 0.8) : 0;
@@ -2209,7 +2252,8 @@ function render(t) {
 // ---------------- playback ----------------
 window.render = render;
 window.DURATION = DURATION;
-window.NARRATION = NARRATION;
+// The film has no voice-over: the titles and the envelope carry it. NARRATION above stays as speaking notes.
+window.NARRATION = [];
 
 function fit() {
   if (RECORD) { scale = 1; stage.style.transform = ""; return; }
@@ -2223,6 +2267,7 @@ fit();
 let now = 0, playing = false, last = 0;
 addEventListener("resize", () => { fit(); render(now); });
 const scrub = $("scrub");
+scrub.max = DURATION;
 const stamp = () => { scrub.value = now; $("time").textContent = `${mmss(now)} / ${mmss(DURATION)}`; };
 function frame(ts) {
   if (!playing) return;
