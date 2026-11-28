@@ -58,19 +58,48 @@ npm run seed           # 清空数据库,生成演示用户和几条在途消息
 5. 发件人在消息页点 **Make it 5 min late**:列车停在原地,到达时间顺延。
 6. 发送前可在 Bring back a little Munich 选择 Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors(可多选),或者默认的 Surprise us,共五个选项。约 15 秒后到站,消息出现在收件人的聊天里。点开消息气泡即可看到沿途纪念品和官方来源。
 
-纪念品每段路线最多抽选两件,仅匹配路线附近 600 米内的地点。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多六件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容目前来自官方城市门户活动快照和 11 条人工整理、带来源的城市发现,无需 AI API key。不是实时开放数据全量接入。
+纪念品每段路线最多抽选两件,仅匹配路线附近 600 米内的地点。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多六件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容目前来自官方城市门户活动快照和 33 条人工整理、带来源的城市发现,无需 AI API key。不是实时开放数据全量接入。
 
 ### 每个分类的数据来源
 
 | 分类 | 实际来源与获取方式 |
 | --- | --- |
 | Events & Activities | [muenchen.de 今日活动](https://www.muenchen.de/veranstaltungen/event/heute)及各活动详情页,通过 `fetch-events` 抓取到 `fixtures/events_muenchen.json`;另有 Halle 2([AWM](https://www.awm-muenchen.de/vermeiden/halle-2))、EineWeltHaus([慕尼黑可持续教育门户](https://bne.muenchen.de/uebersicht-lernorte/einewelthaus.html))两条长期活动地点,人工整理在城市发现文件中。 |
-| History & Culture | muenchen.de 的 [Isartor](https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/isartor)、[Alter Hof](https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/alter-hof)、[Viktualienmarkt](https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/viktualienmarkt)介绍,人工整理为 3 条事实摘要。 |
-| Food & Beverage | München Tourismus 官方旅游门户 munich.travel 的 [Hofbräuhaus](https://www.munich.travel/en/pois/eat-drink/hofbraeuhaus)、[Café Frischhut](https://www.munich.travel/en/pois/eat-drink/cafe-frischhut-schmalznudel)、[Viktualienmarkt](https://www.munich.travel/en/pois/urban-districts/viktualienmarkt),人工整理为 3 条餐饮地点;不是实时餐厅搜索或评分 API。 |
-| Nature & Outdoors | muenchen.de 的 [Alter Botanischer Garten](https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/alter-botanischer-garten)、[Hofgarten](https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/hofgarten),以及市政府 [Isar 修复介绍](https://stadt.muenchen.de/infos/isar.html),人工整理为 3 条地点/事实摘要。 |
+| History & Culture | muenchen.de 景点介绍、[巴伐利亚宫殿管理局](https://www.schloss-nymphenburg.de/englisch/palace/index.htm)、[Villa Stuck](https://www.villastuck.de/kuenstlerhaus)、[Deutsches Museum](https://www.deutsches-museum.de/en/)和 [Blutenburg 城堡协会](https://www.blutenburg.de/internationale-jugendbibliothek-ijb)的原始介绍,人工整理为 8 条内容。 |
+| Food & Beverage | München Tourismus 官方旅游门户 [munich.travel](https://www.munich.travel/en/topics/eat-drink/traditional-cafes)及各餐厅、咖啡馆、冰淇淋店的官网,人工整理为 15 个餐饮地点(含 1 个食品市场);每条保留实际来源,不是实时餐厅搜索或评分 API。 |
+| Nature & Outdoors | muenchen.de 公园介绍、市政府 [Isar 修复介绍](https://stadt.muenchen.de/infos/isar.html)、München Tourismus 的 [Englischer Garten](https://www.munich.travel/en/pois/sports-leisure/english-garden)和 [Olympiapark](https://www.munich.travel/en/pois/sports-leisure/olympiapark)介绍,以及[巴伐利亚宫殿管理局的宫苑介绍](https://www.schloss-nymphenburg.de/englisch/park/index.htm),人工整理为 8 条内容。 |
 | Surprise us | 从上述四类的同一批候选中选取,没有单独的数据源。 |
 
-11 条长期城市发现保存在 `fixtures/souvenirs_munich.json`,每条保留原始来源 URL 和来源名称。地点坐标为人工近似点;活动场馆坐标通过 MVG 地点搜索匹配。餐饮目前不读取实时营业状态、价格、菜单、评分或座位。旧版环保、社区主题合并到 Events & Activities;Isar 修复归入 Nature & Outdoors。
+33 条长期城市发现保存在 `fixtures/souvenirs_munich.json`:餐饮 15 条、历史文化 8 条、自然户外 8 条、社区活动地点 2 条。每条保留原始来源 URL、来源名称及所在区域。新增 22 条的坐标通过一次性的 MVG 地点/地址搜索核对,并记录 `coordinateSource`;坐标用于沿线匹配,大型公园采用园内参考点,不等于入口或导航定位。活动场馆坐标也通过 MVG 地点搜索匹配。餐饮目前不读取实时营业状态、价格、菜单、评分或座位。旧版环保、社区主题合并到 Events & Activities;Isar 修复归入 Nature & Outdoors。
+
+### 静态地点覆盖
+
+餐饮包含 14 家餐厅、咖啡馆或冰淇淋店及 Viktualienmarkt 食品市场,从市中心向西、北、南、东南扩展。以下链接就是每条内容保存的来源,不是评分或排名依据。
+
+| 餐饮地点 | 区域 | 类型 | 来源 |
+| --- | --- | --- | --- |
+| Hofbräuhaus am Platzl | Altstadt | 巴伐利亚餐厅 | [München Tourismus](https://www.munich.travel/en/pois/eat-drink/hofbraeuhaus) |
+| Café Frischhut | Altstadt | 咖啡、传统甜点 | [München Tourismus](https://www.munich.travel/en/pois/eat-drink/cafe-frischhut-schmalznudel) |
+| Viktualienmarkt | Altstadt | 食品市场、啤酒花园 | [München Tourismus](https://www.munich.travel/en/pois/urban-districts/viktualienmarkt) |
+| Augustiner-Keller | Maxvorstadt / Hbf 西侧 | 餐厅、啤酒花园 | [场馆官网](https://www.augustinerkeller.de/en) |
+| Café Jasmin | Maxvorstadt | 咖啡、蛋糕 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
+| Café Ruffini | Neuhausen | 咖啡、蛋糕、葡萄酒 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
+| Schlosscafé im Palmenhaus | Nymphenburg | 咖啡馆、餐厅 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
+| Cantina in der Pasinger Fabrik | Pasing | 餐厅、酒吧 | [场馆官网](https://www.cantina-pasing.de/) |
+| Café Münchner Freiheit | Schwabing | 咖啡、烘焙甜点 | [场馆官网](https://www.muenchner-freiheit.de/) |
+| Ballabeni Lehel | Lehel | 冰淇淋 | [Lehel 分店官网](https://www.ballabeni.de/lehel.php) |
+| True & 12 | Haidhausen | 手工冰淇淋 | [场馆官网](https://www.trueand12.com/) |
+| Giesinger Bräu Wirtshaus | Obergiesing | 餐厅、啤酒 | [酿酒厂官网](https://giesinger-braeu.de/pages/uber-uns) |
+| Gans Woanders | Untergiesing | 咖啡、简餐、文化活动 | [场馆官网](https://www.ganswoanders.de/) |
+| Hofbräukeller | Haidhausen | 巴伐利亚餐厅 | [场馆官网](https://www.hofbraeukeller.de/) |
+| Michaeligarten Wirtshaus | Ramersdorf-Perlach / Ostpark | 湖畔餐厅 | [场馆官网](https://www.michaeligarten.de/) |
+
+| 分类 | 8 个地点 |
+| --- | --- |
+| History & Culture | Isartor、Alter Hof、Viktualienmarkt 纪念喷泉、Schloss Nymphenburg、Schloss Blutenburg、Villa Stuck、Siegestor、Deutsches Museum |
+| Nature & Outdoors | Alter Botanischer Garten、Hofgarten、Isar / Reichenbachbrücke、Englischer Garten / Chinesischer Turm、Olympiapark、Schlosspark Nymphenburg、Westpark 东区、Ostpark |
+
+这些是 MVP 的静态精选,发送或改道时仅在本地按路线匹配。不同地区的路线可能找到不同地点;未覆盖的路线仍可能没有匹配,不会为了凑数返回远离路线的地点。
 
 如果只需给现有活动补充详情,在 `Backend` 运行 `npm run enrich-events`。它保留已有日期和坐标,从官方页面提取活动介绍、年龄、费用和报名要求,并记录字段来源与抓取时间。未确认的字段留空。新消息使用补充后的快照,旧消息已收集的活动也会显示更新后的事实介绍。规则提取目前保留官方原文语言;复杂正文的摘要和翻译可在后续接入 LLM,详见 `REQUIREMENTS.md`。
 
