@@ -39,6 +39,8 @@ function save({ from, to, body, mode, trip, createdAt }) {
     demo: false,
     recorded: trip.recorded,
     finds: findsAlong(legs, Date.now()),
+    // Heading for where the recipient is now; it only changes course if they move.
+    target: { lat: to.home.lat, lon: to.home.lon },
     createdAt,
   });
 }

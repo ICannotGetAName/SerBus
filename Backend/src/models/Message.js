@@ -13,6 +13,8 @@ function toMessage(row) {
     legs: JSON.parse(row.legs),
     clock: JSON.parse(row.clock),
     finds: JSON.parse(row.finds),
+    target: row.target ? JSON.parse(row.target) : null,
+    reroutes: row.reroutes,
     demo: row.demo === 1,
     recorded: row.recorded === 1,
     replyTo: row.reply_to,
@@ -30,8 +32,8 @@ const Message = {
       .prepare(
         `INSERT INTO messages
           (sender_id, recipient_id, body, mode, origin_name, dest_name, legs, clock,
-           demo, recorded, reply_to, created_at, finds)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           demo, recorded, reply_to, created_at, finds, target)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         m.senderId,
@@ -46,7 +48,8 @@ const Message = {
         m.recorded ? 1 : 0,
         m.replyTo ?? null,
         m.createdAt ?? Date.now(),
-        JSON.stringify(m.finds ?? [])
+        JSON.stringify(m.finds ?? []),
+        m.target ? JSON.stringify(m.target) : null
       );
     return Message.findById(Number(result.lastInsertRowid));
   },
@@ -61,6 +64,16 @@ const Message = {
   },
   updateLegs(id, legs) {
     db.prepare("UPDATE messages SET legs = ? WHERE id = ?").run(JSON.stringify(legs), id);
+  },
+  // The message changed course: new legs towards a new place.
+  reroute(id, { legs, destName, target, finds, clock }) {
+    db.prepare(
+      "UPDATE messages SET legs = ?, dest_name = ?, target = ?, finds = ?, clock = ?, reroutes = reroutes + 1 WHERE id = ?"
+    ).run(JSON.stringify(legs), destName, JSON.stringify(target), JSON.stringify(finds), JSON.stringify(clock), id);
+  },
+  // Messages on their way to this person may need to change course.
+  toRecipient(userId) {
+    return db.prepare("SELECT * FROM messages WHERE recipient_id = ?").all(userId).map(toMessage);
   },
   touchLiveCheck(id, when) {
     db.prepare("UPDATE messages SET last_live_check = ? WHERE id = ?").run(when, id);
