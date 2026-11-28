@@ -9,7 +9,7 @@ hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`�
 - `shared/tripEngine.js`:行程引擎,前后端共用的纯函数(位置、到达时间、晚点、演示时钟)。
 - `Backend/`:Express + SQLite。`src/` 下分 `routes`、`controllers`、`models`、`middleware`、`services`。
 - `Frontend/`:React + Vite + Leaflet。`src/` 下分 `pages`、`components`、`api`、`context`、`utils`。
-- `fixtures/`:录制的 MVG 响应、当天活动快照 `events_muenchen.json`,以及带官方来源的城市纪念品内容 `souvenirs_munich.json`。
+- `fixtures/`:录制的 MVG 响应、当天活动快照 `events_muenchen.json`,以及从慕尼黑开放数据下载的城市纪念品快照 `city_munich.json`。
 - `pitch/`:`serbus-pitch.html` 是按键翻页的 pitch(空格或 → 下一页,← 上一页,F 全屏,T 计时,B 播放备用录屏 `demo-backup.mp4`);`serbus-film.html` 是一分钟的概念片。用浏览器直接打开。
 
 ## 运行
@@ -37,17 +37,18 @@ cd ../Backend && npm start     # 后端同时提供前端页面
 
 然后在同一网络的手机上打开 `http://<这台电脑的局域网 IP>:5001`。这样访问时手机浏览器不提供 GPS(需要 https 或 localhost),位置只能用偏好地址。
 
-## 演示前要做的两件事
+## 演示前要做的三件事
 
 ```bash
 cd Backend
 npm run fetch-events   # 抓取当天活动、补坐标,并从官方详情页提取活动事实
+npm run fetch-city     # 从慕尼黑开放数据下载景点、公园、市场、圣诞市场和街道名称由来
 npm run seed           # 清空数据库,生成演示用户和几条在途消息
 ```
 
 - `seed` 会**清空所有用户和消息**。预置消息按真实速度行驶,十几分钟后就都到站了,所以要在演示前不久运行。
 - 预置用户:`anna`、`ben`、`clara`、`david`(anna 和其余三人是好友,ben 和 clara 互为好友,不用再发请求),各自带一个偏好地址(Marienplatz、Ostbahnhof、Chinesischer Turm、Pasing)。`clara` 没有 Deutschlandticket。用 `anna` 登录能看到她自己发出的在途消息;别人发给她的消息到站后才出现。
-- 活动快照需当天刷新,否则可能没有可推荐的当日活动;历史、自然等长期城市纪念品不受快照日期影响。
+- 活动快照需当天刷新,否则可能没有可推荐的当日活动。城市数据快照变化很慢,隔几天刷新一次即可;某个数据源下载失败时保留上次的内容。
 
 ## 演示流程
 
@@ -58,48 +59,30 @@ npm run seed           # 清空数据库,生成演示用户和几条在途消息
 5. 发件人在消息页点 **Make it 5 min late**:列车停在原地,到达时间顺延。
 6. 发送前可在 Bring back a little Munich 选择 Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors(可多选),或者默认的 Surprise us,共五个选项。约 15 秒后到站,消息出现在收件人的聊天里。点开消息气泡即可看到沿途纪念品和官方来源。
 
-纪念品每段路线最多抽选两件,仅匹配路线附近 600 米内的地点。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多六件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容目前来自官方城市门户活动快照和 33 条人工整理、带来源的城市发现,无需 AI API key。不是实时开放数据全量接入。
+纪念品每段路线最多抽选两件,仅匹配路线附近 600 米内的地点。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多六件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容来自官方城市门户的活动快照和慕尼黑开放数据的快照,无需 AI API key。服务器运行时只读快照,不联网取数据。
 
 ### 每个分类的数据来源
 
-| 分类 | 实际来源与获取方式 |
-| --- | --- |
-| Events & Activities | [muenchen.de 今日活动](https://www.muenchen.de/veranstaltungen/event/heute)及各活动详情页,通过 `fetch-events` 抓取到 `fixtures/events_muenchen.json`;另有 Halle 2([AWM](https://www.awm-muenchen.de/vermeiden/halle-2))、EineWeltHaus([慕尼黑可持续教育门户](https://bne.muenchen.de/uebersicht-lernorte/einewelthaus.html))两条长期活动地点,人工整理在城市发现文件中。 |
-| History & Culture | muenchen.de 景点介绍、[巴伐利亚宫殿管理局](https://www.schloss-nymphenburg.de/englisch/palace/index.htm)、[Villa Stuck](https://www.villastuck.de/kuenstlerhaus)、[Deutsches Museum](https://www.deutsches-museum.de/en/)和 [Blutenburg 城堡协会](https://www.blutenburg.de/internationale-jugendbibliothek-ijb)的原始介绍,人工整理为 8 条内容。 |
-| Food & Beverage | München Tourismus 官方旅游门户 [munich.travel](https://www.munich.travel/en/topics/eat-drink/traditional-cafes)及各餐厅、咖啡馆、冰淇淋店的官网,人工整理为 15 个餐饮地点(含 1 个食品市场);每条保留实际来源,不是实时餐厅搜索或评分 API。 |
-| Nature & Outdoors | muenchen.de 公园介绍、市政府 [Isar 修复介绍](https://stadt.muenchen.de/infos/isar.html)、München Tourismus 的 [Englischer Garten](https://www.munich.travel/en/pois/sports-leisure/english-garden)和 [Olympiapark](https://www.munich.travel/en/pois/sports-leisure/olympiapark)介绍,以及[巴伐利亚宫殿管理局的宫苑介绍](https://www.schloss-nymphenburg.de/englisch/park/index.htm),人工整理为 8 条内容。 |
-| Surprise us | 从上述四类的同一批候选中选取,没有单独的数据源。 |
+活动来自 muenchen.de 的网页,通过 `fetch-events` 抓取。其余全部来自慕尼黑开放数据门户 [opendata.muenchen.de](https://opendata.muenchen.de),通过 `fetch-city` 下载到 `fixtures/city_munich.json`,没有人工整理的条目。
 
-33 条长期城市发现保存在 `fixtures/souvenirs_munich.json`:餐饮 15 条、历史文化 8 条、自然户外 8 条、社区活动地点 2 条。每条保留原始来源 URL、来源名称及所在区域。新增 22 条的坐标通过一次性的 MVG 地点/地址搜索核对,并记录 `coordinateSource`;坐标用于沿线匹配,大型公园采用园内参考点,不等于入口或导航定位。活动场馆坐标也通过 MVG 地点搜索匹配。餐饮目前不读取实时营业状态、价格、菜单、评分或座位。旧版环保、社区主题合并到 Events & Activities;Isar 修复归入 Nature & Outdoors。
-
-### 静态地点覆盖
-
-餐饮包含 14 家餐厅、咖啡馆或冰淇淋店及 Viktualienmarkt 食品市场,从市中心向西、北、南、东南扩展。以下链接就是每条内容保存的来源,不是评分或排名依据。
-
-| 餐饮地点 | 区域 | 类型 | 来源 |
+| 数据集 | 许可 | 用到的条数 | 归入的分类 |
 | --- | --- | --- | --- |
-| Hofbräuhaus am Platzl | Altstadt | 巴伐利亚餐厅 | [München Tourismus](https://www.munich.travel/en/pois/eat-drink/hofbraeuhaus) |
-| Café Frischhut | Altstadt | 咖啡、传统甜点 | [München Tourismus](https://www.munich.travel/en/pois/eat-drink/cafe-frischhut-schmalznudel) |
-| Viktualienmarkt | Altstadt | 食品市场、啤酒花园 | [München Tourismus](https://www.munich.travel/en/pois/urban-districts/viktualienmarkt) |
-| Augustiner-Keller | Maxvorstadt / Hbf 西侧 | 餐厅、啤酒花园 | [场馆官网](https://www.augustinerkeller.de/en) |
-| Café Jasmin | Maxvorstadt | 咖啡、蛋糕 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
-| Café Ruffini | Neuhausen | 咖啡、蛋糕、葡萄酒 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
-| Schlosscafé im Palmenhaus | Nymphenburg | 咖啡馆、餐厅 | [München Tourismus](https://www.munich.travel/en/topics/eat-drink/traditional-cafes) |
-| Cantina in der Pasinger Fabrik | Pasing | 餐厅、酒吧 | [场馆官网](https://www.cantina-pasing.de/) |
-| Café Münchner Freiheit | Schwabing | 咖啡、烘焙甜点 | [场馆官网](https://www.muenchner-freiheit.de/) |
-| Ballabeni Lehel | Lehel | 冰淇淋 | [Lehel 分店官网](https://www.ballabeni.de/lehel.php) |
-| True & 12 | Haidhausen | 手工冰淇淋 | [场馆官网](https://www.trueand12.com/) |
-| Giesinger Bräu Wirtshaus | Obergiesing | 餐厅、啤酒 | [酿酒厂官网](https://giesinger-braeu.de/pages/uber-uns) |
-| Gans Woanders | Untergiesing | 咖啡、简餐、文化活动 | [场馆官网](https://www.ganswoanders.de/) |
-| Hofbräukeller | Haidhausen | 巴伐利亚餐厅 | [场馆官网](https://www.hofbraeukeller.de/) |
-| Michaeligarten Wirtshaus | Ramersdorf-Perlach / Ostpark | 湖畔餐厅 | [场馆官网](https://www.michaeligarten.de/) |
+| [旅游兴趣点](https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen)(市官方旅游门户维护) | CC0 1.0 | 175 条中的 99 条 | 博物馆、建筑、教堂、宫殿、广场、剧院 → History & Culture;公园、河流、观景点 → Nature & Outdoors;美食、市场 → Food & Beverage |
+| [市场](https://opendata.muenchen.de/dataset/maerkte) | dl-de/by-2-0 | 54 条中的 48 条 | Food & Beverage。每周集市和农夫市集只在营业时间内收集 |
+| [圣诞市场](https://opendata.muenchen.de/dataset/weihnachtsmaerkte-muenchen) | CC BY 4.0 | 28 条 | 介绍里提到吃喝的 → Food & Beverage,其余 → Events & Activities。只在起止日期内收集 |
+| [街道名称由来](https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen) | dl-de/by-2-0 | 6302 条中的 521 条 | History & Culture。只用市政府写了说明的街道 |
 
-| 分类 | 8 个地点 |
-| --- | --- |
-| History & Culture | Isartor、Alter Hof、Viktualienmarkt 纪念喷泉、Schloss Nymphenburg、Schloss Blutenburg、Villa Stuck、Siegestor、Deutsches Museum |
-| Nature & Outdoors | Alter Botanischer Garten、Hofgarten、Isar / Reichenbachbrücke、Englischer Garten / Chinesischer Turm、Olympiapark、Schlosspark Nymphenburg、Westpark 东区、Ostpark |
+条数是 2026-11-28 下载时的结果。Surprise us 从所有分类的同一批候选中选取。
 
-这些是 MVP 的静态精选,发送或改道时仅在本地按路线匹配。不同地区的路线可能找到不同地点;未覆盖的路线仍可能没有匹配,不会为了凑数返回远离路线的地点。
+没有用到的记录:旅游兴趣点里慕尼黑以外的一日游目的地、标注为暂时关闭的地点、往年的活动、体育和购物等不属于四个分类的类型;批发市场;还没开业、没有营业时间的集市;没有说明文字的街道。
+
+已知的不足:
+
+- 开放数据里没有餐厅。Food & Beverage 现在是市场、圣诞市场和旅游兴趣点里的几个美食地点。
+- 除圣诞市场外,介绍文字是德语原文,没有翻译。
+- 圣诞市场的数据集按年份发布,脚本里写的是 2026 年的图层,明年要改图层名。
+- 营业时间按发送消息的时刻判断,不是按消息路过的时刻。
+- 发送或改道时仅在本地按路线匹配。没有匹配时正常送达,不会为了凑数返回远离路线的地点。
 
 如果只需给现有活动补充详情,在 `Backend` 运行 `npm run enrich-events`。它保留已有日期和坐标,从官方页面提取活动介绍、年龄、费用和报名要求,并记录字段来源与抓取时间。未确认的字段留空。新消息使用补充后的快照,旧消息已收集的活动也会显示更新后的事实介绍。规则提取目前保留官方原文语言;复杂正文的摘要和翻译可在后续接入 LLM,详见 `REQUIREMENTS.md`。
 

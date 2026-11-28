@@ -10,6 +10,7 @@
     "seed": "node --disable-warning=ExperimentalWarning src/seed.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js ../shared/tripEngine.test.js",
     "fetch-events": "node --disable-warning=ExperimentalWarning src/fetchEvents.js",
+    "fetch-city": "node --disable-warning=ExperimentalWarning src/fetchCity.js",
     "enrich-events": "node --disable-warning=ExperimentalWarning src/fetchEvents.js --enrich-only"
   },
   "dependencies": {

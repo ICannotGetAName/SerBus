@@ -12,7 +12,7 @@ const config = Object.freeze({
   FRONTEND_DIST: path.resolve(root, "..", "Frontend", "dist"),
   // Snapshot of today's events in Munich, written by `npm run fetch-events`.
   EVENTS_FILE: process.env.EVENTS_FILE || path.resolve(root, "..", "fixtures", "events_muenchen.json"),
-  SOUVENIRS_FILE: process.env.SOUVENIRS_FILE || path.resolve(root, "..", "fixtures", "souvenirs_munich.json"),
+  SOUVENIRS_FILE: process.env.SOUVENIRS_FILE || path.resolve(root, "..", "fixtures", "city_munich.json"),
   // A message changes course when its recipient has moved further than this
   // from where it is heading. Messages are checked this often (real time).
   CHASE_MIN_MOVE_M: 200,

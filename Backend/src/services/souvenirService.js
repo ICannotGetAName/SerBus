@@ -1,4 +1,5 @@
-// A small, sourced city collection plus the existing official event snapshot.
+// What a message can bring back: the city's open data (saved by
+// `npm run fetch-city`) plus the official event snapshot.
 // Selection happens once when sending; the selected souvenirs live with the
 // message, so refreshing never rerolls the surprise. No AI or live fetch here.
 import fs from "node:fs";
@@ -6,17 +7,28 @@ import config from "../config.js";
 import { eventsOn, eventByUrl } from "./eventService.js";
 import { haversineM, passPoint, stateAt } from "../../../shared/tripEngine.js";
 import { souvenirCategory } from "../../../shared/souvenirs.js";
+import { availableAt } from "./cityData.js";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" });
 
+let cache = [];
+let cachedVersion = null;
+
+// The snapshot, read again only when the file has changed.
 function catalogue() {
   try {
-    const snapshot = JSON.parse(fs.readFileSync(config.SOUVENIRS_FILE, "utf8"));
-    return (snapshot.souvenirs || []).map((s) => ({ ...s, category: souvenirCategory(s.category), reviewedOn: snapshot.reviewedOn }));
+    const stat = fs.statSync(config.SOUVENIRS_FILE);
+    const version = `${stat.mtimeMs}:${stat.size}`;
+    if (cachedVersion !== version) {
+      const snapshot = JSON.parse(fs.readFileSync(config.SOUVENIRS_FILE, "utf8"));
+      cache = (snapshot.souvenirs || []).map((s) => ({ ...s, category: souvenirCategory(s.category) }));
+      cachedVersion = version;
+    }
   } catch {
     return [];
   }
+  return cache;
 }
 
 // Classify only when the publisher hasn't supplied a supported theme. General
@@ -75,9 +87,20 @@ function shuffled(values, random) {
 export function chooseSouvenirs(candidates, legs, preferences, random = Math.random) {
   preferences = preferences.map(souvenirCategory);
   const surprise = preferences.includes("surprise");
+  const points = legs.flatMap((leg) => leg.path?.length ? leg.path : leg.stops.map((stop) => [stop.lat, stop.lon]));
+  // The radius in degrees, with some room to spare.
+  const reachLat = (config.FINDS_RADIUS_M * 1.2) / 111000;
+  const reachLon = reachLat / Math.cos((48.14 * Math.PI) / 180);
   const near = candidates
     .map((s) => ({ ...s, category: souvenirCategory(s.category) }))
     .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && (surprise || preferences.includes(s.category)))
+    // Working out when the message passes something is slow, so first drop
+    // everything that is nowhere near any stretch of the route.
+    .filter((s) => points.some((p, i) => {
+      const q = points[i + 1] ?? p;
+      return s.lat > Math.min(p[0], q[0]) - reachLat && s.lat < Math.max(p[0], q[0]) + reachLat &&
+        s.lon > Math.min(p[1], q[1]) - reachLon && s.lon < Math.max(p[1], q[1]) + reachLon;
+    }))
     .map((souvenir) => {
       const pass = passPoint(legs, [souvenir.lat, souvenir.lon]);
       const state = stateAt(legs, pass.t);
@@ -117,9 +140,12 @@ export function souvenirsAlong(legs, now, preferences, { exclude = [] } = {}) {
     // Don't recommend an event whose known end time today has already passed.
     .filter((event) => !event.endTime || event.endTime > time || (event.until && event.until > today))
     .map(eventSouvenir);
-  const candidates = [...events, ...catalogue()].filter((candidate) => !exclude.some((known) =>
-    (candidate.id && candidate.id === known.id) ||
-    (candidate.url && candidate.url === known.url) ||
+  // A market counts only while it is open, a seasonal one only in season.
+  const places = catalogue().filter((souvenir) => availableAt(souvenir, now));
+  const candidates = [...events, ...places].filter((candidate) => !exclude.some((known) =>
+    // Many records share one source page, so a link identifies something
+    // only when there is no id to go by.
+    (candidate.id && known.id ? candidate.id === known.id : candidate.url && candidate.url === known.url) ||
     candidate.name === known.name || candidate.venue === known.venue
   ));
   return chooseSouvenirs(candidates, legs, preferences);
