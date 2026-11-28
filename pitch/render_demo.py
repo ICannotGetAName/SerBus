@@ -87,8 +87,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         wrapped = work / "page.html"
+        # <base> keeps relative files (film/three.min.js and the city data) loading from next to the page.
         wrapped.write_text(
             '<!doctype html><html><head><meta charset="utf-8">'
+            f'<base href="{source.parent.as_uri()}/">'
             '<meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'
             + source.read_text(encoding="utf-8")
             + "</body></html>",

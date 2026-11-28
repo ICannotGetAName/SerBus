@@ -1,0 +1,1106 @@
+<title>Serbus Smile Reel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a 1920x1080 film frame, three minutes long, held together by one character: a little
+   envelope with a face (the message itself). It pops out of a phone on a sighing U-Bahn platform,
+   watches the name pun happen, sits beside the phone during the demo and reacts (cape when the ride
+   is green, sweat when the U6 is held, a stamp for every souvenir), rides a transit-map line through
+   "how it's built" and the planned extension, and finally pushes the late logo on screen.
+   Every scene change follows the envelope instead of cutting.
+   Everything is a pure function of time t (window.render), so it can be rendered frame by frame.
+   Palette and type are the app's own (Frontend/src/styles.css). Single light look on purpose:
+   this is a video frame, so every colour is set explicitly. */
+:root {
+  color-scheme: light;
+  --paper: #f4f6f8;
+  --card: #ffffff;
+  --ink: #15181c;
+  --muted: #59626b;
+  --rule: #c9ced4;
+  --blue: #0065ae;
+  --green: #408335;
+  --tram: #e30613;
+  --yellow: #ffcb06;
+  --stamp: #d0214a;
+  --amber: #ffb000;
+  --wall: #ee8e3e;
+  --sign: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --text: "Barlow", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: #0c0e11; color: var(--ink); font-family: var(--text);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body.record { padding: 0; display: block; }
+p, h1, h2, h3, h4 { margin: 0; }
+#fit { position: relative; flex: none; }
+body.record #fit { width: 1920px; height: 1080px; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #e7eaee; }
+.scene { position: absolute; inset: 0; }
+
+/* ---------- opening: the platform ---------- */
+#s-open { background: var(--wall); overflow: hidden; }
+.tag { position: absolute; padding: 10px 22px 12px; background: var(--yellow); color: var(--ink); font: 700 40px/1.05 var(--sign); box-shadow: 6px 6px 0 rgba(21, 24, 28, 0.85); border: 3px solid var(--ink); }
+.tag small { display: block; font: 600 22px var(--text); color: #5b4a00; margin-bottom: 2px; }
+
+/* ---------- product: the name ---------- */
+#s-prod { background: var(--blue); color: #fff; overflow: hidden; }
+#word { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font: 700 320px/1 var(--sign); letter-spacing: -0.01em; white-space: nowrap; }
+#word .slot { position: relative; display: inline-block; }
+#word #lb { position: absolute; left: 0; top: 0; color: var(--yellow); }
+#bus { position: absolute; top: 450px; }
+#pun { position: absolute; left: 0; right: 0; top: 485px; text-align: center; font: 600 46px var(--sign); color: #cfe3f5; }
+#pun b { color: #fff; }
+#pun em { font-style: normal; color: var(--yellow); }
+.tagl { position: absolute; left: 0; right: 0; text-align: center; font: 600 60px/1.1 var(--sign); }
+
+/* ---------- the phone ---------- */
+#who { position: absolute; left: 170px; top: 22px; z-index: 5; display: flex; align-items: center; gap: 12px; font: 600 28px var(--sign); }
+#who .av { width: 38px; height: 38px; font-size: 21px; }
+#who small { font: 500 22px var(--text); color: var(--muted); }
+#device { position: absolute; left: 170px; top: 72px; width: 460px; height: 984px; border-radius: 58px; background: var(--ink); padding: 12px; }
+.screen { position: absolute; inset: 12px; border-radius: 46px; overflow: hidden; background: var(--paper); }
+.sbar { position: absolute; left: 0; right: 0; top: 0; height: 38px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; font: 600 16px var(--text); z-index: 5; background: var(--card); }
+.sbar i { display: inline-block; width: 24px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; }
+.view { position: absolute; left: 0; right: 0; top: 38px; bottom: 64px; overflow: hidden; background: var(--paper); }
+.scroll { position: absolute; left: 0; right: 0; top: 0; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; border-top: 2px solid var(--ink); background: var(--card); z-index: 6; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 13px var(--text); color: var(--muted); }
+.tab.on { color: var(--blue); }
+.topbar { height: 58px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--ink); background: var(--card); }
+.topbar .back { font: 600 17px var(--text); color: var(--blue); }
+.topbar strong { font: 700 23px var(--sign); }
+.topbar .end { margin-left: auto; display: flex; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 17px var(--sign); flex: none; }
+.av.a { background: var(--stamp); }
+.av.b { background: var(--blue); }
+.chat { padding: 16px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.day { align-self: center; font: 600 13px var(--text); color: var(--muted); }
+.row { display: flex; }
+.row.out { justify-content: flex-end; }
+.bub { max-width: 84%; padding: 10px 13px 9px; border-radius: 18px; font-size: 17.5px; line-height: 1.28; transform-origin: 0 100%; }
+.bub.in { background: var(--card); border: 2px solid var(--ink); border-bottom-left-radius: 5px; }
+.bub.out { background: var(--blue); color: #fff; border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 5px; font-size: 12.5px; font-weight: 500; opacity: 0.88; }
+.stars { display: inline-flex; align-items: center; gap: 3px; color: var(--stamp); font-weight: 700; }
+.chatbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; display: flex; gap: 8px; align-items: center; background: var(--card); border-top: 2px solid var(--ink); }
+.chatbar .field { flex: 1; min-height: 44px; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 22px; font-size: 16.5px; white-space: nowrap; overflow: hidden; }
+.ph { color: #8b939b; }
+.caret { display: inline-block; width: 2px; height: 18px; background: var(--ink); vertical-align: -3px; margin-left: 1px; }
+.sendbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+.shade { position: absolute; inset: 0; background: rgba(21, 24, 28, 0.45); z-index: 8; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 60px; background: var(--paper); border-top: 3px solid var(--ink); border-radius: 22px 22px 0 0; overflow: hidden; z-index: 9; }
+.sheet .scroll { padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.sheet h2 { font: 700 27px/1 var(--sign); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.sheet h2 span { font: 600 15px var(--text); color: var(--blue); }
+.quote { padding: 8px 12px; border-left: 4px solid var(--blue); background: var(--card); font-size: 16px; }
+.hint { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.routes { display: flex; flex-direction: column; gap: 7px; }
+.ropt { padding: 9px 12px; border: 2px solid var(--rule); border-radius: 10px; background: var(--card); display: flex; flex-direction: column; gap: 5px; }
+.ropt.on { border-color: var(--ink); box-shadow: inset 5px 0 0 var(--ink); }
+.ropt .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ropt .dur { font: 700 22px var(--sign); }
+.ropt .bot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.chain { display: inline-flex; align-items: center; gap: 5px; }
+.line { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 6px; border-radius: 5px; font: 700 16px var(--sign); color: #fff; }
+.plain { display: inline-flex; align-items: center; gap: 5px; font: 600 16px var(--text); }
+.co2 { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font: 700 12.5px var(--text); background: #e3efe0; color: var(--green); }
+.co2.zero { background: #eceef0; color: var(--muted); }
+.box { padding: 12px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); display: flex; flex-direction: column; gap: 9px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.check small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+.cb { width: 22px; height: 22px; flex: none; border: 2px solid var(--ink); border-radius: 5px; display: grid; place-items: center; background: var(--card); color: #fff; }
+.cb.on { background: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 2px solid var(--rule); border-radius: 16px; font: 600 13.5px var(--text); background: var(--card); }
+.chip.on { border-color: var(--stamp); background: var(--stamp); color: #fff; }
+.bigbtn { height: 52px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; font: 700 23px var(--sign); }
+.mapbox { position: relative; height: 340px; border-bottom: 2px solid var(--ink); background: #eef1ec; overflow: hidden; }
+.mapbox svg { display: block; width: 100%; height: 100%; }
+.mapnote { position: absolute; right: 8px; bottom: 4px; font-size: 10px; color: var(--muted); }
+.pad { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.status { padding: 11px 13px; border-radius: 10px; background: var(--card); border: 2px solid var(--ink); display: flex; flex-direction: column; gap: 5px; }
+.status.held { background: var(--yellow); }
+.status.arrived { background: var(--green); color: #fff; border-color: var(--green); }
+.status .main { font: 700 22px/1.1 var(--sign); }
+.status .sub { font-size: 14px; font-weight: 500; }
+.status .late { font: 700 16px var(--text); color: var(--tram); }
+.status.arrived .late, .status.arrived .hint, .status.arrived .routeline { color: #fff; }
+.progress { height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+.progress div { height: 100%; background: var(--ink); }
+.status.arrived .progress div { background: #fff; }
+.routeline { font-size: 13.5px; color: var(--muted); }
+.souvs h3 { font: 700 21px var(--sign); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.count { font: 700 14px var(--text); color: var(--stamp); }
+.srow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 9px; border: 2px solid var(--rule); background: var(--card); margin-bottom: 6px; font-size: 13.5px; }
+.srow.sealed { border-style: dashed; color: var(--muted); }
+.srow strong { display: block; font-size: 14.5px; color: var(--ink); }
+.srow .ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: var(--rule); }
+.letter { padding: 12px 14px; background: var(--card); border: 2px solid var(--ink); border-radius: 10px; }
+.letter .lab { font-size: 13px; color: var(--muted); font-weight: 600; }
+.letter .body { font: 600 19px/1.3 var(--text); margin-top: 4px; }
+.card { border: 2px solid var(--ink); border-radius: 12px; background: var(--card); padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; box-shadow: inset 0 5px 0 var(--ink-c); }
+.card .theme { display: flex; justify-content: space-between; align-items: center; font: 700 13px var(--text); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-c); }
+.card .theme span { display: inline-flex; gap: 6px; align-items: center; }
+.card h4 { font: 700 22px/1.05 var(--sign); }
+.card .place { display: flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 600; }
+.card .when { font-size: 13.5px; color: var(--muted); }
+.card .story { font-size: 14px; line-height: 1.38; }
+.card .foot { display: flex; flex-direction: column; gap: 3px; padding-top: 6px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.card .foot a { color: var(--blue); font-weight: 600; text-decoration: underline; }
+
+/* ---------- small windows ---------- */
+.pip { position: absolute; left: 676px; width: 390px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; z-index: 12; transform-origin: 0 50%; }
+.pip-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--ink); color: #fff; font: 700 21px var(--sign); letter-spacing: 0.02em; }
+.pip-head .ctag { margin-left: auto; padding: 1px 8px 2px; border-radius: 5px; background: var(--yellow); color: var(--ink); font: 700 13px var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+.pip-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.pip-wire { position: absolute; left: 630px; height: 3px; background: var(--ink); z-index: 11; }
+.kg { font: 700 54px/1 var(--sign); color: var(--green); font-variant-numeric: tabular-nums; }
+.kg small { font-size: 24px; color: var(--muted); margin-left: 6px; }
+.lab2 { font: 600 13px var(--text); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.hero { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f1f6ef; border: 2px solid var(--green); }
+.hero .medal { width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; flex: none; }
+.hero strong { display: block; font: 700 21px var(--sign); }
+.hero span { font-size: 13.5px; color: var(--muted); }
+.bar { height: 9px; border-radius: 5px; background: #dfe6dc; overflow: hidden; }
+.bar div { height: 100%; background: var(--green); }
+.mini { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--paper); }
+.mini .topbar { height: 46px; }
+.mini .topbar strong { font-size: 20px; }
+.mini .chat { padding: 12px 12px 14px; }
+.incoming { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 2px dashed var(--ink); border-radius: 14px; background: var(--card); }
+.incoming .env { width: 38px; height: 38px; border-radius: 50%; background: var(--yellow); display: grid; place-items: center; flex: none; }
+.incoming strong { display: block; font-size: 16px; }
+.incoming span { font-size: 13.5px; color: var(--muted); }
+.nope { display: flex; gap: 8px; flex-wrap: wrap; }
+.nope span { padding: 3px 10px; border-radius: 12px; background: #eceef0; color: var(--muted); font: 600 13.5px var(--text); text-decoration: line-through; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+.toggle strong { display: block; font-size: 16px; }
+.toggle span { font-size: 13.5px; color: var(--muted); }
+.sw { width: 52px; height: 30px; border-radius: 15px; background: var(--green); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+
+/* ---------- narrator column ---------- */
+#panel { position: absolute; left: 1120px; top: 56px; width: 730px; bottom: 60px; }
+#rail { position: relative; height: 70px; }
+#rail .track { position: absolute; left: 12px; right: 12px; top: 13px; height: 6px; background: var(--rule); border-radius: 3px; }
+#rail .fill { position: absolute; left: 12px; top: 13px; height: 6px; background: var(--ink); border-radius: 3px; }
+#rail .stn { position: absolute; top: 4px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 5px solid var(--ink); background: #e7eaee; }
+#rail .stn.on { background: var(--yellow); }
+#rail .stn span { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); font: 600 19px var(--sign); white-space: nowrap; color: var(--muted); }
+#rail .stn.on span { color: var(--ink); }
+.beat { position: absolute; left: 0; right: 0; top: 120px; }
+.eyebrow { font: 600 22px var(--sign); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.beat h1 { font: 700 80px/0.95 var(--sign); letter-spacing: -0.01em; margin-top: 10px; text-wrap: balance; }
+.beat .lede { font: 500 27px/1.36 var(--text); margin-top: 22px; max-width: 30em; }
+.hl { background: var(--yellow); padding: 0 8px; }
+
+/* ---------- the line: how it's built, and the planned extension ---------- */
+#s-line { background: var(--paper); overflow: hidden; }
+.ttl-wrap { position: absolute; left: 150px; top: 80px; right: 150px; }
+.ttl-wrap .eb { font: 600 26px var(--sign); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ttl-wrap h2 { margin-top: 8px; font: 700 84px/1.12 var(--sign); letter-spacing: -0.01em; }
+.ttl-wrap h2 em { font-style: normal; background: var(--yellow); padding: 0 10px; }
+#linegrp { position: absolute; left: 0; top: 0; width: 3400px; height: 1080px; }
+.lbl { position: absolute; top: 612px; width: 340px; margin-left: -170px; text-align: center; }
+.lbl b { display: block; font: 700 42px/1 var(--sign); }
+.lbl span { display: block; margin-top: 8px; font: 500 22px/1.3 var(--text); color: var(--muted); }
+.lbl .plan { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 6px; border: 2px dashed var(--ink); font: 700 16px var(--text); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- ending: the smiling city ---------- */
+#s-map { background: #eef1ec; overflow: hidden; }
+#slogan { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); width: 1240px; padding: 46px 60px 52px; background: var(--card); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 12px 12px 0 var(--ink); text-align: center; }
+#slogan p { font: 700 104px/1 var(--sign); letter-spacing: -0.01em; }
+#slogan p + p { margin-top: 16px; color: var(--blue); }
+#s-end { background: var(--blue); color: #fff; overflow: hidden; }
+#logo { position: absolute; left: 150px; top: 200px; font: 700 300px/0.9 var(--sign); letter-spacing: -0.02em; white-space: nowrap; }
+#servus { position: absolute; left: 158px; top: 500px; font: 700 150px/0.95 var(--sign); color: var(--yellow); }
+#late-pill { position: absolute; left: 158px; top: 330px; display: flex; align-items: center; gap: 18px; padding: 14px 26px; border-radius: 12px; background: #0b0d10; color: var(--amber); font: 700 56px var(--sign); }
+#late-pill .dl { color: #ff5b4d; }
+#credit { position: absolute; left: 158px; bottom: 120px; font: 500 28px var(--text); }
+
+/* ---------- the envelope character ---------- */
+#mascot { position: absolute; left: 0; top: 0; width: 240px; height: 200px; transform-origin: 120px 110px; z-index: 35; }
+#mbub { position: absolute; z-index: 36; max-width: 380px; padding: 14px 20px 16px; background: var(--card); border: 4px solid var(--ink); border-radius: 22px; font: 700 30px/1.1 var(--sign); color: var(--ink); white-space: normal; transform-origin: 20% 100%; }
+#mbub::after { content: ""; position: absolute; left: 46px; bottom: -20px; width: 26px; height: 26px; background: var(--card); border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink); transform: rotate(45deg) skew(10deg, 10deg); }
+
+/* subtitles */
+#sub { position: absolute; z-index: 30; padding: 22px 28px; background: var(--ink); color: #fff; border-radius: 14px; font: 500 29px/1.36 var(--text); display: flex; align-items: center; }
+#sub.side { left: 1120px; width: 730px; bottom: 60px; min-height: 160px; }
+#sub.wide { left: 260px; width: 1400px; bottom: 40px; min-height: 0; justify-content: center; text-align: center; background: rgba(21, 24, 28, 0.9); }
+#sub i { font-style: italic; color: var(--yellow); }
+#sub small { font-size: 22px; opacity: 0.85; }
+
+/* overlays */
+#ring { position: absolute; border: 5px solid var(--yellow); border-radius: 14px; box-shadow: 0 0 0 4px rgba(21, 24, 28, 0.85); pointer-events: none; z-index: 15; }
+#tap { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(21, 24, 28, 0.28); border: 3px solid var(--ink); pointer-events: none; z-index: 16; }
+
+/* preview controls (hidden when recording) */
+#controls { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-radius: 12px; background: rgba(12, 14, 17, 0.9); color: #fff; font: 600 15px var(--text); z-index: 50; width: min(760px, calc(100% - 32px)); }
+#controls button { border: 0; border-radius: 8px; padding: 7px 14px; background: #fff; color: var(--ink); font: 700 16px var(--sign); cursor: pointer; }
+#controls button:focus-visible, #scrub:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+#scrub { flex: 1; min-width: 0; }
+#time { font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+body.record #controls { display: none; }
+@media (prefers-reduced-motion: reduce) { #controls button { transition: none; } }
+</style>
+
+<div id="fit"><div id="stage"></div></div>
+<div id="controls">
+  <button type="button" id="playbtn">Play</button>
+  <input type="range" id="scrub" min="0" max="182" step="0.1" value="0" aria-label="Position in the video">
+  <span id="time">0:00 / 3:02</span>
+</div>
+
+<script>
+(() => {
+"use strict";
+const DURATION = 182;
+const RECORD = new URLSearchParams(location.search).has("record");
+if (RECORD) document.body.classList.add("record");
+// Marks the two views that the app does not have yet (CO2 profile, "something is on its way").
+const CONCEPT_TAGS = true;
+
+// ---------------- narration: [start s, text, language, translation] ----------------
+// render_demo.py reads this for the voice track; "de" lines get a German voice.
+const NARRATION = [
+  [0.6, "Munich has two seasons."],
+  [2.8, "Oktoberfest.", "de"],
+  [4.3, "Und Schienenersatzverkehr.", "de", "And rail replacement buses."],
+  [6.8, "Every day, thousands of us stand on a platform, staring at a plus five."],
+  [12.6, "We can't fix the S-Bahn. We're a hackathon team, not a miracle."],
+  [17.6, "But we can make the wait put a smile on your face."],
+  [22.4, "Meet Serbus. That's Servus, plus Bus."],
+  [26.2, "A messenger where your messages ride Munich's real public transport."],
+  [30.6, "When the train arrives, your message arrives. Not a second earlier."],
+  [35.6, "Anna wants Ben to come to the Christmas market tonight. She writes, and picks how her message travels."],
+  [43.8, "Greener choices add CO2 savings to her profile. The greenest senders become Munich's local heroes."],
+  [52.8, "She sends it. Ben only knows something is coming. Not how, and not when."],
+  [60.6, "That's the point. Slow is a feature. Waiting turns into looking forward."],
+  [68.8, "The message follows live MVG data. If the U-Bahn is late, so is your message."],
+  [77.6, "Finally, someone else can blame the MVG."],
+  [85.6, "And the route itself is a discovery. Anything happening near the way can be picked up: events, history, a green corner."],
+  [96.6, "On foot, it takes the small paths, right through the Hofgarten. Anna sees every find the moment it happens."],
+  [108.2, "If Ben shares his live location, the message goes to Ben, not to an address. It follows him until it finds him."],
+  [121.2, "Only now does Ben get it: the message, the way it travelled, and everything it found, linked to the official pages."],
+  [129.6, "One smile, delivered."],
+  [135.8, "Under the hood, it's all real Munich data."],
+  [139.4, "MVG for routes and live delays. muenchen dot de for today's events. OpenStreetMap for the paths in between."],
+  [146.4, "One shared trip engine moves every message, second by second."],
+  [150.8, "And the line keeps growing: more of Munich's open data, so there's more to discover on every route."],
+  [157.6, "And your Deutschlandticket, so your message can ride anything."],
+  [161.8, "Every message that arrives leaves a smile somewhere in Munich."],
+  [166.2, "And every green ride makes its sender a little bit of a city hero."],
+  [171.4, "So, be a city hero. Put a smile on Munich's face."],
+  [176.2, "Serbus…"],
+  [178.6, "Servus!"],
+];
+window.NARR_DUR = NARRATION.map(([, s]) => s.split(/\s+/).length / 2.7 + (s.length > 18 && s.split(/\s+/).length < 3 ? 0.8 : 0));
+const SUBTEXT = (s) => s.replace("muenchen dot de", "muenchen.de");
+
+// What the envelope says, in a speech bubble.
+const BUBBLES = [
+  [18.6, 21.4, "Servus!"],
+  [36.0, 40.6, "Hi, I'm the message. I'll take it from here."],
+  [48.4, 52.2, "A cape? For me?"],
+  [55.0, 60.2, "Shh. Don't tell Ben."],
+  [70.2, 74.8, "Stellwerksstörung. Classic."],
+  [80.4, 85.0, "I'm not late. I'm authentically Munich."],
+  [91.8, 95.2, "Ooh, the Hofgarten!"],
+  [100.8, 105.6, "Two souvenirs. I'm basically a tourist now."],
+  [109.0, 113.4, "Ben! Wait up!"],
+  [117.8, 120.8, "Souvenir number three!"],
+  [122.4, 125.8, "Special delivery!"],
+  [153.9, 156.9, "More to discover? Ooh."],
+  [157.6, 161.0, "Unlimited rides? Yes please."],
+  [164.2, 168.8, "Look at all those faces."],
+  [177.9, 181.6, "Sorry. I took the S8."],
+];
+
+// ---------------- helpers ----------------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const pop = (x) => { const c = 1.7; x = clamp(x); return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const span = (t, a, b, f = 0.35) => Math.min(ease(prog(t, a, a + f)), 1 - ease(prog(t, b - f, b)));
+const typed = (text, t, a, b) => text.slice(0, Math.round(text.length * prog(t, a, b)));
+const lerp = (a, b, k) => a + (b - a) * k;
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function through(t, keys) { // piecewise linear through [t, value] keys
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) return lerp(keys[i - 1][1], keys[i][1], (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+  return keys[keys.length - 1][1];
+}
+
+const P = {
+  mail: "M3 6h18v12H3z M3 7l9 6 9-6", map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6",
+  tram: "M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z M5 10h14 M8 21l2-4 M16 21l-2-4",
+  walk: "M13 3.5a1.6 1.6 0 1 1 0 .1 M10 21l2-6 3 3v3 M12 15l-1-5 4 2 2 3 M11 10l-3 3",
+  bike: "M5.5 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M18.5 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M5.5 17.5 10 9h5l3.5 8.5 M10 9 8.5 6H6 M15 9l-3 8.5",
+  car: "M5 16v-5l2-5h10l2 5v5 M3 16h18v3H3z M5 11h14", lock: "M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3",
+  pin: "M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z M12 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
+  ticket: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z M14 7v10",
+  leaf: "M5 19c0-9 6-14 15-14 0 9-5 15-14 15 M5 19l7-7",
+  sparkles: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",
+  history: "M4 21V9l8-5 8 5v12 M9 21v-5a3 3 0 0 1 6 0v5 M2 21h20", utensils: "M7 3v18 M4 3v5a3 3 0 0 0 6 0V3 M17 3c-2 0-3 3-3 6s1 4 3 4v8",
+  check: "M5 12l4 4 10-10", send: "M5 12h14 M13 6l6 6-6 6", medal: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14 7 22l5-3 5 3-1.5-8",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+};
+const icon = (n, s = 18, filled = false) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const u6 = `<span class="line" style="background:#0065ae">${icon("tram", 14)}U6</span>`;
+const u3 = `<span class="line" style="background:#ec6725">${icon("tram", 14)}U3</span>`;
+const walkI = `<span class="plain">${icon("walk", 17)}</span>`;
+const sep = `<span style="color:#8b939b">›</span>`;
+const envIcon = (s = 20) => `<svg width="${s}" height="${s * 0.72}" viewBox="0 0 26 19" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="16" rx="2.5" fill="#fff" stroke="#15181c" stroke-width="2.4"/><path d="M2.5 3 13 11 23.5 3" fill="none" stroke="#15181c" stroke-width="2"/></svg>`;
+
+// ---------------- the opening platform ----------------
+const PEOPLE = [ // x, coat, skin, hair, what they sigh
+  { x: 330, coat: "#3c6e9f", skin: "#f1c7a6", hair: "#5a3b22", say: "Seufz.", at: 7.2 },
+  { x: 650, coat: "#408335", skin: "#8d5a3b", hair: "#1d1d1d", say: "Again?!", at: 7.9 },
+  { x: 1000, coat: "#d0214a", skin: "#f3d1b8", hair: "#b5651d", say: "…", at: 8.6, anna: true },
+  { x: 1330, coat: "#6e4488", skin: "#c98b64", hair: "#2a2a2a", say: "+6?!", at: 10.8 },
+  { x: 1650, coat: "#c4581b", skin: "#f1c7a6", hair: "#e0c068", say: "Typisch.", at: 9.3 },
+];
+const SMILE_AT = [19.3, 19.6, 18.6, 19.9, 20.2];
+function mouthD(k) { // 0 = frown, 1 = big smile; centred at 0,0
+  const e = 8 - 8 * k, c = -6 + 24 * k;
+  return `M-17 ${e.toFixed(1)} Q0 ${c.toFixed(1)} 17 ${e.toFixed(1)}`;
+}
+function personSVG(p, i) {
+  const x = p.x, hy = 560;
+  return `<g id="pp${i}">
+    <path d="M${x - 66} 900 L${x - 66} 690 Q${x - 66} 632 ${x} 632 Q${x + 66} 632 ${x + 66} 690 L${x + 66} 900 Z" fill="${p.coat}" stroke="#15181c" stroke-width="5"/>
+    <rect x="${x - 16}" y="${hy + 42}" width="32" height="36" fill="${p.skin}"/>
+    <circle cx="${x}" cy="${hy}" r="52" fill="${p.skin}" stroke="#15181c" stroke-width="5"/>
+    <path d="M${x - 55} ${hy - 4} Q${x - 52} ${hy - 66} ${x} ${hy - 62} Q${x + 52} ${hy - 66} ${x + 55} ${hy - 4} Q${x + 34} ${hy - 30} ${x} ${hy - 30} Q${x - 34} ${hy - 30} ${x - 55} ${hy - 4} Z" fill="${p.hair}" stroke="#15181c" stroke-width="4"/>
+    <circle cx="${x - 18}" cy="${hy + 4}" r="5.5" fill="#15181c"/><circle cx="${x + 18}" cy="${hy + 4}" r="5.5" fill="#15181c"/>
+    <path id="pp${i}-m" transform="translate(${x} ${hy + 26})" d="${mouthD(0)}" fill="none" stroke="#15181c" stroke-width="5" stroke-linecap="round"/>
+    <g id="pp${i}-ph"><rect x="${x - 4}" y="676" width="44" height="74" rx="8" fill="#15181c"/><rect id="pp${i}-scr" x="${x + 1}" y="682" width="34" height="58" rx="4" fill="#3a4047"/></g>
+    <circle cx="${x - 6}" cy="722" r="11" fill="${p.skin}" stroke="#15181c" stroke-width="4"/><circle cx="${x + 42}" cy="716" r="11" fill="${p.skin}" stroke="#15181c" stroke-width="4"/>
+    <g id="pp${i}-sigh" opacity="0"><path d="M${x + 40} ${hy - 70} q-6 -40 40 -44 q20 -30 60 -10 q44 -4 40 34 q22 26 -10 44 q-30 22 -70 6 q-50 10 -60 -30z" fill="#fff" stroke="#15181c" stroke-width="4"/>
+      <text x="${x + 110}" y="${hy - 62}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="34" fill="#15181c">${p.say}</text></g>
+  </g>`;
+}
+function openingSVG() {
+  let tiles = "";
+  for (let x = 0; x <= 1920; x += 64) tiles += `<path d="M${x} 70V640" stroke="#e07f30" stroke-width="2"/>`;
+  for (let y = 70; y <= 640; y += 64) tiles += `<path d="M0 ${y}H1920" stroke="#e07f30" stroke-width="2"/>`;
+  const amber = 'font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600"';
+  return `<svg width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true" style="position:absolute;left:0;top:0">
+    <rect width="1920" height="1080" fill="#ee8e3e"/>${tiles}
+    <rect width="1920" height="70" fill="#2b3036"/>
+    <rect y="372" width="1920" height="74" fill="#0065ae"/>
+    <rect x="150" y="381" width="56" height="56" rx="6" fill="#fff"/><text x="178" y="428" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="48" fill="#0065ae">U</text>
+    <text x="226" y="428" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="50" fill="#fff">Marienplatz</text>
+    <text x="1770" y="428" text-anchor="end" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="50" fill="#fff">Marienplatz</text>
+    <path d="M700 70V110 M1220 70V110" stroke="#15181c" stroke-width="6"/>
+    <rect x="600" y="104" width="720" height="210" rx="10" fill="#0b0d10" stroke="#2b3036" stroke-width="8"/>
+    <text x="634" y="166" ${amber} font-size="46" fill="#ffb000">U6  Garching-Forschungsz.</text>
+    <text id="bd1" x="1286" y="166" text-anchor="end" ${amber} font-weight="700" font-size="50" fill="#ff5b4d">+5</text>
+    <text x="634" y="230" ${amber} font-size="46" fill="#ffb000">U3  Moosach</text>
+    <text x="1286" y="230" text-anchor="end" ${amber} font-weight="700" font-size="50" fill="#ff5b4d">+4</text>
+    <text x="634" y="290" ${amber} font-size="34" fill="#8a7440">Stellwerksstörung · Bitte beachten Sie die Durchsagen</text>
+    <rect y="640" width="1920" height="70" fill="#3a3f45"/>
+    <rect y="700" width="1920" height="380" fill="#b9c0c7"/>
+    <rect y="700" width="1920" height="16" fill="#f4f6f8"/>
+    <path d="M0 716H1920" stroke="#15181c" stroke-width="3" stroke-dasharray="18 14"/>
+    <ellipse id="glow" cx="1018" cy="712" rx="70" ry="70" fill="#ffcb06" opacity="0"/>
+    ${PEOPLE.map(personSVG).join("")}
+  </svg>
+  <div class="tag" id="tag1" style="left:120px;top:150px;transform:rotate(-4deg)"><small>Season 1</small>Oktoberfest</div>
+  <div class="tag" id="tag2" style="left:1400px;top:150px;transform:rotate(3deg)"><small>Season 2</small>Schienenersatzverkehr</div>`;
+}
+
+// ---------------- the product scene ----------------
+const BUS = `<svg width="400" height="170" viewBox="0 0 400 170" aria-hidden="true">
+  <rect x="6" y="10" width="388" height="128" rx="22" fill="#fff" stroke="#15181c" stroke-width="6"/>
+  <rect x="6" y="104" width="388" height="16" fill="#0065ae"/>
+  <rect x="26" y="30" width="62" height="54" rx="8" fill="#9cc6ea" stroke="#15181c" stroke-width="4"/>
+  ${[110, 180, 250, 320].map((x) => `<rect x="${x}" y="30" width="56" height="54" rx="6" fill="#9cc6ea" stroke="#15181c" stroke-width="4"/>`).join("")}
+  <rect x="40" y="16" width="120" height="12" rx="3" fill="#0b0d10"/><text x="100" y="26.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="11" fill="#ffb000">SERBUS · ALLE ZIELE</text>
+  <circle cx="90" cy="140" r="24" fill="#15181c"/><circle cx="90" cy="140" r="9" fill="#c9ced4"/>
+  <circle cx="310" cy="140" r="24" fill="#15181c"/><circle cx="310" cy="140" r="9" fill="#c9ced4"/>
+</svg>`;
+
+// ---------------- demo map (real coordinates, projected for a 436x340 box) ----------------
+const proj = (lat, lon) => [218 + (lon - 11.585) * 8200, 16 + (48.1632 - lat) * 12100];
+const PL = {
+  M: proj(48.1373, 11.5755), O: proj(48.1425, 11.5775),
+  W1: proj(48.1430, 11.5800), W2: proj(48.1432, 11.5838), W3: proj(48.1446, 11.5869), W4: proj(48.1497, 11.5893),
+  CT: proj(48.1527, 11.5920), B2: proj(48.1534, 11.5934), N1: proj(48.1572, 11.5905), MF: proj(48.1617, 11.5865),
+  CK: proj(48.1379, 11.5741), HG: proj(48.1436, 11.5805), WM: proj(48.1527, 11.5935),
+};
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const RIDE = [PL.M, PL.O, PL.W1, PL.W2, PL.W3, PL.W4, PL.CT, PL.B2];
+const cum = RIDE.reduce((acc, p, i) => (acc.push(i ? acc[i - 1] + dist(RIDE[i - 1], p) : 0), acc), []);
+const [dM, dO, dW1, , , dW4, dCT, dB2] = cum;
+const dHold = dO * 0.55;
+const planned = dW4 + dist(PL.W4, PL.CT) + dist(PL.CT, PL.N1) + dist(PL.N1, PL.MF);
+const KEYS = [[55, dM], [69, dHold], [80, dHold], [83, dO], [91.5, dW1], [112, dW4], [117.6, dCT], [120, dB2]];
+const rideDist = (t) => (t <= 55 ? 0 : through(t, KEYS));
+function pointAt(d) {
+  for (let i = 1; i < RIDE.length; i++) {
+    if (d <= cum[i]) { const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1); return [lerp(RIDE[i - 1][0], RIDE[i][0], f), lerp(RIDE[i - 1][1], RIDE[i][1], f)]; }
+  }
+  return RIDE[RIDE.length - 1];
+}
+const pts = (arr) => arr.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+const CORRIDOR_PX = 0.0054 * 12100; // 600 m
+function mapSVG(id) {
+  const ring = [proj(48.1425, 11.5650), proj(48.1430, 11.5800), proj(48.1385, 11.5840), proj(48.1335, 11.5835), proj(48.1318, 11.5700), proj(48.1365, 11.5630), proj(48.1425, 11.5650)];
+  const isar = [proj(48.1660, 11.6010), proj(48.1560, 11.5985), proj(48.1470, 11.5935), proj(48.1400, 11.5880), proj(48.1340, 11.5862), proj(48.1270, 11.5860)];
+  const park = [proj(48.1640, 11.5880), proj(48.1640, 11.5990), proj(48.1470, 11.5935), proj(48.1438, 11.5875), proj(48.1452, 11.5850), proj(48.1560, 11.5880), proj(48.1640, 11.5880)];
+  const hof = [proj(48.1440, 11.5785), proj(48.1440, 11.5830), proj(48.1422, 11.5830), proj(48.1422, 11.5785)];
+  const font = 'font-family="Barlow Condensed, Arial Narrow, sans-serif"';
+  const stop = (p, name, dx, dy, anchor) =>
+    `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" stroke="#15181c" stroke-width="3"/><text x="${p[0] + dx}" y="${p[1] + dy}" text-anchor="${anchor}" ${font} font-weight="600" font-size="14" fill="#15181c">${name}</text>`;
+  const souv = (p, key, color, ic) =>
+    `<g id="${id}-${key}" opacity="0"><circle id="${id}-${key}-ping" cx="${p[0]}" cy="${p[1]}" r="11" fill="none" stroke="${color}" stroke-width="3"/><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${color}" stroke="#fff" stroke-width="2"/><path transform="translate(${p[0] - 6.5} ${p[1] - 6.5}) scale(0.54)" d="${P[ic]}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="0 0 436 340" aria-hidden="true">
+    <rect width="436" height="340" fill="#eef1ec"/>
+    <polygon points="${pts(park)}" fill="#d6e6cf"/><polygon points="${pts(hof)}" fill="#cfe2c6"/>
+    <polyline points="${pts(ring)}" fill="#e4e7e2" stroke="#d3d8d2" stroke-width="7" stroke-linejoin="round"/>
+    <polyline points="${pts(isar)}" fill="none" stroke="#a9cbe6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="${proj(48.1590, 11.5995)[0] - 4}" y="${proj(48.1590, 11.5995)[1]}" font-family="Barlow, sans-serif" font-style="italic" font-size="12" fill="#5d86a8">Isar</text>
+    <text x="${proj(48.1612, 11.5890)[0]}" y="${proj(48.1612, 11.5890)[1]}" ${font} font-size="12" letter-spacing="1.5" fill="#5f7d55">ENGLISCHER GARTEN</text>
+    <text x="${proj(48.1355, 11.5652)[0]}" y="${proj(48.1355, 11.5652)[1]}" ${font} font-size="12" letter-spacing="1.5" fill="#8b939b">ALTSTADT</text>
+    <polyline id="${id}-corr" points="${pts([PL.M, PL.O, PL.W1, PL.W2, PL.W3, PL.W4, PL.CT, PL.N1, PL.MF])}" fill="none" stroke="#ffcb06" stroke-opacity="0.2" stroke-width="${2 * CORRIDOR_PX}" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+    <polyline id="${id}-old" points="${pts([PL.W4, PL.CT, PL.N1, PL.MF])}" fill="none" stroke="#59626b" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <polyline points="${pts([PL.O, PL.W1, PL.W2, PL.W3, PL.W4])}" fill="none" stroke="#59626b" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="${id}-new" points="${pts([PL.W4, PL.CT, PL.B2])}" fill="none" stroke="#15181c" stroke-width="4.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/>
+    <polyline points="${pts([PL.M, PL.O])}" fill="none" stroke="#0065ae" stroke-width="7" stroke-linecap="round"/>
+    ${stop(PL.M, "Marienplatz", 10, 5, "start")}${stop(PL.O, "Odeonsplatz", -10, 5, "end")}
+    <text x="${PL.CT[0] - 14}" y="${PL.CT[1] + 4}" text-anchor="end" ${font} font-weight="600" font-size="13" fill="#15181c">Chinesischer Turm</text>
+    <text x="${PL.MF[0] - 10}" y="${PL.MF[1] - 12}" text-anchor="middle" ${font} font-weight="600" font-size="13" fill="#15181c">Münchner Freiheit</text>
+    ${souv(PL.CK, "ck", "#d0214a", "ticket")}${souv(PL.HG, "hg", "#408335", "leaf")}${souv(PL.WM, "wm", "#d0214a", "ticket")}
+    <g id="${id}-ben"><circle id="${id}-ben-ping" r="13" fill="none" stroke="#0065ae" stroke-width="3" opacity="0"/><circle r="13" fill="#0065ae" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" ${font} font-weight="700" font-size="16" fill="#fff">B</text></g>
+    <g id="${id}-env"><rect x="-13" y="-9" width="26" height="18" rx="2.5" fill="#fff" stroke="#15181c" stroke-width="2.5"/><path d="M-12 -7.5 0 1 12 -7.5" fill="none" stroke="#15181c" stroke-width="2"/></g>
+  </svg><span class="mapnote">© OpenStreetMap contributors</span>`;
+}
+
+// ---------------- souvenirs (today's snapshot + sourced catalogue) ----------------
+const SOUV = {
+  ck: { at: 56, color: "#d0214a", ico: "ticket", theme: "Events & Activities", name: "Münchner Christkindlmarkt 2026", venue: "Marienplatz in München", when: "Today 10:00–21:00 · until 24 Dec",
+        story: "Vom 20. November bis 24. Dezember 2026 findet der Münchner Christkindlmarkt rund um den Marienplatz statt. An 138 Standln könnt ihr Weihnachtsgeschenke und Christbaumschmuck…", near: "Marienplatz", src: "Event details" },
+  hg: { at: 91.5, color: "#408335", ico: "leaf", theme: "Nature & Outdoors", name: "Hofgarten", venue: "Hofgarten", when: "",
+        story: "The Hofgarten lies beside the Residenz. The garden has gravel paths, fountains, flower beds and a round pavilion.", near: "Hofgarten", src: "Read the story" },
+  wm: { at: 117.4, color: "#d0214a", ico: "ticket", theme: "Events & Activities", name: "Weihnachtsmarkt am Chinesischen Turm", venue: "Chinesischer Turm", when: "Today 11:00–20:30 · until 23 Dec",
+        story: "Adventsstimmung im Englischen Garten verbreitet der Weihnachtsmarkt am Chinesischen Turm.", near: "Chinesischer Turm", src: "Event details" },
+};
+const card = (k, id) => { const s = SOUV[k]; return `<article class="card" id="${id}" style="--ink-c:${s.color}">
+  <div class="theme"><span>${icon(s.ico, 16)}${s.theme}</span><span>${icon("star", 16, true)}</span></div>
+  <h4>${s.name}</h4><p class="place">${icon("pin", 14)}${s.venue}</p>${s.when ? `<p class="when">${s.when}</p>` : ""}
+  <p class="story">${s.story}</p><div class="foot"><span>Picked up near ${s.near}</span><a id="${id}-src">muenchen.de · Official city portal · ${s.src}</a></div></article>`; };
+
+// ---------------- the line (how it's built + planned extension) ----------------
+const LINE_Y = 560;
+const STN = [
+  { id: "l1", x: 260, name: "MVG", sub: "Routes and live delays" },
+  { id: "l2", x: 640, name: "muenchen.de", sub: "Today's events, from each official page" },
+  { id: "l3", x: 1020, name: "OpenStreetMap", sub: "Walking and cycling paths" },
+  { id: "l4", x: 1480, name: "Trip engine", sub: "One module for server and app · 57 tests", big: true },
+  { id: "l5", x: 1800, name: "Ben's phone", sub: "Arrives with a smile" },
+  { id: "l6", x: 2290, name: "More open data", sub: "opendata.muenchen.de: parks, culture, neighbourhood stories", plan: true },
+  { id: "l7", x: 2790, name: "Deutschlandticket", sub: "Link it, and your message rides anything", plan: true },
+];
+function lineSVG() {
+  const node = (s) => s.big
+    ? `<rect id="${s.id}-n" x="${s.x - 70}" y="${LINE_Y - 34}" width="140" height="68" rx="34" fill="#fff" stroke="#15181c" stroke-width="9"/>`
+    : `<circle id="${s.id}-n" cx="${s.x}" cy="${LINE_Y}" r="${s.plan ? 24 : 26}" fill="#fff" stroke="#15181c" stroke-width="9" ${s.plan ? 'stroke-dasharray="10 8"' : ""}/>`;
+  return `<svg width="3400" height="1080" aria-hidden="true" style="position:absolute;left:0;top:0">
+    <path d="M-40 ${LINE_Y}H1800" stroke="#0065ae" stroke-width="18" stroke-linecap="round"/>
+    <path d="M1830 ${LINE_Y}H3000" stroke="#0065ae" stroke-width="18" stroke-linecap="round" stroke-dasharray="0.1 34"/>
+    ${STN.map(node).join("")}
+  </svg>
+  ${STN.map((s) => `<div class="lbl" id="${s.id}-l" style="left:${s.x}px">${s.plan ? '<span class="plan">Planned</span>' : ""}<b>${s.name}</b><span>${s.sub}</span></div>`).join("")}`;
+}
+
+// ---------------- the smiling city ----------------
+const CITY_LINES = {
+  U6: { c: "#0065ae", p: [[860, -20], [880, 300], [900, 600], [860, 900], [820, 1100]] },
+  U3: { c: "#ec6725", p: [[480, 60], [700, 330], [900, 600], [930, 880], [1010, 1100]] },
+  S: { c: "#408335", p: [[-20, 650], [400, 632], [700, 612], [900, 600], [1200, 640], [1500, 700], [1940, 720]] },
+  U5: { c: "#bc7a00", p: [[180, 920], [600, 700], [900, 600], [1300, 560], [1600, 380], [1940, 300]] },
+  T: { c: "#e30613", p: [[260, 300], [600, 420], [800, 470], [1100, 420], [1420, 250], [1700, 160]] },
+  U2: { c: "#c20831", p: [[1520, 1100], [1300, 830], [1100, 700], [900, 600], [700, 420], [560, -20]] },
+};
+const TRIPS = [
+  ["U6", 0.1, 0.48, 162.0, 2.6], ["S", 0.05, 0.42, 162.4, 2.8], ["U3", 0.3, 0.82, 162.8, 2.4], ["U5", 0.6, 0.95, 163.0, 2.6],
+  ["T", 0.0, 0.62, 163.3, 2.5], ["U2", 0.2, 0.7, 163.6, 2.6], ["S", 0.95, 0.55, 164.0, 2.8], ["U6", 0.95, 0.6, 164.3, 2.4],
+  ["U3", 0.0, 0.34, 164.8, 2.2], ["U5", 0.12, 0.44, 165.1, 2.6], ["T", 1.0, 0.7, 165.5, 2.4], ["U2", 0.76, 1.0, 165.8, 2.2],
+  ["S", 0.25, 0.62, 166.2, 2.4], ["U6", 0.3, 0.76, 166.6, 2.4], ["U3", 0.86, 0.98, 167.0, 1.8], ["U5", 0.42, 0.76, 167.4, 2.2],
+  ["T", 0.3, 0.12, 167.8, 2.0], ["U2", 0.4, 0.05, 168.2, 2.2],
+];
+function polyAt(p, f) {
+  const segs = []; let total = 0;
+  for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); segs.push(d); total += d; }
+  let d = clamp(f) * total;
+  for (let i = 0; i < segs.length; i++) {
+    if (d <= segs[i]) { const k = d / segs[i]; return [lerp(p[i][0], p[i + 1][0], k), lerp(p[i][1], p[i + 1][1], k)]; }
+    d -= segs[i];
+  }
+  return p[p.length - 1];
+}
+const smileFace = (id) => `<g id="${id}" opacity="0"><circle r="24" fill="#ffcb06" stroke="#15181c" stroke-width="4"/><circle cx="-8" cy="-5" r="3.5" fill="#15181c"/><circle cx="8" cy="-5" r="3.5" fill="#15181c"/><path d="M-11 5 Q0 17 11 5" fill="none" stroke="#15181c" stroke-width="3.5" stroke-linecap="round"/></g>`;
+function citySVG() {
+  const isar = "M1390 -20 C 1330 200, 1250 380, 1250 540 C 1250 700, 1300 820, 1220 1100";
+  const ptsS = (p) => p.map((q) => q.join(",")).join(" ");
+  return `<svg width="1920" height="1080" aria-hidden="true" style="position:absolute;left:0;top:0"><g id="cityg">
+    <rect x="-400" y="-300" width="2720" height="1680" fill="#eef1ec"/>
+    <path d="M1040 70 C 1160 40, 1290 90, 1300 200 C 1310 330, 1260 470, 1180 500 C 1110 520, 1060 430, 1050 330 C 1040 230, 980 120, 1040 70 Z" fill="#d6e6cf"/>
+    <ellipse cx="900" cy="600" rx="190" ry="140" fill="#e2e5df" stroke="#d3d8d2" stroke-width="10"/>
+    <path d="${isar}" fill="none" stroke="#a9cbe6" stroke-width="34" stroke-linecap="round"/>
+    ${Object.values(CITY_LINES).map((l) => `<polyline points="${ptsS(l.p)}" fill="none" stroke="${l.c}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+    <circle cx="900" cy="600" r="22" fill="#fff" stroke="#15181c" stroke-width="8"/>
+    <text x="930" y="660" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="34" fill="#15181c">Marienplatz</text>
+    <text x="1090" y="260" font-family="Barlow Condensed, sans-serif" font-weight="600" font-size="26" letter-spacing="2" fill="#5f7d55">ENGLISCHER GARTEN</text>
+    <text x="1290" y="980" font-family="Barlow, sans-serif" font-style="italic" font-size="28" fill="#5d86a8">Isar</text>
+    ${TRIPS.map((_, i) => smileFace("sm" + i)).join("")}
+    ${TRIPS.map((_, i) => `<g id="ce${i}" opacity="0"><rect x="-17" y="-12" width="34" height="24" rx="3" fill="#fff" stroke="#15181c" stroke-width="3.5"/><path d="M-15 -10 0 1 15 -10" fill="none" stroke="#15181c" stroke-width="3"/></g>`).join("")}
+  </g></svg>`;
+}
+
+// ---------------- the envelope character ----------------
+const MASCOT = `<svg id="mascot" viewBox="-20 -30 240 200" width="240" height="200" aria-hidden="true">
+  <g id="m-cape" opacity="0"><path d="M40 44 C 24 92, 10 130, -2 166 C 38 152, 70 162, 100 152 C 130 162, 162 152, 202 166 C 190 130, 176 92, 160 44 Z" fill="#d0214a" stroke="#15181c" stroke-width="5" stroke-linejoin="round"/></g>
+  <g id="m-arm" opacity="0"><path d="M176 92 L206 62" stroke="#15181c" stroke-width="7" stroke-linecap="round"/><circle cx="208" cy="60" r="8" fill="#fff" stroke="#15181c" stroke-width="5"/></g>
+  <path id="m-leg1" d="M78 134 L76 160 L64 160" fill="none" stroke="#15181c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="m-leg2" d="M122 134 L124 160 L136 160" fill="none" stroke="#15181c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="25" width="160" height="112" rx="14" fill="#fff" stroke="#15181c" stroke-width="6"/>
+  <path d="M24 31 L100 86 L176 31" fill="none" stroke="#15181c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="m-st1" opacity="0" transform="translate(148 30) rotate(10)"><rect x="-16" y="-19" width="32" height="38" fill="#d0214a" stroke="#15181c" stroke-width="3.5"/><path transform="translate(-8 -8) scale(0.66)" d="${P.star}" fill="#fff"/></g>
+  <g id="m-st2" opacity="0" transform="translate(112 22) rotate(-8)"><rect x="-16" y="-19" width="32" height="38" fill="#408335" stroke="#15181c" stroke-width="3.5"/><path transform="translate(-8 -8) scale(0.66)" d="${P.leaf}" fill="none" stroke="#fff" stroke-width="3"/></g>
+  <g id="m-st3" opacity="0" transform="translate(58 26) rotate(-12)"><rect x="-16" y="-19" width="32" height="38" fill="#d0214a" stroke="#15181c" stroke-width="3.5"/><path transform="translate(-8 -8) scale(0.66)" d="${P.star}" fill="#fff"/></g>
+  <circle cx="52" cy="114" r="10" fill="#f4a3b4" opacity="0.85"/><circle cx="148" cy="114" r="10" fill="#f4a3b4" opacity="0.85"/>
+  <ellipse id="m-eyeL" cx="72" cy="100" rx="8" ry="10.5" fill="#15181c"/><ellipse id="m-eyeR" cx="128" cy="100" rx="8" ry="10.5" fill="#15181c"/>
+  <circle id="m-glL" cx="75" cy="96" r="2.6" fill="#fff"/><circle id="m-glR" cx="131" cy="96" r="2.6" fill="#fff"/>
+  <path id="m-mouth" d="M86 112 Q100 128 114 112" fill="none" stroke="#15181c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="m-sweat" opacity="0" d="M190 50 C 182 64, 182 74, 190 76 C 198 74, 198 64, 190 50 Z" fill="#6fb3e8" stroke="#15181c" stroke-width="3"/>
+</svg>`;
+
+// ---------------- build ----------------
+const MSG = "Christmas market at the Chinese Tower tonight?";
+const tabs = (p) => `<nav class="tabs">${[["mail", "Chats"], ["map", "Map"], ["user", "Me"]].map(([i, l], k) => `<div class="tab${k === 0 ? " on" : ""}" id="${p}-tab-${l.toLowerCase()}">${icon(i, 22)}<span>${l}</span></div>`).join("")}</nav>`;
+const concept = CONCEPT_TAGS ? '<span class="ctag">Concept</span>' : "";
+
+const stage = document.getElementById("stage");
+stage.innerHTML = `
+<section class="scene" id="s-open">${openingSVG()}</section>
+
+<section class="scene" id="s-prod">
+  <div id="word"><span>S</span><span>e</span><span>r</span><span class="slot"><span id="lv">v</span><span id="lb">b</span></span><span>u</span><span>s</span></div>
+  <div id="bus">${BUS}</div>
+  <p id="pun"><b>Servus</b> (hello, in Bavarian) + <b>Bus</b> = <em>Serbus</em></p>
+  <p class="tagl" id="tl1" style="top:640px">Your messages ride Munich's real public transport.</p>
+  <p class="tagl" id="tl2" style="top:720px;color:var(--yellow)">When the train arrives, your message arrives.</p>
+</section>
+
+<div id="who"><span class="av a" id="who-av">A</span><span id="who-name">Anna</span><small id="who-note">sends the message · at Marienplatz</small></div>
+<div id="device">
+  <div class="screen" id="anna">
+    <div class="sbar"><span>18:41</span><i></i></div>
+    <section class="view" id="a-chat">
+      <header class="topbar"><span class="back">‹ Back</span><span class="av b">B</span><strong>ben</strong></header>
+      <div class="chat"><p class="day">Sat 28 Nov</p>
+        <div class="row"><div class="bub in">Done with work at 6 :)<div class="meta">${icon("bike", 13)}Münchner Freiheit → Marienplatz · arrived 17:52</div></div></div>
+      </div>
+      <form class="chatbar" onsubmit="return false"><div class="field" id="a-field"></div><div class="sendbtn" id="a-send">${icon("send", 20)}</div></form>
+    </section>
+    <div class="shade" id="a-shade"></div>
+    <section class="sheet" id="a-sheet"><div class="scroll" id="a-sheet-scroll">
+      <h2>How should it travel to ben? <span>Cancel</span></h2>
+      <p class="quote">${MSG}</p>
+      <div class="routes">
+        <div class="ropt" id="a-opt1"><div class="top"><span class="chain">${u6}${sep}${walkI}</span><span class="dur">31 min</span></div><div class="bot"><span>18:42 – 19:13</span><span class="co2">${icon("leaf", 12)}−410 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="chain">${u3}${sep}${walkI}</span><span class="dur">33 min</span></div><div class="bot"><span>18:45 – 19:18</span><span class="co2">${icon("leaf", 12)}−410 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("walk", 17)}Walk</span><span class="dur">38 min</span></div><div class="bot"><span>arrives 19:19</span><span class="co2">${icon("leaf", 12)}−460 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("bike", 17)}Bike</span><span class="dur">13 min</span></div><div class="bot"><span>arrives 18:54</span><span class="co2">${icon("leaf", 12)}−460 g CO₂</span></div></div>
+        <div class="ropt"><div class="top"><span class="plain">${icon("car", 17)}Car</span><span class="dur">9 min</span></div><div class="bot"><span>arrives 18:50</span><span class="co2 zero">0 g saved</span></div></div>
+      </div>
+      <div class="box"><div class="check"><span class="cb on">${icon("check", 15)}</span><div><strong>Bring back a little Munich</strong><small>Up to two souvenirs per part of the trip, revealed along the way.</small></div></div>
+        <div class="chips"><span class="chip">${icon("ticket", 14)}Events</span><span class="chip">${icon("history", 14)}History</span><span class="chip">${icon("utensils", 14)}Food</span><span class="chip">${icon("leaf", 14)}Nature</span><span class="chip on">${icon("sparkles", 14)}Surprise us</span></div></div>
+      <div class="box"><div class="check"><span class="cb on">${icon("check", 15)}</span><div><strong>Demo mode</strong><small>The whole trip takes about a minute.</small></div></div></div>
+      <div class="bigbtn" id="a-go">Send</div>
+    </div></section>
+    <section class="view" id="a-msg">
+      <header class="topbar"><span class="back">‹ Back</span><strong>To ben</strong><span class="end" id="a-mode">${icon("tram", 22)}</span></header>
+      <div class="mapbox" id="a-map">${mapSVG("am")}</div>
+      <div class="pad">
+        <div class="status" id="a-status"><p class="main" id="a-st-main"></p><p class="sub" id="a-st-sub"></p><p class="late" id="a-st-late"></p>
+          <div class="progress"><div id="a-prog"></div></div><p class="routeline" id="a-st-route"></p><p class="hint" id="a-st-hint"></p></div>
+        <div class="souvs" id="a-souv"><h3>${icon("star", 18, true)}Little Munich souvenirs <span class="count" id="a-count"></span></h3><div id="a-slots"></div></div>
+      </div>
+    </section>
+    ${tabs("a")}
+  </div>
+  <div class="screen" id="ben">
+    <div class="sbar"><span>19:08</span><i></i></div>
+    <section class="view" id="b-chat">
+      <header class="topbar"><span class="back">‹ Back</span><span class="av a">A</span><strong>anna</strong></header>
+      <div class="chat"><p class="day">Sat 28 Nov</p>
+        <div class="row out"><div class="bub out">Done with work at 6 :)<div class="meta">${icon("bike", 13)}Münchner Freiheit → Marienplatz · arrived 17:52</div></div></div>
+        <div class="row" id="b-bubrow"><div class="bub in" id="b-bubble">${MSG}<div class="meta">${icon("tram", 13)}<span>Marienplatz → Chinesischer Turm · arrived 19:08 · 5 min late</span><span class="stars">${icon("star", 12, true)} 3/3 souvenirs</span></div></div></div>
+        <div class="row out" id="b-replyrow"><div class="bub out" id="b-reply">On my way! Save me a Glühwein :)</div></div>
+      </div>
+      <form class="chatbar" onsubmit="return false"><div class="field"><span class="ph">Message</span></div><div class="sendbtn">${icon("send", 20)}</div></form>
+    </section>
+    <section class="view" id="b-msg"><div class="scroll" id="b-msg-scroll">
+      <header class="topbar"><span class="back">‹ Back</span><strong>From anna</strong><span class="end">${icon("tram", 22)}</span></header>
+      <div class="mapbox" id="b-map">${mapSVG("bm")}</div>
+      <div class="pad">
+        <div class="status arrived"><p class="main">Arrived at Chinesischer Turm</p><p class="sub">Arrived at 19:08</p><p class="late">5 min late on the U6</p>
+          <div class="progress"><div style="width:100%"></div></div><p class="routeline">Marienplatz › U6 › Odeonsplatz › on foot › Chinesischer Turm</p><p class="hint">Changed route once to follow ben.</p></div>
+        <div class="letter"><p class="lab">anna wrote</p><p class="body">${MSG}</p></div>
+        <div class="souvs"><h3 id="b-souvhead">${icon("star", 18, true)}Little Munich souvenirs <span class="count">3/3</span></h3>
+          ${card("ck", "b-card1")}${card("hg", "b-card2")}${card("wm", "b-card3")}</div>
+      </div>
+    </div></section>
+    ${tabs("b")}
+  </div>
+</div>
+
+<div class="pip-wire" id="wire"></div>
+<aside class="pip" id="pip-co2" style="top:200px">
+  <div class="pip-head">${icon("leaf", 20)}Anna's profile${concept}</div>
+  <div class="pip-body">
+    <p class="lab2">This message, compared with a car</p>
+    <p class="kg" style="font-size:44px">−410 g <small>CO₂</small></p>
+    <p class="lab2" style="margin-top:6px">Saved this month</p>
+    <p class="kg" id="co2-total">12.2<small>kg CO₂</small></p>
+    <div class="hero"><span class="medal">${icon("medal", 26)}</span><div><strong>Local Hero · Altstadt</strong><span id="co2-rank">Top 10 senders this month</span></div></div>
+    <div class="bar"><div id="co2-bar"></div></div>
+  </div>
+</aside>
+<aside class="pip" id="pip-ben" style="top:260px">
+  <div class="pip-head">${icon("user", 20)}Meanwhile, on Ben's phone${concept}</div>
+  <div class="pip-body">
+    <div class="mini">
+      <header class="topbar"><span class="back">‹</span><span class="av a">A</span><strong>anna</strong></header>
+      <div class="chat">
+        <div class="row out"><div class="bub out" style="font-size:15px">Done with work at 6 :)</div></div>
+        <div class="incoming" id="b-incoming"><span class="env">${envIcon(22)}</span><div><strong>Something is on its way to you.</strong><span>From anna. That's all you get.</span></div></div>
+      </div>
+    </div>
+    <div class="nope"><span>route</span><span>arrival time</span><span>message text</span></div>
+  </div>
+</aside>
+<aside class="pip" id="pip-loc" style="top:300px">
+  <div class="pip-head">${icon("pin", 20)}Ben's phone</div>
+  <div class="pip-body">
+    <div class="toggle"><div><strong>Share my live location</strong><span>Messages on their way find you wherever you are.</span></div><span class="sw"></span></div>
+    <p class="hint" style="font-size:16px">Ben is walking from Münchner Freiheit to the Chinese Tower.</p>
+  </div>
+</aside>
+
+<aside id="panel">
+  <div id="rail"><div class="track"></div><div class="fill" id="railfill"></div></div>
+  <section class="beat" id="q-a"><p class="eyebrow">Choose</p><h1>Every ride has a footprint.</h1><p class="lede">Walk, bike, U-Bahn or car. The greener the ride, the more CO₂ counts toward your profile.</p></section>
+  <section class="beat" id="q-b"><p class="eyebrow">Wait</p><h1>Slow is a feature.</h1><p class="lede">Ben knows something is coming. Not how, not when. Waiting turns into looking forward.</p></section>
+  <section class="beat" id="q-c"><p class="eyebrow">Live</p><h1><span class="hl">U-Bahn late?</span><br>Message late.</h1><p class="lede">Every message is bound to a real trip. Live MVG data moves it, holds it and delays it.</p></section>
+  <section class="beat" id="q-d"><p class="eyebrow">Discover</p><h1>The route is the discovery.</h1><p class="lede">Anything within 600 m of the way can be picked up. On foot, that means the small paths. Anna sees each find as it happens.</p></section>
+  <section class="beat" id="q-e"><p class="eyebrow">Follow</p><h1>It goes to Ben, not to an address.</h1><p class="lede">With live location on, the message changes course and follows him until it finds him.</p></section>
+  <section class="beat" id="q-f"><p class="eyebrow">Arrive</p><h1>Delivered: one smile.</h1><p class="lede">The route, the delay and every find, each linked to its official source. And Ben is already on his way.</p></section>
+</aside>
+
+<section class="scene" id="s-line">
+  <div class="ttl-wrap" id="ttlA"><p class="eb">Under the hood</p><h2>Real Munich data, one trip engine.</h2></div>
+  <div class="ttl-wrap" id="ttlB"><p class="eb">Planned extension</p><h2>Opening soon.<br><em>Before the second Stammstrecke.</em></h2></div>
+  <div id="linegrp">${lineSVG()}</div>
+</section>
+
+<section class="scene" id="s-map">${citySVG()}
+  <div id="slogan"><p>Be a city hero.</p><p>Put a smile on Munich's face.</p></div>
+</section>
+
+<section class="scene" id="s-end">
+  <div id="late-pill"><span>Serbus</span><span style="color:#fff;font-weight:600">arriving</span><span class="dl">+5</span></div>
+  <p id="logo">Serbus.</p>
+  <p id="servus">Servus!</p>
+  <p id="credit">Messages that take the scenic route · Built at hackaTUM for the City of Munich</p>
+</section>
+
+${MASCOT}
+<div id="mbub"></div>
+<div id="ring"></div><div id="tap"></div>
+<div id="sub" class="side"></div>`;
+
+const $ = (id) => document.getElementById(id);
+
+// ---------------- demo timeline ----------------
+const BEATS = [[35.2, 52.6, "q-a", "Choose"], [52.6, 68.6, "q-b", "Wait"], [68.6, 85.4, "q-c", "Live"], [85.4, 108.0, "q-d", "Discover"], [108.0, 121.0, "q-e", "Follow"], [121.0, 135.2, "q-f", "Arrive"]];
+const PIPS = [["pip-co2", 45.6, 52.8, "a-opt1"], ["pip-ben", 53.6, 67.6, "a-status"], ["pip-loc", 108.4, 115.4, "a-map"]];
+const RINGS = [[36.0, 41.4, "a-field"], [43.0, 45.4, "a-opt1"], [69.4, 77.0, "a-status"], [86.0, 95.6, "a-map"], [96.6, 103.6, "a-souv"], [112.4, 118.4, "a-map"],
+  [122.6, 126.4, "b-bubble"], [130.2, 134.6, "b-replyrow"]];
+const TAPS = [[41.6, "a-send"], [44.6, "a-opt1"], [51.8, "a-go"], [126.8, "b-bubble"]];
+const SCROLLS = { "a-sheet-scroll": [[50.2, "a-go", -560]], "b-msg-scroll": [[127.8, "b-souvhead", -60]] };
+const RAILW = 730 - 24;
+BEATS.forEach(([, , , label], i) => {
+  const el = document.createElement("i");
+  el.className = "stn"; el.id = "stn" + i; el.style.left = 12 + (RAILW * i) / (BEATS.length - 1) + "px";
+  el.innerHTML = `<span>${label}</span>`;
+  $("rail").appendChild(el);
+});
+
+let scale = 1;
+function rectOf(id) {
+  const r = $(id).getBoundingClientRect(), s = stage.getBoundingClientRect();
+  return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale };
+}
+function offsetIn(el, root) { let y = 0; while (el && el !== root) { y += el.offsetTop; el = el.offsetParent; } return y; }
+function scrollFor(id, t) {
+  const root = $(id);
+  let y = 0;
+  for (const [tt, target, extra] of SCROLLS[id]) y += (Math.max(0, offsetIn($(target), root) + extra) - y) * ease(prog(t, tt, tt + 0.9));
+  root.style.transform = `translateY(${-y}px)`;
+}
+const show = (id, o, tf = "") => { const el = $(id); el.style.opacity = o; el.style.visibility = o <= 0.001 ? "hidden" : "visible"; el.style.transform = tf; };
+
+function slotsHTML(t) {
+  const sealed = `<div class="srow sealed"><span class="ico">${icon("lock", 15)}</span><div><strong style="color:var(--muted)">Souvenir not yet collected</strong>Revealed when the message passes nearby.</div></div>`;
+  const got = (k) => `<div class="srow" style="border-color:${SOUV[k].color}"><span class="ico" style="background:${SOUV[k].color}">${icon(SOUV[k].ico, 15)}</span><div><strong>${SOUV[k].name}</strong>${SOUV[k].theme} · near ${SOUV[k].near}</div></div>`;
+  const keys = ["ck", "hg", "wm"];
+  return { html: keys.map((k) => (t >= SOUV[k].at ? got(k) : sealed)).join(""), count: `${keys.filter((k) => t >= SOUV[k].at).length}/3` };
+}
+let lastSlots = "";
+
+function drawMap(p, t) {
+  let [x, y] = pointAt(rideDist(t));
+  if (t > 69 && t < 80) x += Math.sin(t * 38) * 1.6;
+  $(p + "-env").setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  $(p + "-corr").setAttribute("opacity", p === "am" ? span(t, 85.8, 100.5, 0.8) : 0);
+  const turn = ease(prog(t, 111.6, 112.4));
+  $(p + "-old").setAttribute("stroke", turn > 0.5 ? "#c9ced4" : "#59626b");
+  $(p + "-new").setAttribute("opacity", turn);
+  const mv = ease(prog(t, 108.8, 111.6));
+  $(p + "-ben").setAttribute("transform", `translate(${lerp(PL.MF[0], PL.B2[0] + 6, mv).toFixed(1)} ${lerp(PL.MF[1], PL.B2[1] + 6, mv).toFixed(1)})`);
+  const bp = prog(t, 108.8, 110.2);
+  $(p + "-ben-ping").setAttribute("r", 13 + 20 * bp);
+  $(p + "-ben-ping").setAttribute("opacity", bp > 0 && bp < 1 ? 1 - bp : 0);
+  for (const k of ["ck", "hg", "wm"]) {
+    const at = SOUV[k].at, ping = prog(t, at, at + 1.1);
+    $(`${p}-${k}`).setAttribute("opacity", prog(t, at, at + 0.3));
+    $(`${p}-${k}-ping`).setAttribute("r", 11 + 24 * ping);
+    $(`${p}-${k}-ping`).setAttribute("opacity", ping > 0 && ping < 1 ? 1 - ping : 0);
+  }
+}
+
+function annaStatus(t) {
+  let main, cls = "status", sub, late = "", route = "Marienplatz → Münchner Freiheit", hint = "";
+  const secs = (s) => `in ${Math.max(1, Math.ceil(s))} s`;
+  if (t < 55) { main = "Waiting at Marienplatz for the U6"; sub = `Arrives 19:13 · ${secs(108 - t)}`; }
+  else if (t < 69) { main = "On the U6 · next stop Odeonsplatz"; sub = `Arrives 19:13 · ${secs(108 - t)}`; }
+  else if (t < 80) { main = "U6 is held up before Odeonsplatz"; cls = "status held"; sub = `Arrives 19:18 · ${secs(119 - t)}`; }
+  else if (t < 83) { main = "On the U6 · next stop Odeonsplatz"; sub = `Arrives 19:18 · ${secs(119 - t)}`; }
+  else if (t < 112) { main = "Walking to Münchner Freiheit"; sub = `Arrives 19:18 · ${secs(124 - t)}`; }
+  else if (t < 120) { main = "Walking to Chinesischer Turm"; sub = `Arrives 19:08 · ${secs(120 - t)}`; }
+  else { main = "Arrived at Chinesischer Turm"; cls = "status arrived"; sub = "Arrived at 19:08"; }
+  if (t >= 69) late = "5 min late on the U6";
+  if (t >= 112) { route = "Marienplatz → Chinesischer Turm"; hint = "Changed route once to follow ben."; }
+  $("a-status").className = cls;
+  $("a-st-main").textContent = main; $("a-st-sub").textContent = sub; $("a-st-late").textContent = late;
+  $("a-st-route").textContent = route; $("a-st-hint").textContent = hint;
+  $("a-prog").style.width = `${Math.min(100, (100 * rideDist(t)) / (t < 112 ? planned : dB2))}%`;
+  $("a-mode").innerHTML = icon(t >= 83 ? "walk" : "tram", 22);
+}
+
+// ---------------- the line ----------------
+const LINE_RIDE = [[135.9, 150], [138.0, 260], [141.0, 640], [143.6, 1020], [146.6, 1480], [149.6, 1800], [151.6, 1800], [153.8, 2290], [157.4, 2790]];
+const panAt = (t) => -1250 * ease(prog(t, 150.2, 151.6));
+const lineX = (t) => through(t, LINE_RIDE);
+
+// ---------------- the envelope character: where, how big, how it feels ----------------
+function mascotPlace(t) {
+  const P0 = [1018, 690, 0], P1 = [1070, 470, 0.72], P2 = [1720, 870, 0.9], HOME = [860, 872, 0.8];
+  const mv = (a, b, t0, t1) => { const k = ease(prog(t, t0, t1)); return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; };
+  if (t < 17.8) return P0;
+  if (t < 18.5) { const k = pop(prog(t, 17.8, 18.5)); return [lerp(P0[0], P1[0], k), lerp(P0[1], P1[1], k), 0.72 * k]; }
+  if (t < 21.0) return P1;
+  if (t < 22.4) return mv(P1, P2, 21.0, 22.4);
+  if (t < 34.0) return P2;
+  if (t < 35.4) return mv(P2, HOME, 34.0, 35.4);
+  if (t < 135.2) return HOME;
+  const onLine = [lineX(t) + panAt(t), LINE_Y - 82, 0.72];
+  if (t < 136.0) return mv(HOME, [150, LINE_Y - 82, 0.72], 135.2, 136.0);
+  if (t < 161.2) return onLine;
+  const CITY = [1720, 880, 0.82];
+  if (t < 162.4) return mv([2790 - 1250, LINE_Y - 82, 0.72], CITY, 161.2, 162.4);
+  if (t < 176.0) return CITY;
+  // The logo is late. The envelope pushes it on screen, then waves.
+  const lx = logoX(t);
+  return [lx + 900, 330, 0.95];
+}
+const logoX = (t) => lerp(2100, 150, ease(prog(t, 177.4, 178.3)));
+
+function drawMascot(t) {
+  let [x, y, s] = mascotPlace(t);
+  // little life: bob while riding, tremble while held, hop at the name pun, cheer in the city
+  let dy = 0, dx = 0, rot = 0;
+  if (t > 35.4 && t < 135.2) dy = Math.sin(t * 3.2) * 5;
+  if (t > 55 && t < 69 || t > 80 && t < 83) { dy = Math.sin(t * 9) * 4; rot = Math.sin(t * 4.5) * 3; }
+  if (t > 69 && t < 80) dx = Math.sin(t * 46) * 2.5;
+  if (t > 23.6 && t < 24.4) dy = -70 * Math.sin(Math.PI * prog(t, 23.6, 24.4));
+  if (t > 162.4 && t < 176) dy = -Math.abs(Math.sin(t * 4)) * 22;
+  if (t > 135.9 && t < 157.4) dy = Math.sin(t * 7) * 3;
+  const m = $("mascot");
+  m.style.transform = `translate(${x - 120 + dx}px, ${y - 110 + dy}px) scale(${s}) rotate(${rot}deg)`;
+  m.style.visibility = s > 0.01 && t < 182 ? "visible" : "hidden";
+
+  // feelings
+  const excited = (t > 18.0 && t < 21.0) || ["ck", "hg", "wm"].some((k) => t > SOUV[k].at && t < SOUV[k].at + 1.6) || (t > 122.0 && t < 126.0) || (t > 177.6);
+  const worried = t > 69 && t < 80;
+  let d = "M86 112 Q100 128 114 112", fill = "none";
+  if (worried) d = "M88 120 Q100 110 112 120";
+  if (excited) { d = "M84 109 Q100 136 116 109 Z"; fill = "#15181c"; }
+  $("m-mouth").setAttribute("d", d); $("m-mouth").setAttribute("fill", fill);
+  const blink = (t * 1000) % 3700 < 130;
+  for (const e of ["m-eyeL", "m-eyeR"]) $(e).setAttribute("ry", blink ? 1.5 : worried ? 8.5 : 10.5);
+  for (const g of ["m-glL", "m-glR"]) $(g).setAttribute("opacity", blink ? 0 : 1);
+  $("m-sweat").setAttribute("opacity", worried ? 1 : 0);
+  $("m-sweat").setAttribute("transform", worried ? `translate(0 ${((t * 30) % 22).toFixed(1)})` : "");
+  $("m-cape").setAttribute("opacity", ease(prog(t, 47.4, 48.0)));
+  $("m-cape").setAttribute("transform", `skewX(${(Math.sin(t * 5) * 4).toFixed(1)})`);
+  $("m-st1").setAttribute("opacity", t >= SOUV.ck.at ? 1 : 0);
+  $("m-st2").setAttribute("opacity", t >= SOUV.hg.at ? 1 : 0);
+  $("m-st3").setAttribute("opacity", t >= SOUV.wm.at ? 1 : 0);
+  const walking = t > 83 && t < 120, running = t > 108.8 && t < 120;
+  const swing = walking ? Math.sin(t * (running ? 16 : 9)) * (running ? 22 : 14) : 0;
+  $("m-leg1").setAttribute("transform", `rotate(${swing.toFixed(1)} 78 134)`);
+  $("m-leg2").setAttribute("transform", `rotate(${(-swing).toFixed(1)} 122 134)`);
+  const waving = t > 178.6;
+  $("m-arm").setAttribute("opacity", waving ? 1 : 0);
+  $("m-arm").setAttribute("transform", waving ? `rotate(${(Math.sin(t * 10) * 18).toFixed(1)} 176 92)` : "");
+
+  // speech bubble
+  const b = $("mbub");
+  let cur = null;
+  for (const bb of BUBBLES) if (t >= bb[0] && t < bb[1]) cur = bb;
+  if (cur && s > 0.2) {
+    if (b.textContent !== cur[2]) b.textContent = cur[2];
+    const k = span(t, cur[0], cur[1], 0.25);
+    const left = clamp(x - 70 * s, 20, 1900 - b.offsetWidth);
+    b.style.left = left + "px";
+    b.style.top = y - 118 * s - b.offsetHeight - 14 + dy + "px";
+    b.style.opacity = k;
+    b.style.transform = `scale(${0.7 + 0.3 * pop(prog(t, cur[0], cur[0] + 0.35))})`;
+    b.style.visibility = "visible";
+  } else b.style.visibility = "hidden";
+}
+
+// ---------------- render ----------------
+function render(t) {
+  t = clamp(t, 0, DURATION);
+
+  // ----- scenes -----
+  show("s-open", t < 22.0 ? 1 : 0);
+  PEOPLE.forEach((p, i) => {
+    const k = ease(prog(t, SMILE_AT[i], SMILE_AT[i] + 0.6));
+    $(`pp${i}-m`).setAttribute("d", mouthD(k));
+    const sig = span(t, p.at, p.at + 4.2, 0.3);
+    $(`pp${i}-sigh`).setAttribute("opacity", sig);
+    $(`pp${i}-sigh`).setAttribute("transform", `translate(0 ${(-14 * prog(t, p.at, p.at + 4.2)).toFixed(1)})`);
+  });
+  $("bd1").textContent = t < 10.4 ? "+5" : "+6";
+  $("bd1").setAttribute("transform", `translate(0 ${t > 10.2 && t < 10.6 ? 6 : 0})`);
+  $("glow").setAttribute("opacity", 0.75 * span(t, 17.2, 19.4, 0.4));
+  $("glow").setAttribute("rx", 60 + 30 * Math.sin(t * 6)); $("glow").setAttribute("ry", 60 + 30 * Math.sin(t * 6));
+  $("pp2-scr").setAttribute("fill", t > 17.2 ? "#ffcb06" : "#3a4047");
+  show("tag1", span(t, 2.8, 12.6, 0.3), `rotate(-4deg) scale(${pop(prog(t, 2.8, 3.2))})`);
+  show("tag2", span(t, 4.3, 12.6, 0.3), `rotate(3deg) scale(${pop(prog(t, 4.3, 4.7))})`);
+
+  // A blue wipe crosses the platform like a train pulling in; later the scene lifts like a curtain.
+  const prodIn = ease(prog(t, 21.0, 21.9)), prodOut = ease(prog(t, 33.9, 34.9));
+  show("s-prod", t >= 21.0 && t < 34.9 ? 1 : 0, `translateY(${-1080 * prodOut}px)`);
+  $("s-prod").style.clipPath = `inset(0 0 0 ${(100 * (1 - prodIn)).toFixed(2)}%)`;
+  const busX = lerp(2100, -800, prog(t, 22.6, 25.6));
+  $("bus").style.transform = `translateX(${busX}px) translateY(${Math.sin(t * 20) * 2}px)`;
+  const swap = prog(t, 23.8, 24.6);
+  $("lv").style.transform = `translate(${-60 * swap}px, ${-420 * swap + 300 * swap * swap}px) rotate(${-200 * swap}deg)`;
+  $("lv").style.opacity = 1 - prog(t, 24.3, 24.6);
+  $("lv").style.visibility = swap >= 1 ? "hidden" : "visible";
+  const bd = prog(t, 24.0, 24.5);
+  $("lb").style.transform = `translateY(${(-500 * (1 - pop(bd))).toFixed(1)}px)`;
+  $("lb").style.opacity = bd > 0 ? 1 : 0;
+  show("pun", span(t, 25.4, 34.0, 0.4), `translateY(${(1 - ease(prog(t, 25.4, 25.8))) * 16}px)`);
+  show("tl1", ease(prog(t, 26.2, 26.7)), `translateY(${(1 - ease(prog(t, 26.2, 26.7))) * 16}px)`);
+  show("tl2", ease(prog(t, 30.6, 31.1)), `translateY(${(1 - ease(prog(t, 30.6, 31.1))) * 16}px)`);
+
+  // ----- the phone comes in from below, and leaves to the left -----
+  const devIn = ease(prog(t, 34.1, 35.2)), devOut = ease(prog(t, 135.2, 136.0));
+  const devVis = t > 34.1 && t < 136.0;
+  show("device", devVis ? 1 - devOut : 0, `translate(${-900 * devOut}px, ${1150 * (1 - devIn)}px)`);
+  show("who", devVis ? Math.min(ease(prog(t, 34.9, 35.4)), 1 - devOut) : 0);
+  show("panel", span(t, 34.8, 135.4, 0.6));
+
+  // ----- whose phone -----
+  const toBen = ease(prog(t, 121.0, 121.6));
+  show("anna", toBen < 1 ? 1 : 0, `translateX(${-28 * toBen}%)`);
+  show("ben", toBen > 0 ? 1 : 0, `translateX(${(1 - toBen) * 100}%)`);
+  $("who-av").className = toBen > 0.5 ? "av b" : "av a";
+  $("who-av").textContent = toBen > 0.5 ? "B" : "A";
+  $("who-name").textContent = toBen > 0.5 ? "Ben" : "Anna";
+  $("who-note").textContent = toBen > 0.5 ? "receives it · at the Chinese Tower" : "sends the message · at Marienplatz";
+
+  // ----- Anna -----
+  const sheet = ease(prog(t, 42.0, 42.6)) * (1 - ease(prog(t, 52.2, 52.7)));
+  show("a-shade", sheet);
+  $("a-sheet").style.transform = `translateY(${(1 - sheet) * 105}%)`;
+  $("a-sheet").style.visibility = sheet > 0.001 ? "visible" : "hidden";
+  const text = t < 41.8 ? typed(MSG, t, 36.4, 40.8) : "";
+  const focused = t > 36 && t < 41.8;
+  $("a-field").innerHTML = text || focused ? `${text}${focused && Math.floor(t * 2.2) % 2 === 0 ? '<span class="caret"></span>' : ""}` : '<span class="ph">Message</span>';
+  $("a-opt1").className = t >= 44.6 ? "ropt on" : "ropt";
+  const toMsg = ease(prog(t, 52.6, 53.0));
+  show("a-chat", toMsg < 1 ? 1 : 0, `translateX(${-30 * toMsg}%)`);
+  show("a-msg", toMsg > 0 ? 1 : 0, `translateX(${(1 - toMsg) * 100}%)`);
+  scrollFor("a-sheet-scroll", t);
+  annaStatus(t);
+  const sl = slotsHTML(t);
+  if (sl.html !== lastSlots) { $("a-slots").innerHTML = sl.html; lastSlots = sl.html; }
+  $("a-count").textContent = sl.count;
+  drawMap("am", t);
+
+  // ----- Ben (only at the end): sees it, opens it, comes back and replies -----
+  $("b-bubrow").style.display = t >= 122.2 ? "flex" : "none";
+  $("b-bubble").style.transform = `scale(${pop(prog(t, 122.2, 122.7))})`;
+  const toBmsg = ease(prog(t, 127.0, 127.4)) * (1 - ease(prog(t, 129.4, 129.8)));
+  show("b-chat", toBmsg < 1 ? 1 : 0, `translateX(${-30 * toBmsg}%)`);
+  show("b-msg", toBmsg > 0 ? 1 : 0, `translateX(${(1 - toBmsg) * 100}%)`);
+  $("b-replyrow").style.display = t >= 130.2 ? "flex" : "none";
+  $("b-reply").style.transform = `scale(${pop(prog(t, 130.2, 130.7))})`;
+  scrollFor("b-msg-scroll", t);
+  drawMap("bm", 121);
+
+  // ----- small windows -----
+  let wire = null;
+  for (const [id, a, b, anchor] of PIPS) {
+    const k = span(t, a, b, 0.4);
+    show(id, k, `scale(${0.85 + 0.15 * pop(prog(t, a, a + 0.45))})`);
+    if (k > 0.01) wire = [id, anchor, k];
+  }
+  if (wire) {
+    const pr = rectOf(wire[0]), ar = rectOf(wire[1]);
+    const y = Math.max(ar.y + 20, Math.min(ar.y + ar.h - 20, pr.y + 60));
+    Object.assign($("wire").style, { display: "block", top: y + "px", width: "46px", opacity: wire[2] });
+  } else $("wire").style.display = "none";
+  const co2k = ease(prog(t, 47.4, 49.0));
+  $("co2-total").innerHTML = `${(12.19 + 0.41 * co2k).toFixed(2)}<small>kg CO₂</small>`;
+  $("co2-bar").style.width = `${62 + 14 * co2k}%`;
+  $("co2-rank").textContent = t >= 49.0 ? "Top 10 senders this month · up 2 places" : "Top 10 senders this month";
+  $("b-incoming").style.transform = `scale(${pop(prog(t, 54.4, 54.9))})`;
+
+  // ----- highlight ring and taps -----
+  let rr = null;
+  for (const r of RINGS) if (t >= r[0] && t < r[1]) rr = r;
+  const ring = $("ring");
+  if (rr) {
+    const r = rectOf(rr[2]), k = span(t, rr[0], rr[1], 0.25), pad = 8 + 10 * (1 - k);
+    Object.assign(ring.style, { display: "block", left: r.x - pad + "px", top: r.y - pad + "px", width: r.w + 2 * pad + "px", height: r.h + 2 * pad + "px", opacity: k });
+  } else ring.style.display = "none";
+  let tp = null;
+  for (const [a, id] of TAPS) if (t >= a - 0.15 && t < a + 0.5) tp = [a, id];
+  const tap = $("tap");
+  if (tp) {
+    const r = rectOf(tp[1]), f = prog(t, tp[0] - 0.15, tp[0] + 0.5);
+    Object.assign(tap.style, { display: "block", left: r.x + r.w / 2 + "px", top: r.y + r.h / 2 + "px", opacity: 1 - f * 0.9, transform: `scale(${0.6 + f * 0.9})` });
+  } else tap.style.display = "none";
+
+  // ----- narrator column -----
+  let bi = -1;
+  BEATS.forEach(([a, b, id], i) => {
+    show(id, span(t, a, b, 0.45), `translateY(${(1 - ease(prog(t, a, a + 0.45))) * 18}px)`);
+    if (t >= a) bi = i;
+  });
+  BEATS.forEach((_, i) => $("stn" + i).classList.toggle("on", i <= bi));
+  $("railfill").style.width = Math.max(0, (RAILW * bi) / (BEATS.length - 1)) + "px";
+
+  // ----- the line -----
+  show("s-line", span(t, 135.2, 161.8, 0.7));
+  $("linegrp").style.transform = `translateX(${panAt(t)}px)`;
+  show("ttlA", 1 - ease(prog(t, 150.0, 150.5)), `translateY(${-20 * ease(prog(t, 150.0, 150.5))}px)`);
+  show("ttlB", ease(prog(t, 150.4, 150.9)), `translateY(${20 * (1 - ease(prog(t, 150.4, 150.9)))}px)`);
+  const mx = lineX(t);
+  STN.forEach((st) => {
+    const lit = t > 135.9 && mx >= st.x - 4;
+    $(st.id + "-n").setAttribute("fill", lit ? "#ffcb06" : "#fff");
+    $(st.id + "-l").style.opacity = lit ? 1 : 0.55;
+  });
+
+  // ----- the smiling city -----
+  show("s-map", span(t, 161.2, 176.6, 0.6));
+  const zoom = lerp(2.0, 1, ease(prog(t, 161.2, 162.8)));
+  $("cityg").setAttribute("transform", `translate(1150 330) scale(${zoom.toFixed(3)}) translate(-1150 -330)`);
+  TRIPS.forEach(([ln, f0, f1, t0, dur], i) => {
+    const pl = CITY_LINES[ln].p, k = prog(t, t0, t0 + dur);
+    const [ex, ey] = polyAt(pl, lerp(f0, f1, ease(k)));
+    $("ce" + i).setAttribute("opacity", k > 0 && k < 1 ? 1 : 0);
+    $("ce" + i).setAttribute("transform", `translate(${ex.toFixed(1)} ${ey.toFixed(1)})`);
+    const [sx, sy] = polyAt(pl, f1), sk = pop(prog(t, t0 + dur, t0 + dur + 0.45));
+    $("sm" + i).setAttribute("opacity", k >= 1 ? 1 : 0);
+    $("sm" + i).setAttribute("transform", `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${sk.toFixed(3)})`);
+  });
+  const sg = ease(prog(t, 171.2, 171.8));
+  show("slogan", sg, `translateX(-50%) translateY(${(1 - sg) * 30}px) scale(${0.94 + 0.06 * sg})`);
+
+  // ----- the end card, with a late logo -----
+  show("s-end", ease(prog(t, 175.8, 176.4)));
+  show("late-pill", span(t, 176.2, 177.6, 0.2), `translateX(${t > 176.2 && t < 177.6 ? Math.sin(t * 30) * 2 : 0}px)`);
+  $("logo").style.transform = `translateX(${logoX(t) - 150}px)`;
+  show("servus", ease(prog(t, 178.6, 179.0)), `translateY(${(1 - ease(prog(t, 178.6, 179.0))) * 20}px)`);
+  show("credit", ease(prog(t, 179.2, 179.8)));
+
+  drawMascot(t);
+
+  // ----- subtitles -----
+  let line = "", de = false, en = "";
+  NARRATION.forEach(([s, txt, lang, tr], i) => { if (t >= s && t < s + window.NARR_DUR[i] + 0.7) { line = SUBTEXT(txt); de = lang === "de"; en = tr || ""; } });
+  const sub = $("sub");
+  sub.className = t < 35.2 || t >= 135.2 ? "wide" : "side";
+  sub.innerHTML = de ? `<span><i>${line}</i>${en ? `<br><small>${en}</small>` : ""}</span>` : line;
+  sub.style.visibility = line && t < 176 ? "visible" : "hidden";
+}
+
+// ---------------- playback ----------------
+window.render = render;
+window.DURATION = DURATION;
+window.NARRATION = NARRATION;
+
+function fit() {
+  if (RECORD) { scale = 1; stage.style.transform = ""; return; }
+  const w = window.innerWidth - 32, h = window.innerHeight - 76;
+  scale = Math.min(w / 1920, h / 1080);
+  $("fit").style.width = 1920 * scale + "px"; $("fit").style.height = 1080 * scale + "px";
+  stage.style.transform = `scale(${scale})`;
+}
+fit();
+let now = 0, playing = false, last = 0;
+addEventListener("resize", () => { fit(); render(now); });
+const scrub = $("scrub");
+const stamp = () => { scrub.value = now; $("time").textContent = `${mmss(now)} / ${mmss(DURATION)}`; };
+function frame(ts) {
+  if (!playing) return;
+  now += (ts - last) / 1000; last = ts;
+  if (now >= DURATION) { now = DURATION; playing = false; $("playbtn").textContent = "Play again"; }
+  render(now); stamp();
+  if (playing) requestAnimationFrame(frame);
+}
+function toggle() {
+  if (!playing && now >= DURATION) now = 0;
+  playing = !playing; $("playbtn").textContent = playing ? "Pause" : "Play";
+  if (playing) { last = performance.now(); requestAnimationFrame(frame); }
+}
+$("playbtn").addEventListener("click", toggle);
+scrub.addEventListener("input", () => { now = +scrub.value; render(now); stamp(); });
+addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); toggle(); } });
+const start = () => render(now);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+start(); stamp();
+})();
+</script>
