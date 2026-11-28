@@ -1,0 +1,80 @@
+# Postbahn(暂定名)
+
+hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`。
+
+消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带捎上沿线当天的活动。车晚点,消息也晚点;到站后才出现在收件人那里。
+
+## 目录
+
+- `shared/tripEngine.js`:行程引擎,前后端共用的纯函数(位置、到达时间、晚点、演示时钟)。
+- `Backend/`:Express + SQLite。`src/` 下分 `routes`、`controllers`、`models`、`middleware`、`services`。
+- `Frontend/`:React + Vite + Leaflet。`src/` 下分 `pages`、`components`、`api`、`context`、`utils`。
+- `fixtures/`:录制的 MVG 响应,以及当天活动的快照 `events_muenchen.json`。
+
+## 运行
+
+需要 Node 22.13 以上(用到内置的 `node:sqlite`),不需要安装数据库。
+
+```bash
+cd Backend && npm install
+cd ../Frontend && npm install
+```
+
+开发时开两个终端:
+
+```bash
+cd Backend && npm run dev      # http://localhost:5001
+cd Frontend && npm run dev     # http://localhost:3000
+```
+
+演示或让别的设备访问时,只用一个地址:
+
+```bash
+cd Frontend && npm run build
+cd ../Backend && npm start     # 后端同时提供前端页面
+```
+
+然后在同一网络的手机上打开 `http://<这台电脑的局域网 IP>:5001`。这样访问时手机浏览器不提供 GPS(需要 https 或 localhost),位置只能用偏好地址。
+
+## 演示前要做的两件事
+
+```bash
+cd Backend
+npm run fetch-events   # 抓取当天 muenchen.de 的活动并补上坐标(约 20 秒)
+npm run seed           # 清空数据库,生成演示用户和几条在途消息
+```
+
+- `seed` 会**清空所有用户和消息**。预置消息按真实速度行驶,十几分钟后就都到站了,所以要在演示前不久运行。
+- 预置用户:`anna`、`ben`、`clara`、`david`,各自带一个偏好地址(Marienplatz、Ostbahnhof、Chinesischer Turm、Pasing)。`clara` 没有 Deutschlandticket。用 `anna` 登录能看到她自己发出的在途消息;别人发给她的消息到站后才出现。
+- 活动快照只包含抓取当天的活动,隔天不重新抓取的话,消息在路上捎不到任何活动。
+
+## 演示流程
+
+1. 两个浏览器窗口分别登录两个用户(输入用户名即可,没有密码)。
+2. 发件人:在首页点开和对方的聊天,输入消息后点发送(或直接点 New 选收件人)。起点和终点不用选:消息从发件人所在位置出发,到收件人所在位置。位置取设备的 GPS;不允许或关闭 GPS 时用 Me 页里设置的偏好地址。
+3. 发件人:在路线列表里选一条(几条公交换乘方案,以及走路、骑车、开车),勾选 Demo mode → 发送。
+4. 发件人:在地图上看到消息移动。收件人此时什么都看不到。
+5. 发件人在消息页点 **Make it 5 min late**:列车停在原地,到达时间顺延。
+6. 约 15 秒后到站,消息出现在收件人的聊天里,连同沿途捎上的活动。
+
+两个人的位置相距不到 50 米时发不出去。两台设备在同一个地方演示时,至少一方要关掉 GPS,用偏好地址。
+
+## 测试
+
+```bash
+cd Backend && npm test
+```
+
+包含行程引擎的单元测试和接口测试,全部使用录制数据,不访问网络。
+
+## 数据来源和已知限制
+
+- 公共交通路线、站点搜索、实时晚点:MVG 非官方接口(`www.mvg.de/api/bgw-pt/v3`)。是否允许这样使用还没有确认。
+- MVG 返回的部分 S-Bahn 轨迹带有列车实际不走的绕行,行程引擎会切掉;仍对不上站点时用站到站的直线。
+- 走路、骑车、开车的轨迹:`routing.openstreetmap.de`,速度固定为 5 / 15 / 30 km/h。
+- 活动:muenchen.de 的"今日活动"页;场馆坐标通过 MVG 地点搜索按名称匹配得到,是近似位置。
+- 接口不可用时:公共交通改用 `fixtures/` 里录制的 Hbf → Ostbahnhof 路线(界面上会注明),不管两人实际在哪;走路等改用直线。
+- 发件人能在地图上看到路线的终点,也就是收件人的位置。
+- 实时晚点只在车辆发车前更新;发车后不再跟踪。不做错过换乘后的重新规划。
+- 登录没有密码,输入谁的用户名就是谁,只能用于演示。
+- 新消息靠每 3 秒轮询获取,不是即时推送。

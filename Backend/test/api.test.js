@@ -1,0 +1,270 @@
+// End-to-end tests of the HTTP API, using recorded data only (no network).
+process.env.OFFLINE = "1";
+process.env.DB_PATH = ":memory:";
+process.env.DEMO_SECONDS = "1";
+// A fixed set of events, dated today, so the test does not depend on the snapshot.
+import { writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+const eventsFile = join(mkdtempSync(join(tmpdir(), "events-")), "events.json");
+writeFileSync(
+  eventsFile,
+  JSON.stringify({
+    events: [
+      { name: "Market at Marienplatz", venue: "Marienplatz", url: "https://example.org/a", date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1372, lon: 11.5755 },
+      { name: "Second stall", venue: "Marienplatz", url: "https://example.org/b", date: today, startTime: "10:00", endTime: "21:00", until: null, lat: 48.1373, lon: 11.5756 },
+      { name: "Ice rink at Stachus", venue: "Karlsplatz", url: "https://example.org/c", date: today, startTime: "10:30", endTime: "22:00", until: null, lat: 48.1394, lon: 11.5657 },
+      { name: "Far away fair", venue: "Pasing", url: "https://example.org/d", date: today, startTime: "10:00", endTime: "18:00", until: null, lat: 48.1499, lon: 11.4614 },
+      { name: "Yesterday's concert", venue: "Isartor", url: "https://example.org/e", date: "2020-01-01", startTime: "19:00", endTime: "22:00", until: null, lat: 48.1339, lon: 11.5829 },
+    ],
+  })
+);
+process.env.EVENTS_FILE = eventsFile;
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+
+const { default: app } = await import("../src/app.js");
+
+let server;
+let base;
+const users = {};
+
+async function call(method, path, { as, body } = {}) {
+  const res = await fetch(base + path, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(as ? { "X-User-Id": String(as.id) } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, data: await res.json() };
+}
+
+// Sends a message the way the app does: ask which trips are on offer, pick
+// one, send. `mode` picks the trip: WALK, BIKE, CAR, or TRAIN for the first
+// public transport trip that uses the S-Bahn.
+async function post(as, { recipientId, mode, ...rest }) {
+  const offered = await call("GET", `/messages/options?recipientId=${recipientId}`, { as });
+  if (offered.status !== 200) return offered;
+  const option = offered.data.options.find((o) =>
+    mode === "TRAIN" ? o.mode === "TRANSIT" && o.legs.some((leg) => leg.kind === "SBAHN") : o.mode === mode
+  );
+  return call("POST", "/messages", { as, body: { optionId: option?.id, ...rest } });
+}
+
+const HBF = { name: "München Hbf", lat: 48.14122, lon: 11.559961, id: "de:09162:100" };
+const OST = { name: "Ostbahnhof", lat: 48.127492, lon: 11.605209, id: "de:09162:5" };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((r) => server.once("listening", r));
+  base = `http://127.0.0.1:${server.address().port}/api`;
+  for (const name of ["anna", "ben", "clara"]) {
+    const { status, data } = await call("POST", "/auth/login", { body: { username: name } });
+    assert.equal(status, 201);
+    users[name] = data.user;
+  }
+  // Messages travel between people: anna lives at the main station, ben at Ostbahnhof.
+  users.anna = (await call("PATCH", "/users/me", { as: users.anna, body: { home: HBF } })).data.user;
+  users.ben = (await call("PATCH", "/users/me", { as: users.ben, body: { home: OST } })).data.user;
+});
+
+after(() => server.close());
+
+test("login returns the same account the second time", async () => {
+  const again = await call("POST", "/auth/login", { body: { username: "Anna" } });
+  assert.equal(again.status, 200);
+  assert.equal(again.data.user.id, users.anna.id);
+  const bad = await call("POST", "/auth/login", { body: { username: "a" } });
+  assert.equal(bad.status, 400);
+});
+
+test("requests without a login are rejected", async () => {
+  assert.equal((await call("GET", "/messages")).status, 401);
+  assert.equal((await call("GET", "/users")).status, 401);
+});
+
+test("contact list contains every registered user", async () => {
+  const { data } = await call("GET", "/users", { as: users.anna });
+  assert.deepEqual(data.users.map((u) => u.username), ["anna", "ben", "clara"]);
+});
+
+test("station search falls back to recorded stations", async () => {
+  const { data } = await call("GET", "/locations?query=marien", { as: users.anna });
+  assert.equal(data.recorded, true);
+  assert.ok(data.results.some((r) => r.name === "Marienplatz" && r.id === "de:09162:2"));
+});
+
+test("public transport needs a Deutschlandticket", async () => {
+  const body = { recipientId: users.ben.id, body: "hi", mode: "TRAIN" };
+  const denied = await post(users.anna, body);
+  assert.equal(denied.status, 403);
+  const walk = await post(users.anna, { ...body, mode: "WALK" });
+  assert.equal(walk.status, 201);
+  const ticket = await call("PATCH", "/users/me", { as: users.anna, body: { hasTicket: true } });
+  assert.equal(ticket.data.user.hasTicket, true);
+  users.anna = ticket.data.user;
+  const allowed = await post(users.anna, body);
+  assert.equal(allowed.status, 201);
+  assert.equal(allowed.data.message.recorded, true);
+  assert.equal(allowed.data.message.legs.at(-1).label, "S2");
+});
+
+test("invalid messages are rejected with a reason", async () => {
+  const good = { recipientId: users.ben.id, body: "hi", mode: "WALK" };
+  const cases = [
+    { ...good, body: "  " },
+    { ...good, recipientId: 9999 },
+    { ...good, mode: "ROCKET" },
+    { ...good, body: "x".repeat(1001) },
+  ];
+  for (const body of cases) {
+    const res = await post(users.anna, body);
+    assert.equal(res.status, 400);
+    assert.ok(res.data.message);
+  }
+});
+
+test("the recipient does not see a message until it arrives", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "secret until arrival", mode: "WALK" });
+  const id = sent.data.message.id;
+  assert.equal(sent.data.message.body, "secret until arrival");
+  assert.equal(sent.data.message.direction, "out");
+
+  const forBen = await call("GET", `/messages/${id}`, { as: users.ben });
+  assert.equal(forBen.status, 404);
+  assert.ok(sent.data.message.arrivesAt > Date.now() + 10 * 60000);
+
+  const inList = await call("GET", "/messages", { as: users.ben });
+  assert.equal(inList.data.messages.find((m) => m.id === id), undefined);
+  const forAnna = await call("GET", "/messages", { as: users.anna });
+  assert.ok(forAnna.data.messages.some((m) => m.id === id));
+  assert.ok(!JSON.stringify(inList.data).includes("secret until arrival"));
+
+  const forClara = await call("GET", `/messages/${id}`, { as: users.clara });
+  assert.equal(forClara.status, 404);
+});
+
+test("a demo message arrives within seconds and then appears for the recipient", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "demo text", mode: "TRAIN", demo: true });
+  const id = sent.data.message.id;
+  const early = await call("GET", `/messages/${id}`, { as: users.ben });
+  assert.equal(early.status, 404);
+  const hiddenDelay = await call("POST", `/messages/${id}/delay`, { as: users.ben, body: {} });
+  assert.equal(hiddenDelay.status, 404);
+  await sleep(1200);
+  const late = await call("GET", `/messages/${id}`, { as: users.ben });
+  assert.equal(late.data.message.arrived, true);
+  assert.equal(late.data.message.body, "demo text");
+  assert.equal(late.data.message.direction, "in");
+  const inList = await call("GET", "/messages", { as: users.ben });
+  assert.ok(inList.data.messages.some((m) => m.id === id));
+  const tooLate = await call("POST", `/messages/${id}/delay`, { as: users.ben, body: {} });
+  assert.equal(tooLate.status, 409);
+});
+
+test("a manual delay pushes the arrival of a demo message back", async () => {
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "late", mode: "TRAIN", demo: true });
+  const before = sent.data.message;
+  const delayed = await call("POST", `/messages/${before.id}/delay`, { as: users.anna, body: { minutes: 10 } });
+  assert.equal(delayed.status, 200);
+  assert.equal(delayed.data.message.state.delayMin, before.state.delayMin + 10);
+  assert.ok(delayed.data.message.arrivesAt > before.arrivesAt + 500);
+  await sleep(1200);
+  const stillOnTheWay = await call("GET", `/messages/${before.id}`, { as: users.anna });
+  assert.equal(stillOnTheWay.data.message.arrived, false);
+  const hidden = await call("GET", `/messages/${before.id}`, { as: users.ben });
+  assert.equal(hidden.status, 404);
+});
+
+test("only demo messages on public transport can be delayed by hand", async () => {
+  const base = { recipientId: users.ben.id, body: "x" };
+  const real = await post(users.anna, { ...base, mode: "TRAIN" });
+  const r1 = await call("POST", `/messages/${real.data.message.id}/delay`, { as: users.anna, body: {} });
+  assert.equal(r1.status, 400);
+  const walk = await post(users.anna, { ...base, mode: "WALK", demo: true });
+  const r2 = await call("POST", `/messages/${walk.data.message.id}/delay`, { as: users.anna, body: {} });
+  assert.equal(r2.status, 409);
+});
+
+test("a message picks up events along its route and reveals them as it passes", async () => {
+  const body = { recipientId: users.ben.id, body: "x", mode: "TRAIN", demo: true };
+  const plain = await post(users.anna, body);
+  assert.deepEqual(plain.data.message.finds, []);
+
+  const sent = await post(users.anna, { ...body, pickUp: true });
+  const finds = sent.data.message.finds;
+  // One per venue, nothing far away, nothing from another day.
+  assert.equal(finds.length, 2);
+  assert.ok(finds[0].passAt < finds[1].passAt);
+  // Nothing is revealed before the message gets there, not even to the sender.
+  assert.ok(finds.every((f) => f.collected === false && f.name === undefined));
+  assert.ok(!JSON.stringify(sent.data).includes("Ice rink"));
+
+  await sleep(1200);
+  const arrived = await call("GET", `/messages/${sent.data.message.id}`, { as: users.ben });
+  assert.deepEqual(
+    arrived.data.message.finds.map((f) => f.name),
+    ["Ice rink at Stachus", "Market at Marienplatz"]
+  );
+  assert.ok(arrived.data.message.finds.every((f) => f.collected && f.url));
+});
+
+test("a message travels from the sender's place to the recipient's place", async () => {
+  const body = { recipientId: users.ben.id, body: "x", mode: "WALK" };
+  const sent = await post(users.anna, body);
+  assert.equal(sent.data.message.originName, "München Hbf");
+  assert.equal(sent.data.message.destName, "Ostbahnhof");
+
+  // clara has neither shared a position nor chosen an address.
+  const toClara = await post(users.anna, { ...body, recipientId: users.clara.id });
+  assert.equal(toClara.status, 409);
+  const fromClara = await post(users.clara, { ...body, recipientId: users.anna.id });
+  assert.equal(fromClara.status, 409);
+  const list = await call("GET", "/users", { as: users.anna });
+  assert.deepEqual(list.data.users.map((u) => u.hasLocation), [true, true, false]);
+  assert.ok(!JSON.stringify(list.data).includes("lat"));
+
+  // A shared position wins over the chosen address; turning it off falls back.
+  const gps = await call("PATCH", "/users/me", { as: users.clara, body: { gps: { lat: 48.1525, lon: 11.592 } } });
+  assert.equal(gps.data.user.location.name, "Current location");
+  const nowFine = await post(users.clara, { ...body, recipientId: users.anna.id });
+  assert.equal(nowFine.status, 201);
+  const off = await call("PATCH", "/users/me", { as: users.clara, body: { gps: null } });
+  assert.equal(off.data.user.location, null);
+
+  // Two people at the same spot have no trip between them.
+  await call("PATCH", "/users/me", { as: users.clara, body: { home: HBF } });
+  const same = await post(users.clara, { ...body, recipientId: users.anna.id });
+  assert.equal(same.status, 409);
+  await call("PATCH", "/users/me", { as: users.clara, body: { home: null } });
+});
+
+test("several trips are offered, and the chosen one is the one that travels", async () => {
+  const offered = await call("GET", `/messages/options?recipientId=${users.ben.id}`, { as: users.anna });
+  assert.equal(offered.status, 200);
+  const all = offered.data.options;
+  const transit = all.filter((o) => o.mode === "TRANSIT");
+  // More than one public transport connection, each a different set of lines.
+  assert.ok(transit.length >= 2);
+  const lines = transit.map((o) => o.legs.filter((l) => l.transit).map((l) => l.label).join(">"));
+  assert.equal(new Set(lines).size, transit.length);
+  assert.ok(transit.every((o) => o.needsTicket && o.arrivesAt > o.departsAt));
+  assert.deepEqual(all.filter((o) => o.mode !== "TRANSIT").map((o) => o.mode), ["WALK", "BIKE", "CAR"]);
+  // Nothing about the events along the way is given away.
+  assert.ok(all.every((o) => o.findsCount === undefined && o.finds === undefined));
+  assert.ok(!JSON.stringify(offered.data).includes("Ice rink"));
+
+  const chosen = transit[1];
+  const sent = await call("POST", "/messages", { as: users.anna, body: { optionId: chosen.id, body: "x" } });
+  assert.equal(sent.status, 201);
+  assert.deepEqual(sent.data.message.legs.map((l) => l.label), chosen.legs.map((l) => l.label));
+
+  // Somebody else cannot use an offer that was made to anna.
+  const stolen = await call("POST", "/messages", { as: users.ben, body: { optionId: chosen.id, body: "x" } });
+  assert.equal(stolen.status, 400);
+});

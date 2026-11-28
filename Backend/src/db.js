@@ -1,0 +1,57 @@
+// SQLite storage. All SQL lives in the models; this module only opens the
+// database and creates the tables.
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import config from "./config.js";
+
+if (config.DB_PATH !== ":memory:") {
+  fs.mkdirSync(path.dirname(config.DB_PATH), { recursive: true });
+}
+
+const db = new DatabaseSync(config.DB_PATH);
+
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    has_ticket INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL REFERENCES users(id),
+    recipient_id INTEGER NOT NULL REFERENCES users(id),
+    body TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    origin_name TEXT NOT NULL,
+    dest_name TEXT NOT NULL,
+    legs TEXT NOT NULL,
+    clock TEXT NOT NULL,
+    demo INTEGER NOT NULL DEFAULT 0,
+    recorded INTEGER NOT NULL DEFAULT 0,
+    reply_to INTEGER,
+    last_live_check INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+`);
+
+// Columns added after the first version; ignored when they already exist.
+try {
+  db.exec("ALTER TABLE messages ADD COLUMN finds TEXT NOT NULL DEFAULT '[]'");
+} catch {
+  // The column is already there.
+}
+
+// Where a user is: `gps` is the last position their device shared, `home` the
+// address they chose to use instead. Both are JSON, or NULL.
+for (const column of ["gps", "home"]) {
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN ${column} TEXT`);
+  } catch {
+    // The column is already there.
+  }
+}
+
+export default db;

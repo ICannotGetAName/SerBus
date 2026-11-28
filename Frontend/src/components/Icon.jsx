@@ -1,0 +1,45 @@
+// Line icons drawn as inline SVG, so the app looks the same on every device.
+// Shapes follow the Lucide icon set (ISC licence), except "walk".
+const SHAPES = {
+  walk:
+    '<circle cx="13" cy="4" r="1.6"/><path d="M13 8l-2.5 5 3.5 3v5.5"/><path d="M10.5 13L8 21"/><path d="M8.5 11l4.5-3 3 3.2 3 1"/>',
+  bike:
+    '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
+  car:
+    '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  tram:
+    '<rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/>',
+  train:
+    '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.800 0-5-2.200-5-5v-4a8 8 0 0 1 16 0v4c0 2.800-2.200 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+  bus:
+    '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.600"/><path d="M18 18h3s.5-1.700.800-2.800c.1-.4.2-.8.2-1.200 0-.4-.1-.8-.2-1.200l-1.400-5C20.100 6.800 19.100 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  star:
+    '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  map:
+    '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><path d="M9 3v15"/><path d="M15 6v15"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.970 5.700a1.940 1.940 0 0 1-2.060 0L2 7"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  send: '<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>',
+  question: '<path d="M9 9a3 3 0 1 1 4.500 2.600c-.9.500-1.500 1.200-1.500 2.400"/><path d="M12 18h.01"/>',
+};
+
+// The same icon as an HTML string, for map markers that Leaflet builds from HTML.
+export function iconSvg(name, size = 20, filled = false) {
+  return (
+    `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" ` +
+    `stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+    `${SHAPES[name] || SHAPES.mail}</svg>`
+  );
+}
+
+export default function Icon({ name, size = 20, filled = false, className }) {
+  return (
+    <span
+      className={className ? `icon-wrap ${className}` : "icon-wrap"}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: iconSvg(name, size, filled) }}
+    />
+  );
+}
