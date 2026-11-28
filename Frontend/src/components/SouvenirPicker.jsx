@@ -15,7 +15,6 @@ export default function SouvenirPicker({ enabled, onEnabledChange, value, onChan
         <input type="checkbox" checked={enabled} onChange={(e) => onEnabledChange(e.target.checked)} disabled={disabled} />
         <span>
           <strong>Bring back a little Munich</strong>
-          <small>A little story, a green corner, a plan for two. Let your message find something worth sharing.</small>
         </span>
       </label>
       {enabled && (
@@ -28,7 +27,6 @@ export default function SouvenirPicker({ enabled, onEnabledChange, value, onChan
               <span><strong>{theme.label}</strong><small>{theme.note}</small></span>
             </label>
           ))}
-          <p className="hint">Pick a few themes, or leave it to the journey. Up to two souvenirs, revealed along the way.</p>
         </fieldset>
       )}
     </section>

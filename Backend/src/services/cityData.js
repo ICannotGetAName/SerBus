@@ -2,6 +2,8 @@
 // Pure functions: `npm run fetch-city` downloads the records and saves the
 // result; the server only ever reads that snapshot.
 
+import { tourismPhoto } from "./placePhotos.js";
+
 const OPEN_DATA = "https://opendata.muenchen.de/dataset/";
 const GEO = "https://geoportal.muenchen.de/geoserver/gsm_wfs/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=gsm_wfs:";
 
@@ -105,6 +107,7 @@ export function poiSouvenir(row, year = new Date().getFullYear()) {
     description: clean(row.description) || null,
     url: /^https?:\/\//.test(clean(row.url)) ? clean(row.url) : SOURCES.poi.page,
     sourceLabel: SOURCES.poi.label,
+    ...(tourismPhoto(row) ? { photo: tourismPhoto(row) } : {}),
     lat,
     lon,
   };

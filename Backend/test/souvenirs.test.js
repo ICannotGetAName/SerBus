@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseSouvenirs, eventTheme } from "../src/services/souvenirService.js";
+import { chooseSouvenirs, eventTheme, souvenirContent } from "../src/services/souvenirService.js";
+import { readFileSync } from "node:fs";
+import config from "../src/config.js";
 import { fixedSpeedLeg } from "../../shared/tripEngine.js";
 import { validSouvenirPreferences } from "../../shared/souvenirs.js";
 
@@ -10,12 +12,47 @@ const legs = [fixedSpeedLeg({ kind: "WALK", from, to, startMs: 1000 })];
 const candidate = (id, category, lon = 11.575) => ({ id, category, name: id, venue: id, lat: 48.14, lon, url: "https://www.muenchen.de/" });
 const constantRandom = () => 0.5;
 
-test("souvenirs respect requested themes, distance and the two-item limit", () => {
+test("existing finds receive current photo metadata without rerolling the place", () => {
+  const current = JSON.parse(readFileSync(config.SOUVENIRS_FILE, "utf8")).souvenirs.find((s) => s.photo);
+  assert.ok(current);
+  const saved = { id: current.id, name: current.name, category: current.category, url: current.url, lat: current.lat, lon: current.lon, discovery: { stopName: "Saved stop" } };
+  const updated = souvenirContent(saved);
+  assert.deepEqual(updated.photo, current.photo);
+  assert.equal(updated.type, current.type);
+  assert.equal(updated.id, saved.id);
+  assert.deepEqual(updated.discovery, saved.discovery);
+  assert.equal(updated.url, saved.url);
+});
+
+test("souvenirs respect requested themes and distance when candidates are scarce", () => {
   const candidates = [candidate("history", "history"), candidate("park", "nature"), candidate("other park", "nature"), { ...candidate("far park", "nature"), lat: 49 }];
   const selected = chooseSouvenirs(candidates, legs, ["nature"], constantRandom);
   assert.equal(selected.length, 2);
   assert.ok(selected.every((s) => s.category === "nature" && s.id !== "far park"));
   assert.deepEqual(chooseSouvenirs(candidates, legs, ["food"], constantRandom), []);
+});
+
+test("each journey draws a target from four through seven, without duplicate places", () => {
+  const candidates = Array.from({ length: 12 }, (_, i) => candidate(`place-${i}`, ["food", "history", "nature", "together"][i % 4], 11.565 + i * 0.001));
+  candidates.push({ ...candidates[0], id: "same-venue" }, { ...candidates[1], venue: "same-id" });
+  for (const [random, expected] of [[0, 4], [0.25, 5], [0.5, 6], [0.999, 7]]) {
+    const selected = chooseSouvenirs(candidates, legs, ["surprise"], () => random);
+    assert.equal(selected.length, expected);
+    assert.equal(new Set(selected.map((s) => s.venue)).size, expected);
+    assert.equal(new Set(selected.map((s) => s.id)).size, expected);
+    assert.equal(new Set(selected.map((s) => s.category)).size, 4);
+    assert.deepEqual(selected.map((s) => s.lon), selected.map((s) => s.lon).toSorted((a, b) => a - b));
+  }
+});
+
+test("nearby photographed places are preferred while unpictured recommendations remain available", () => {
+  const candidates = Array.from({ length: 9 }, (_, i) => candidate(`p${i}`, "history"));
+  candidates[7].photo = { url: "https://example.org/real-place.jpg" };
+  const selected = chooseSouvenirs(candidates, legs, ["history"], () => 0);
+  assert.equal(selected.length, 4);
+  assert.ok(selected.some((s) => s.id === "p7"));
+  assert.ok(selected.some((s) => !s.photo));
+  assert.equal(chooseSouvenirs(candidates.filter((s) => !s.photo), legs, ["history"], () => 0).length, 4);
 });
 
 test("multiple themes and Surprise us favour diversity without duplicate venues", () => {

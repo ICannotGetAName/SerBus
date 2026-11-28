@@ -1,60 +1,54 @@
 import { SOUVENIR_THEME_BY_ID } from "@shared/souvenirs.js";
+import { useState } from "react";
 import Icon from "./Icon.jsx";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin" });
+const webUrl = (value) => /^https?:\/\//i.test(value || "");
 
-function eventDate(find) {
-  if (!find.date) return find.startTime ? `Listed time: ${find.startTime}${find.endTime ? `–${find.endTime}` : ""}` : "";
-  const format = (date) => dateFormat.format(new Date(`${date}T12:00:00Z`));
-  const range = find.until && find.until !== find.date ? `${format(find.date)} – ${format(find.until)}` : format(find.date);
-  return `${range}${find.startTime ? ` · ${find.startTime}${find.endTime ? `–${find.endTime}` : ""}` : ""}`;
+function PlacePhoto({ photo, name }) {
+  const [failed, setFailed] = useState(false);
+  if (failed || !webUrl(photo?.url) || !webUrl(photo?.sourceUrl)) return null;
+  const credit = [photo.author, photo.license, photo.source].filter(Boolean).join(" · ");
+  return (
+    <a className="souvenir-row__photo" href={photo.sourceUrl} target="_blank" rel="noopener noreferrer"
+      title={credit} aria-label={`Photo of ${name}: ${credit}. Open photo source (new tab)`}>
+      <img src={photo.url} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" width="44" height="44" onError={() => setFailed(true)} />
+      <span className="souvenir-row__credit" aria-hidden="true">ⓘ</span>
+    </a>
+  );
 }
 
 export default function SouvenirCollection({ finds, enabled = false }) {
   if (!finds.length && !enabled) return null;
-  const collected = finds.filter((find) => find.collected).length;
   return (
     <section className="finds souvenirs" aria-label="Journey souvenirs" aria-live="polite">
       <div className="souvenirs__heading">
-        <Icon name="sparkles" size={23} />
-        <h2 className="finds__title">Little Munich souvenirs</h2>
-        {finds.length > 0 && <span className="souvenirs__count">{collected}/{finds.length}</span>}
+        <h2 className="finds__title">Along the way</h2>
       </div>
-      {!finds.length && <p className="hint">No matching souvenirs on this route.</p>}
+      {!finds.length && <p className="hint">No nearby finds.</p>}
+      {finds.length > 0 && <ul className="souvenirs__list">
       {finds.map((find, i) => {
         if (!find.collected) return (
-          <div key={i} className="souvenir souvenir--sealed">
-            <Icon name="mail" size={30} />
-            <div><strong>Souvenir not yet collected</strong><p>Revealed when the message passes nearby.</p></div>
-          </div>
+          <li key={i} className="souvenir-row souvenir-row--sealed">
+            <span className="souvenir-row__icon"><Icon name="lock" size={21} /></span>
+            <span className="souvenir-row__text"><strong>On the way</strong><small>Not collected yet</small></span>
+          </li>
         );
         const theme = SOUVENIR_THEME_BY_ID[find.category] || SOUVENIR_THEME_BY_ID.together;
-        const isEvent = find.kind === "event" || (!find.kind && find.startTime);
-        const when = isEvent ? eventDate(find) : "";
+        const subtitle = find.venue && find.venue !== find.name ? find.venue : find.type || theme.shortLabel;
+        const href = webUrl(find.url) ? find.url : null;
+        const Row = href ? "a" : "div";
         return (
-          <article key={find.id || i} className={`souvenir souvenir--${find.category || "together"}`} style={{ "--souvenir-ink": theme.color }}>
-            <div className="souvenir__top">
-              <span className="souvenir__theme"><Icon name={theme.icon} size={18} />{theme.shortLabel}</span>
-              <span className="souvenir__stamp"><Icon name="star" size={18} filled /></span>
-            </div>
-            <h3 className="souvenir__title">{find.name}</h3>
-            <p className="souvenir__place"><Icon name="pin" size={15} />{find.venue}</p>
-            {when && <p className="souvenir__when">{when}</p>}
-            {find.description && <p className="souvenir__story">{find.description}</p>}
-            {isEvent && find.facts && (
-              <dl className="souvenir__facts">
-                {[["Age", find.facts.audience], ["Admission", find.facts.admission], ["Booking", find.facts.registration]].filter(([, value]) => value).map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-            )}
-            <div className="souvenir__footer">
-              {find.discovery?.stopName && <span>{find.discovery.kind === "waiting" ? "Found while waiting at" : "Picked up near"} {find.discovery.stopName}</span>}
-              <a href={find.url} target="_blank" rel="noreferrer">{find.sourceLabel || "muenchen.de"} · {isEvent ? "Event details" : "Read the story"}</a>
-            </div>
-          </article>
+          <li key={find.id || i} className="souvenir-row">
+            {find.photo && <PlacePhoto key={find.photo.url} photo={find.photo} name={find.name} />}
+            <Row className="souvenir-row__link"
+              {...(href ? { href, target: "_blank", rel: "noopener noreferrer", "aria-label": `${find.name} — open website (new tab)` } : {})}>
+              <span className="souvenir-row__text"><strong title={find.name}>{find.name}</strong><small title={subtitle}>{subtitle}</small></span>
+              {href && <span className="souvenir-row__arrow"><Icon name="chevron" size={19} /></span>}
+            </Row>
+          </li>
         );
       })}
+      </ul>}
     </section>
   );
 }

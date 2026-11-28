@@ -1739,56 +1739,52 @@ p {
 .souvenir-picker__themes > .hint { margin-top: 3px; }
 .souvenir-picker__themes:disabled .souvenir-choice { opacity: 0.65; cursor: default; }
 
-.souvenirs { gap: 12px; }
+.souvenirs { gap: 8px; min-width: 0; }
 .souvenirs__heading { display: flex; align-items: center; gap: 8px; color: var(--stamp); }
 .souvenirs__heading .finds__title { flex: 1; color: var(--ink); line-height: 1.1; }
-.souvenirs__count { font: 700 18px var(--sign); }
 
-.souvenir {
-  --souvenir-ink: var(--stamp);
-  position: relative;
-  padding: 16px;
-  border: 2px solid var(--souvenir-ink);
-  border-radius: var(--radius);
+.souvenirs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
   background: var(--card);
-  animation: stamp 0.2s ease-out;
 }
-
-.souvenir__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--souvenir-ink); }
-.souvenir__theme { display: inline-flex; align-items: center; gap: 6px; font: 700 17px var(--sign); }
-.souvenir__stamp {
-  display: inline-flex;
+.souvenirs__list > li + li { border-top: 1px solid var(--rule); }
+.souvenir-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 10px 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.souvenir-row:has(a:hover) { background: #f8fafc; }
+.souvenir-row a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.souvenir-row__link { display: flex; align-items: center; flex: 1; min-width: 0; gap: 10px; color: inherit; text-decoration: none; }
+.souvenir-row__photo { position: relative; display: block; flex: 0 0 44px; height: 44px; }
+.souvenir-row__photo img { display: block; width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
+.souvenir-row__credit { position: absolute; bottom: 0; right: 0; padding: 0 2px; border-radius: 3px; background: #0009; color: white; font: 10px/1.2 var(--text); }
+.souvenir-row__icon {
+  display: flex;
+  flex: 0 0 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid currentColor;
-  outline: 1px solid currentColor;
-  outline-offset: -5px;
-  border-radius: 50%;
-  transform: rotate(-12deg);
+  border-radius: 12px;
+  color: var(--souvenir-ink, var(--muted));
+  background: color-mix(in srgb, var(--souvenir-ink, var(--muted)) 9%, white);
 }
-
-.souvenir__title { margin: 10px 0 6px; font: 700 26px/1.1 var(--sign); overflow-wrap: anywhere; }
-.souvenir__place { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.souvenir__when { margin-top: 5px; color: var(--muted); font-size: 14px; }
-.souvenir__story { margin-top: 12px; font-size: 16px; line-height: 1.5; }
-.souvenir__facts { margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
-.souvenir__facts > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; }
-.souvenir__facts dt { color: var(--muted); }
-.souvenir__facts dd { margin: 0; }
-.souvenir__footer { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.souvenir__footer a { color: var(--blue); text-underline-offset: 3px; overflow-wrap: anywhere; }
-.souvenir--sealed { display: flex; align-items: center; gap: 14px; border-style: dashed; border-color: var(--rule); color: var(--muted); background: transparent; animation: none; }
-.souvenir--sealed strong { font: 700 21px var(--sign); }
-.souvenir--sealed p { margin-top: 3px; font-size: 14px; line-height: 1.4; }
+.souvenir-row__text { display: block; flex: 1; min-width: 0; }
+.souvenir-row__text strong, .souvenir-row__text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.souvenir-row__text strong { font: 700 14px/1.4 var(--sign); }
+.souvenir-row__text small { margin-top: 2px; color: var(--muted); font: 400 12px/1.4 var(--text); }
+.souvenir-row__arrow { display: flex; flex: 0 0 auto; color: var(--muted); }
+.souvenir-row--sealed { color: var(--muted); }
 .peek .souvenirs { margin: 8px 0; }
-.peek .souvenir { padding: 12px; }
-.peek .souvenir__title { font-size: 23px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .souvenir { animation: none; }
-}
 
 /* ---------- friends on the map ---------- */
 

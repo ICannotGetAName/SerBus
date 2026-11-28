@@ -65,7 +65,7 @@ export function souvenirContent(find) {
   const content = { ...find, category: souvenirCategory(find.category) };
   // Correct old copied prose as well as new messages, without rerolling finds
   // or changing historical dates, coordinates, source links or discovery stops.
-  for (const field of ["name", "category", "kind", "description", "facts", "factSources", "detailsFetchedAt", "extractionMethod"]) {
+  for (const field of ["name", "category", "kind", "type", "photo", "description", "facts", "factSources", "detailsFetchedAt", "extractionMethod"]) {
     if (updated && Object.hasOwn(updated, field)) content[field] = updated[field];
   }
   if (/^Something to share at .*Your message found this along its journey\./.test(content.description || "")) content.description = null;
@@ -85,6 +85,7 @@ function shuffled(values, random) {
 // Exported separately so category, geography and diversity can be checked
 // using fixed candidates and a deterministic random source.
 export function chooseSouvenirs(candidates, legs, preferences, random = Math.random) {
+  const limit = config.FINDS_MIN + Math.floor(random() * (config.FINDS_MAX - config.FINDS_MIN + 1));
   preferences = preferences.map(souvenirCategory);
   const surprise = preferences.includes("surprise");
   const points = legs.flatMap((leg) => leg.path?.length ? leg.path : leg.stops.map((stop) => [stop.lat, stop.lon]));
@@ -118,13 +119,13 @@ export function chooseSouvenirs(candidates, legs, preferences, random = Math.ran
       };
     })
     .filter(({ pass }) => pass.distanceM <= config.FINDS_RADIUS_M)
-    .sort((a, b) => a.score - b.score);
+    .sort((a, b) => Number(Boolean(b.souvenir.photo)) - Number(Boolean(a.souvenir.photo)) || a.score - b.score);
 
-  // Try different themes first. No promise to fill two slots or every theme.
+  // Try different themes first, then fill the random target from nearby finds.
   const themes = shuffled([...new Set(near.map(({ souvenir }) => souvenir.category))], random);
   const chosen = [];
   const add = (candidate) => {
-    if (!candidate || chosen.length >= config.FINDS_MAX) return;
+    if (!candidate || chosen.length >= limit) return;
     if (chosen.some((c) => c.souvenir.venue === candidate.souvenir.venue || c.souvenir.id === candidate.souvenir.id)) return;
     chosen.push(candidate);
   };

@@ -14,7 +14,6 @@ function rideLabel(message) {
 export default function BubbleCard({ message, state, onPeek, onOpen }) {
   const mine = message.direction === "out";
   const late = state.delayMin > 0;
-  const found = state.finds.filter((f) => f.collected).length;
   const ride = rideLabel(message);
 
   return (
@@ -70,11 +69,6 @@ export default function BubbleCard({ message, state, onPeek, onOpen }) {
           </div>
         )}
 
-        {found > 0 && (
-          <span className="v2pill v2pill--amber">
-            <Icon name="star" size={11} filled /> {found} {found === 1 ? "souvenir" : "souvenirs"}
-          </span>
-        )}
       </div>
     </div>
   );

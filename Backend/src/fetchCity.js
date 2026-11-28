@@ -44,7 +44,10 @@ async function main() {
     const prefix = { poi: "poi-", markets: "market-", christmas: "xmas-", streets: "street-" }[key];
     try {
       const all = await job();
-      const usable = all.filter(Boolean);
+      const usable = all.filter(Boolean).map((place) => {
+        const old = previous.find((known) => known.id === place.id && known.name === place.name && known.lat === place.lat && known.lon === place.lon);
+        return old ? { ...place, ...(!place.photo && old.photo ? { photo: old.photo } : {}), ...(old.photoCheckedAt ? { photoCheckedAt: old.photoCheckedAt } : {}), ...(old.pagePhotoCheckedAt ? { pagePhotoCheckedAt: old.pagePhotoCheckedAt } : {}) } : place;
+      });
       souvenirs.push(...usable);
       sources.push({ key, title: source.title, page: source.page, licence: source.licence, records: all.length, used: usable.length });
       console.log(`${source.title}: ${usable.length} of ${all.length} records used`);
