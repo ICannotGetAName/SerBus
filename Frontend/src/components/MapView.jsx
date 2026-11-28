@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import config from "../config.js";
-import { kindStyle } from "../constants.js";
+import { kindStyle, legStyle } from "../constants.js";
 import { iconSvg } from "./Icon.jsx";
 
 function pinIcon(item, selected) {
@@ -57,10 +57,10 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
       let entry = layers.current.get(item.id);
       if (!entry) {
         const lines = item.legs.map((leg) => {
-          const style = kindStyle(leg.kind);
+          const style = legStyle(leg);
           return L.polyline(leg.path, {
             color: style.color,
-            weight: 5,
+            weight: 7,
             dashArray: style.dashed ? "2 9" : null,
             lineCap: "round",
           });
@@ -115,9 +115,9 @@ export default function MapView({ items, selectedId = null, onSelect, fitKey }) 
       if (!leg.transit) continue;
       for (const stop of leg.stops) {
         L.circleMarker([stop.lat, stop.lon], {
-          radius: 4,
-          color: kindStyle(leg.kind).color,
-          weight: 2,
+          radius: 5,
+          color: "#15181c",
+          weight: 3,
           fillColor: "#fff",
           fillOpacity: 1,
         })

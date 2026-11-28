@@ -26,7 +26,7 @@ export default function LoginPage() {
       <div className="login__hero"><Icon name="tram" size={52} /><Icon name="mail" size={52} /></div>
       <h1 className="login__title">{config.APP_NAME}</h1>
       <p className="login__tagline">
-        Your message rides Munich's real public transport. If the train is late, so is your message.
+        Your message rides Munich's real public transport to its reader, and picks up what is happening along the way.
       </p>
       <form className="login__form" onSubmit={submit}>
         <label className="field__label" htmlFor="username">Pick a username</label>

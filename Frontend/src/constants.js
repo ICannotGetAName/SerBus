@@ -10,21 +10,34 @@ const MODES = [
 
 export const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]));
 
-// Icon and line colour for each kind of leg on the map.
+// Icon and line colour for each kind of leg, in MVG's colours.
 export const KIND_STYLE = {
-  WALK: { icon: "walk", color: "#7b8794", dashed: true },
-  BIKE: { icon: "bike", color: "#e8590c", dashed: false },
-  CAR: { icon: "car", color: "#7048e8", dashed: false },
-  SBAHN: { icon: "train", color: "#2f9e44", dashed: false },
-  BAHN: { icon: "train", color: "#c92a2a", dashed: false },
-  UBAHN: { icon: "tram", color: "#1c7ed6", dashed: false },
-  TRAM: { icon: "tram", color: "#d6336c", dashed: false },
-  BUS: { icon: "bus", color: "#0c8599", dashed: false },
-  REGIONAL_BUS: { icon: "bus", color: "#0c8599", dashed: false },
+  WALK: { icon: "walk", color: "#8b939b", dashed: true },
+  BIKE: { icon: "bike", color: "#15181c", dashed: false },
+  CAR: { icon: "car", color: "#59626b", dashed: false },
+  SBAHN: { icon: "train", color: "#408335", dashed: false },
+  BAHN: { icon: "train", color: "#59626b", dashed: false },
+  UBAHN: { icon: "tram", color: "#0065ae", dashed: false },
+  TRAM: { icon: "tram", color: "#e30613", dashed: false },
+  BUS: { icon: "bus", color: "#00586a", dashed: false },
+  REGIONAL_BUS: { icon: "bus", color: "#00586a", dashed: false },
+};
+
+// U-Bahn and S-Bahn lines each have their own colour on the network map.
+const LINE_COLOR = {
+  U1: "#52822f", U2: "#c20831", U3: "#ec6725", U4: "#00a984", U5: "#bc7a00", U6: "#0065ae", U7: "#52822f", U8: "#c20831",
+  S1: "#16c0e9", S2: "#71bf44", S3: "#7b107d", S4: "#ee1c25", S6: "#008a51", S7: "#963833", S8: "#15181c", S20: "#f05a73",
 };
 
 export function kindStyle(kind) {
-  return KIND_STYLE[kind] || { icon: "mail", color: "#495057", dashed: false };
+  return KIND_STYLE[kind] || { icon: "mail", color: "#59626b", dashed: false };
+}
+
+// Style of one leg: its line's own colour where it has one, else its kind's.
+// `ink` is the text colour on that background (the S8 is yellow on black).
+export function legStyle(leg) {
+  const base = kindStyle(leg.kind);
+  return { ...base, color: LINE_COLOR[leg.label] || base.color, ink: leg.label === "S8" ? "#ffcb06" : "#ffffff" };
 }
 
 // Stations offered as shortcuts when choosing a place.

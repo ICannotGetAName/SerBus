@@ -12,6 +12,8 @@ const config = Object.freeze({
   GPS_REFRESH_MS: 60000,
   MAP_CENTER: [48.1372, 11.5755],
   MAP_ZOOM: 12,
+  // The base map is shown in pale grey (see .leaflet-tile-pane in styles.css),
+  // so the coloured lines read like a network map.
   TILE_URL: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   TILE_ATTRIBUTION: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 });

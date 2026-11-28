@@ -1,5 +1,5 @@
 import Icon from "./Icon.jsx";
-import { kindStyle } from "../constants.js";
+import { kindStyle, legStyle } from "../constants.js";
 import { clockTime } from "../utils/format.js";
 
 const FIXED_LABEL = { WALK: "Walk", BIKE: "Bike", CAR: "Car" };
@@ -24,8 +24,11 @@ function Chain({ option }) {
         <span key={i} className="chain__part">
           {i > 0 && <span className="chain__sep" aria-hidden="true">›</span>}
           {leg.transit ? (
-            <span className="line" style={{ background: kindStyle(leg.kind).color }}>
-              <Icon name={kindStyle(leg.kind).icon} size={13} />
+            <span
+              className={leg.kind === "SBAHN" ? "line line--round" : "line"}
+              style={{ background: legStyle(leg).color, color: legStyle(leg).ink }}
+            >
+              <Icon name={kindStyle(leg.kind).icon} size={14} />
               {leg.label}
             </span>
           ) : (
