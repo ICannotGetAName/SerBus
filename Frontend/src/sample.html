@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Minga Ping · Happy Vibes Munich</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            mvg: {
+              blue: '#003399',
+              dark: '#002266',
+              light: '#EBF1FF',
+            },
+            sbahn: {
+              green: '#008D4F',
+              light: '#E6F7EF',
+            },
+            delay: {
+              pink: '#E20074',
+              orange: '#FF5722',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #e0e7ff 0%, #f1f5f9 45%, #dbeafe 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile Frame on Desktop, Fullscreen on Mobile */
+    .phone-frame {
+      width: 100vw;
+      height: 100vh;
+      background-color: #f8fafc;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 500px) {
+      .phone-frame {
+        width: 412px;
+        height: 860px;
+        max-height: 94vh;
+        border-radius: 42px;
+        box-shadow: 0 25px 60px -12px rgba(0, 51, 153, 0.25), 0 0 0 10px #0f172a, 0 0 0 12px #334155;
+      }
+    }
+
+    /* Custom Scrollbar Hide */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Leaflet Customizations */
+    .leaflet-container {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      font-family: 'Inter', sans-serif;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.75) !important;
+      border-radius: 6px 0 0 0;
+    }
+
+    /* Custom Map Marker Styling */
+    .messenger-pin {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .messenger-pin:hover {
+      transform: scale(1.08);
+      z-index: 1000 !important;
+    }
+
+    /* Deutschlandticket Gradient */
+    .dticket-bg {
+      background: linear-gradient(125deg, #d92626 0%, #003399 48%, #008d4f 100%);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile App Container -->
+  <div id="app" class="phone-frame"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. MOCK DATA & MUNICH GEOGRAPHY FIXTURES
+     *************************************************************************/
+    const USERS = {
+      Xinli: {
+        name: 'Xinli',
+        role: "Master's Student, TUM",
+        location: 'Garching bei München',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+        initials: 'XL',
+        hasDTicket: true,
+        co2SavedGrams: 4800,
+        greenPoints: 320,
+        delaySurvivedMin: 42
+      },
+      Max: {
+        name: 'Max',
+        role: 'Informatics B.Sc., TUM',
+        location: 'Maxvorstadt, Munich',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+        initials: 'MX',
+        hasDTicket: true,
+        co2SavedGrams: 3150,
+        greenPoints: 210,
+        delaySurvivedMin: 67
+      },
+      Anna: {
+        name: 'Anna',
+        role: 'Design & Media, LMU',
+        location: 'Haidhausen, Munich',
+        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face',
+        initials: 'AN',
+        hasDTicket: false,
+        co2SavedGrams: 6200,
+        greenPoints: 490,
+        delaySurvivedMin: 19
+      },
+      Lukas: {
+        name: 'Lukas',
+        role: 'City Data Explorer',
+        location: 'Sendling, Munich',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+        initials: 'LK',
+        hasDTicket: true,
+        co2SavedGrams: 1900,
+        greenPoints: 140,
+        delaySurvivedMin: 55
+      },
+      Sophia: {
+        name: 'Sophia',
+        role: 'Architecture M.Sc., TUM',
+        location: 'Schwabing, Munich',
+        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
+        initials: 'SP',
+        hasDTicket: true,
+        co2SavedGrams: 5400,
+        greenPoints: 410,
+        delaySurvivedMin: 28
+      }
+    };
+
+    const STATIONS = [
+      { id: 'hbf', name: 'München Hbf', short: 'Hbf', lat: 48.1402, lng: 11.5583 },
+      { id: 'marienplatz', name: 'Marienplatz', short: 'Marienplatz', lat: 48.1372, lng: 11.5755 },
+      { id: 'ostbahnhof', name: 'München Ostbahnhof', short: 'Ostbahnhof', lat: 48.1272, lng: 11.6046 },
+      { id: 'garching', name: 'Garching (TUM Campus)', short: 'Garching', lat: 48.2649, lng: 11.6713 },
+      { id: 'airport', name: 'Munich Airport (MUC)', short: 'Airport', lat: 48.3538, lng: 11.7861 },
+      { id: 'muenchner_freiheit', name: 'Münchner Freiheit', short: 'M. Freiheit', lat: 48.1614, lng: 11.5861 },
+      { id: 'olympiapark', name: 'Olympiapark', short: 'Olympiapark', lat: 48.1755, lng: 11.5518 }
+    ];
+
+    const EVENTS = [
+      {
+        id: 'evt-1',
+        title: 'Gasteig HP8 Art & Design Night Market',
+        shortTitle: 'Gasteig HP8 Art Market',
+        category: 'Art',
+        isStreetGem: false,
+        venue: 'Gasteig HP8, Hans-Preißinger-Str. 8',
+        time: 'Tonight · 18:00 – 23:00',
+        lat: 48.1185,
+        lng: 11.5594,
+        image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=400&h=240&fit=crop',
+        description: 'Open-air art installations, local Munich illustrators, and live acoustic sets along the Isar.'
+      },
+      {
+        id: 'evt-2',
+        title: 'Isar Sunset Acoustic & Indie Jam',
+        shortTitle: 'Isar Acoustic Circle',
+        category: 'Music',
+        isStreetGem: true,
+        venue: 'Reichenbachbrücke Isar Shore',
+        time: 'Today · 17:30 – 21:00',
+        lat: 48.1292,
+        lng: 11.5768,
+        image: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=400&h=240&fit=crop',
+        description: 'Street Gem! Underground trains miss this riverside jam session—only Walk & Bike messengers can spot it.'
+      },
+      {
+        id: 'evt-3',
+        title: 'Eisbach Wave Surfers & Pop-up Espresso',
+        shortTitle: 'Eisbach Surfers & Jam',
+        category: 'Outdoor',
+        isStreetGem: true,
+        venue: 'Englischer Garten South Entrance',
+        time: 'Live Now · All Afternoon',
+        lat: 48.1436,
+        lng: 11.5877,
+        image: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=400&h=240&fit=crop',
+        description: 'Street Gem! Watch river surfers ride the standing wave while grabbing free specialty espresso shots.'
+      },
+      {
+        id: 'evt-4',
+        title: 'Viktualienmarkt Secret Bavarian Tasting',
+        shortTitle: 'Viktualienmarkt Tasting',
+        category: 'Social',
+        isStreetGem: true,
+        venue: 'Viktualienmarkt Stall 14',
+        time: 'Today · 14:00 – 19:00',
+        lat: 48.1351,
+        lng: 11.5762,
+        image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=240&fit=crop',
+        description: 'Street Gem! Hidden artisanal pretzel & craft lemonade tasting exclusively discoverable on foot or bike.'
+      },
+      {
+        id: 'evt-5',
+        title: 'Olympiapark Rooftop Sunset Yoga & Chill',
+        shortTitle: 'Olympiapark Sunset Chill',
+        category: 'Outdoor',
+        isStreetGem: false,
+        venue: 'Olympiaberg Hilltop',
+        time: 'Tomorrow · 17:00',
+        lat: 48.1722,
+        lng: 11.5542,
+        image: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&h=240&fit=crop',
+        description: 'Panoramic sunset views over Munich with chilled electronic beats and community picnic.'
+      }
+    ];
+
+    const TRANSPORT_MODES = [
+      {
+        id: 'walk',
+        label: 'Walk',
+        badge: 'Walk',
+        speedKmh: 5,
+        requiresTicket: false,
+        canDelay: false,
+        co2PerKm: 180,
+        ptsPerKm: 40, // 2x Zero-Emission Multiplier!
+        isZeroEmission: true,
+        discoveryRadiusM: 750,
+        color: '#0284c7',
+        perkTag: '2x Eco Pts · Street Gems'
+      },
+      {
+        id: 'bike',
+        label: 'Bike',
+        badge: 'Bike',
+        speedKmh: 15,
+        requiresTicket: false,
+        canDelay: false,
+        co2PerKm: 180,
+        ptsPerKm: 40, // 2x Zero-Emission Multiplier!
+        isZeroEmission: true,
+        discoveryRadiusM: 750,
+        color: '#0d9488',
+        perkTag: '2x Eco Pts · 100% On-Time'
+      },
+      {
+        id: 'car',
+        label: 'Car',
+        badge: 'Car',
+        speedKmh: 30,
+        requiresTicket: false,
+        canDelay: false,
+        co2PerKm: 0,
+        ptsPerKm: 0,
+        isZeroEmission: false,
+        discoveryRadiusM: 200,
+        color: '#64748b',
+        perkTag: 'VIP Speed · 0g CO₂'
+      },
+      {
+        id: 'ubahn',
+        label: 'U/Tram/Bus',
+        badge: 'U6',
+        speedKmh: 28,
+        requiresTicket: true,
+        canDelay: true,
+        co2PerKm: 140,
+        ptsPerKm: 10,
+        isZeroEmission: false,
+        discoveryRadiusM: 300,
+        color: '#003399',
+        perkTag: 'D-Ticket · 140g/km'
+      },
+      {
+        id: 'sbahn',
+        label: 'S-Bahn',
+        badge: 'S8',
+        speedKmh: 42,
+        requiresTicket: true,
+        canDelay: true,
+        co2PerKm: 140,
+        ptsPerKm: 10,
+        isZeroEmission: false,
+        discoveryRadiusM: 300,
+        color: '#008D4F',
+        perkTag: 'D-Ticket · Fast Rail'
+      }
+    ];
+
+    /*************************************************************************
+     * 2. SHARED JOURNEY & ECO ENGINE (PURE FUNCTIONS)
+     *************************************************************************/
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeRouteDistanceKm(waypoints) {
+      let meters = 0;
+      for (let i = 0; i < waypoints.length - 1; i++) {
+        meters += haversineMeters(waypoints[i][0], waypoints[i][1], waypoints[i + 1][0], waypoints[i + 1][1]);
+      }
+      return Math.max(0.8, +(meters / 1000).toFixed(2));
+    }
+
+    function generateRouteWaypoints(fromId, toId, modeId) {
+      const from = STATIONS.find(s => s.id === fromId) || STATIONS[0];
+      const to = STATIONS.find(s => s.id === toId) || STATIONS[3];
+
+      // Realistic intermediate curve through Munich city center / Isar / Gasteig / Englischer Garten
+      const mid1Lat = from.lat + (to.lat - from.lat) * 0.35 + (modeId === 'walk' || modeId === 'bike' ? -0.006 : 0.004);
+      const mid1Lng = from.lng + (to.lng - from.lng) * 0.35 + 0.006;
+      const mid2Lat = from.lat + (to.lat - from.lat) * 0.72 + 0.003;
+      const mid2Lng = from.lng + (to.lng - from.lng) * 0.72 - 0.005;
+
+      return [
+        [from.lat, from.lng],
+        [mid1Lat, mid1Lng],
+        [mid2Lat, mid2Lng],
+        [to.lat, to.lng]
+      ];
+    }
+
+    function evaluateJourney(msg, simTimeMs) {
+      const totalDurationMs = (msg.baseDurationMin + (msg.delayMin || 0)) * 60 * 1000;
+      const elapsedMs = Math.max(0, simTimeMs - msg.startTimeMs);
+      const progress = Math.min(1, totalDurationMs > 0 ? elapsedMs / totalDurationMs : 1);
+      const isDelivered = progress >= 1;
+
+      // Interpolate position along waypoints
+      const pts = msg.waypoints;
+      let currentPos = pts[pts.length - 1];
+      if (!isDelivered && pts.length >= 2) {
+        const totalSegments = pts.length - 1;
+        const scaled = progress * totalSegments;
+        const segIdx = Math.min(totalSegments - 1, Math.floor(scaled));
+        const segT = scaled - segIdx;
+        const p1 = pts[segIdx];
+        const p2 = pts[segIdx + 1];
+        currentPos = [
+          p1[0] + (p2[0] - p1[0]) * segT,
+          p1[1] + (p2[1] - p1[1]) * segT
+        ];
+      }
+
+      const etaMs = msg.startTimeMs + totalDurationMs;
+      const etaDate = new Date(etaMs);
+      const etaString = etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const remainingMin = Math.max(0, Math.ceil((etaMs - simTimeMs) / 60000));
+
+      return {
+        progress,
+        isDelivered,
+        currentPos,
+        etaString,
+        remainingMin
+      };
+    }
+
+    function checkNearbyEvents(pos, modeId, collectEnabled) {
+      if (!collectEnabled) return null;
+      const mode = TRANSPORT_MODES.find(m => m.id === modeId) || TRANSPORT_MODES[0];
+      const radius = mode.discoveryRadiusM; // 750m for Walk/Bike vs 300m for Rail vs 200m for Car
+      const isSlowMode = modeId === 'walk' || modeId === 'bike';
+
+      for (const evt of EVENTS) {
+        // Street Gems are exclusive to Walk & Bike messengers!
+        if (evt.isStreetGem && !isSlowMode) continue;
+        const dist = haversineMeters(pos[0], pos[1], evt.lat, evt.lng);
+        if (dist <= radius) {
+          return evt;
+        }
+      }
+      return null;
+    }
+
+    function getEcoBadgeTitle(points) {
+      if (points >= 500) return 'Isar Cycling Legend';
+      if (points >= 300) return 'Zero-Emission Hero';
+      if (points >= 150) return 'MVG Eco Rider';
+      return 'Isar Explorer';
+    }
+
+    /*************************************************************************
+     * 3. INITIAL STATE & SEEDED LIVE MESSAGES
+     *************************************************************************/
+    function createInitialMessages() {
+      const now = Date.now();
+      const wp1 = [
+        [48.3538, 11.7861], // Airport
+        [48.2450, 11.6550],
+        [48.1480, 11.5850],
+        [48.1402, 11.5583]  // München Hbf
+      ];
+      const wp2 = [
+        [48.1272, 11.6046], // Ostbahnhof
+        [48.1210, 11.5640], // Passes right by Gasteig HP8!
+        [48.1372, 11.5755]  // Marienplatz
+      ];
+      const wp3 = [
+        [48.1614, 11.5861], // Münchner Freiheit
+        [48.1436, 11.5877], // Passes right by Eisbach Wave Street Gem!
+        [48.1351, 11.5762]  // Viktualienmarkt
+      ];
+
+      return [
+        {
+          id: 'msg-101',
+          sender: 'Max',
+          recipient: 'Xinli',
+          text: 'Just landed at MUC! My S8 is already stuck at Johanneskirchen because of a Signalstörung—grab a pretzel without me first!',
+          fromStation: 'Munich Airport (MUC)',
+          toStation: 'München Hbf',
+          modeId: 'sbahn',
+          lineBadge: 'S8',
+          waypoints: wp1,
+          distanceKm: 31.4,
+          baseDurationMin: 38,
+          delayMin: 12,
+          startTimeMs: now - 22 * 60 * 1000,
+          collectEvents: true,
+          capturedEvent: EVENTS[0],
+          notifiedEventIds: ['evt-1'],
+          co2SavedGrams: 1420,
+          greenPoints: 110,
+          hitchhikedFrom: null
+        },
+        {
+          id: 'msg-102',
+          sender: 'Anna',
+          recipient: 'Xinli',
+          text: 'No D-Ticket needed! Riding my bike along the Isar—100% on-time and zero Signalstörung. Look what Street Gem I spotted!',
+          fromStation: 'Münchner Freiheit',
+          toStation: 'Viktualienmarkt',
+          modeId: 'bike',
+          lineBadge: 'Bike',
+          waypoints: wp3,
+          distanceKm: 3.4,
+          baseDurationMin: 14,
+          delayMin: 0,
+          startTimeMs: now - 5 * 60 * 1000,
+          collectEvents: true,
+          capturedEvent: EVENTS[2], // Eisbach Street Gem!
+          notifiedEventIds: ['evt-3'],
+          co2SavedGrams: 612,
+          greenPoints: 136, // 2x Zero-CO2 Bonus!
+          hitchhikedFrom: null
+        },
+        {
+          id: 'msg-100',
+          sender: 'Anna',
+          recipient: 'Xinli',
+          text: 'Hey! Glad your message made it through the S-Bahn delays. Let us definitely grab some food at the campus canteen when I arrive. See you soon!',
+          fromStation: 'München Hbf',
+          toStation: 'Garching (TUM Campus)',
+          modeId: 'sbahn',
+          lineBadge: 'S1',
+          waypoints: wp2,
+          distanceKm: 18.0,
+          baseDurationMin: 26,
+          delayMin: 14,
+          startTimeMs: now - 55 * 60 * 1000,
+          deliveredTimeStr: '10:18 AM',
+          collectEvents: true,
+          capturedEvent: EVENTS[0],
+          notifiedEventIds: ['evt-1'],
+          co2SavedGrams: 840,
+          greenPoints: 60,
+          hitchhikedFrom: 'Xinli'
+        },
+        {
+          id: 'msg-099',
+          sender: 'Sophia',
+          recipient: 'Xinli',
+          text: 'Walking down Englischer Garten with double zero-emission points! Found a secret Bavarian tasting stall on the way.',
+          fromStation: 'Münchner Freiheit',
+          toStation: 'Marienplatz',
+          modeId: 'walk',
+          lineBadge: 'Walk',
+          waypoints: generateRouteWaypoints('muenchner_freiheit', 'marienplatz', 'walk'),
+          distanceKm: 2.8,
+          baseDurationMin: 34,
+          delayMin: 0,
+          startTimeMs: now - 90 * 60 * 1000,
+          deliveredTimeStr: '09:15 AM',
+          collectEvents: true,
+          capturedEvent: EVENTS[3],
+          notifiedEventIds: ['evt-4'],
+          co2SavedGrams: 504,
+          greenPoints: 112,
+          hitchhikedFrom: null
+        }
+      ];
+    }
+
+    const state = {
+      currentUser: 'Xinli',
+      showLoginScreen: false,
+      activeTab: 'map', // 'map' | 'chats' | 'profile'
+      demoDrawerOpen: false,
+      timeSpeed: 30, // 1 | 30 | 120
+      simTimeMs: Date.now(),
+      lastTickRealMs: Date.now(),
+
+      // Map state
+      eventCategoryFilter: 'All',
+      showEvents: true,
+      selectedMapItem: { type: 'message', id: 'msg-101' },
+
+      // Chats & Thread state
+      activeChatFriend: null,
+      showNewChatPicker: false,
+      chatDrawerExpanded: true,
+      composeText: '',
+      composeFrom: 'hbf',
+      composeTo: 'marienplatz',
+      composeMode: 'bike',
+      composeCollectEvents: true,
+      hitchhikeFriendTicket: false,
+
+      // Toast banner
+      toast: null,
+      toastTimeoutId: null,
+
+      // Data
+      users: JSON.parse(JSON.stringify(USERS)),
+      messages: createInitialMessages()
+    };
+
+    let mapInstance = null;
+    let mapLayers = { polylines: [], messageMarkers: {}, eventMarkers: [] };
+
+    /*************************************************************************
+     * 4. ZERO-FLICKER SIMULATION CLOCK LOOP
+     *************************************************************************/
+    function triggerToast(title, subtitle, type = 'info') {
+      state.toast = { title, subtitle, type };
+      if (state.toastTimeoutId) clearTimeout(state.toastTimeoutId);
+      renderTopToast();
+      state.toastTimeoutId = setTimeout(() => {
+        state.toast = null;
+        renderTopToast();
+      }, 4200);
+    }
+
+    function renderTopToast() {
+      let host = document.getElementById('toast-host');
+      if (!host) return;
+      if (!state.toast) {
+        host.innerHTML = '';
+        return;
+      }
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-[#008D4F] text-white border-emerald-400',
+        warning: 'bg-[#E20074] text-white border-pink-300',
+        gem: 'bg-amber-500 text-slate-950 border-amber-300'
+      };
+      const cls = colors[state.toast.type] || colors.info;
+      host.innerHTML = `
+        <div class="mx-3 mt-2 px-3.5 py-2.5 rounded-2xl shadow-xl border ${cls} animate-slide-up flex items-start justify-between gap-2 pointer-events-auto">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold leading-tight">${state.toast.title}</div>
+            <div class="text-[11px] opacity-90 mt-0.5 leading-snug">${state.toast.subtitle}</div>
+          </div>
+          <button onclick="state.toast=null; renderTopToast();" class="text-xs opacity-80 hover:opacity-100 font-bold px-1">✕</button>
+        </div>
+      `;
+    }
+
+    setInterval(() => {
+      if (state.showLoginScreen) return;
+      const nowReal = Date.now();
+      const dtReal = nowReal - state.lastTickRealMs;
+      state.lastTickRealMs = nowReal;
+      state.simTimeMs += dtReal * state.timeSpeed;
+
+      let structuralUnlockHappened = false;
+
+      // Check event discovery & arrival unlocks
+      for (const msg of state.messages) {
+        const prevDelivered = !!msg._wasDelivered;
+        const evalRes = evaluateJourney(msg, state.simTimeMs);
+
+        if (!evalRes.isDelivered && msg.collectEvents) {
+          const nearEvt = checkNearbyEvents(evalRes.currentPos, msg.modeId, true);
+          if (nearEvt && !msg.notifiedEventIds.includes(nearEvt.id)) {
+            msg.notifiedEventIds.push(nearEvt.id);
+            msg.capturedEvent = nearEvt;
+            const gemLabel = nearEvt.isStreetGem ? '💎 Street Gem Discovered!' : '📸 Event Postcard Snapped!';
+            triggerToast(
+              gemLabel,
+              `${msg.sender}'s ${msg.lineBadge} messenger passed ${nearEvt.shortTitle}!`,
+              nearEvt.isStreetGem ? 'gem' : 'info'
+            );
+            if (state.activeTab === 'chats') structuralUnlockHappened = true;
+          }
+        }
+
+        if (evalRes.isDelivered && !prevDelivered) {
+          msg._wasDelivered = true;
+          msg.deliveredTimeStr = evalRes.etaString;
+          // Credit user eco points upon delivery if they were sender or recipient
+          const me = state.users[state.currentUser];
+          if (me && (msg.sender === state.currentUser || msg.recipient === state.currentUser)) {
+            me.co2SavedGrams += msg.co2SavedGrams;
+            me.greenPoints += msg.greenPoints;
+            me.delaySurvivedMin += (msg.delayMin || 0);
+          }
+          triggerToast(
+            `✉️ Message Arrived at ${msg.toStation}!`,
+            `Unlocked note from ${msg.sender} · +${msg.greenPoints} Green Pts`,
+            'success'
+          );
+          structuralUnlockHappened = true;
+        }
+      }
+
+      // Update clock pill in-place (zero flicker!)
+      const clockEl = document.getElementById('sim-clock-label');
+      if (clockEl) {
+        clockEl.textContent = new Date(state.simTimeMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      if (state.activeTab === 'map') {
+        updateLeafletMarkers();
+        updateBottomMapSheetDynamic();
+      } else if (state.activeTab === 'chats') {
+        if (structuralUnlockHappened) {
+          const chatScroll = document.getElementById('chat-thread-scroll');
+          const prevScrollTop = chatScroll ? chatScroll.scrollTop : 0;
+          renderApp();
+          const newScroll = document.getElementById('chat-thread-scroll');
+          if (newScroll) newScroll.scrollTop = prevScrollTop;
+        } else {
+          updateChatsLiveInPlace();
+        }
+      }
+    }, 500);
+
+    function updateChatsLiveInPlace() {
+      // Smoothly update in-transit progress bars & countdown labels without touching inputs
+      for (const msg of state.messages) {
+        const evalRes = evaluateJourney(msg, state.simTimeMs);
+        if (!evalRes.isDelivered) {
+          const barEl = document.getElementById(`progress-bar-${msg.id}`);
+          if (barEl) barEl.style.width = `${Math.round(evalRes.progress * 100)}%`;
+
+          const remEl = document.getElementById(`rem-label-${msg.id}`);
+          if (remEl) remEl.textContent = `${evalRes.remainingMin} min left · Unlocks at ${msg.toStation}`;
+
+          const etaEl = document.getElementById(`eta-pill-${msg.id}`);
+          if (etaEl && !msg.delayMin) etaEl.textContent = `ETA ${evalRes.etaString}`;
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 5. USER ACTIONS & HANDLERS
+     *************************************************************************/
+    function setTab(tab) {
+      state.activeTab = tab;
+      state.demoDrawerOpen = false;
+      state.showNewChatPicker = false;
+      renderApp();
+    }
+
+    function openChatWith(friendName, expandComposer = true) {
+      state.activeTab = 'chats';
+      state.activeChatFriend = friendName;
+      state.showNewChatPicker = false;
+      state.chatDrawerExpanded = expandComposer;
+      state.hitchhikeFriendTicket = false;
+      renderApp();
+      setTimeout(() => {
+        const el = document.getElementById('chat-thread-scroll');
+        if (el) el.scrollTop = el.scrollHeight;
+      }, 30);
+    }
+
+    function closeChatThread() {
+      state.activeChatFriend = null;
+      state.hitchhikeFriendTicket = false;
+      renderApp();
+    }
+
+    function toggleChatComposerDrawer() {
+      state.chatDrawerExpanded = !state.chatDrawerExpanded;
+      renderApp();
+    }
+
+    function loginAs(username) {
+      state.currentUser = username;
+      state.showLoginScreen = false;
+      state.activeChatFriend = null;
+      state.hitchhikeFriendTicket = false;
+      renderApp();
+      triggerToast(`Welcome aboard, ${username}!`, 'Your Munich transit messengers are live.', 'info');
+    }
+
+    function triggerManualDelay() {
+      const activeMsgs = state.messages.filter(m => !evaluateJourney(m, state.simTimeMs).isDelivered);
+      const target =
+        activeMsgs.find(m => m.id === state.selectedMapItem?.id && (m.modeId === 'sbahn' || m.modeId === 'ubahn')) ||
+        activeMsgs.find(m => m.modeId === 'sbahn' || m.modeId === 'ubahn') ||
+        activeMsgs[0];
+
+      if (!target) {
+        triggerToast('No Active Transit', 'Send a message first to trigger a Munich delay!', 'warning');
+        return;
+      }
+
+      if (target.modeId === 'walk' || target.modeId === 'bike') {
+        triggerToast(
+          `100% On-Time Immunity!`,
+          `${target.lineBadge} messengers never suffer MVG Signalstörung! Try delaying an S-Bahn instead.`,
+          'success'
+        );
+        return;
+      }
+
+      target.delayMin = (target.delayMin || 0) + 10;
+      state.selectedMapItem = { type: 'message', id: target.id };
+      renderApp();
+      triggerToast(
+        `⚠️ Signalstörung on ${target.lineBadge}!`,
+        `${target.sender}'s message is now delayed by +${target.delayMin} min.`,
+        'warning'
+      );
+    }
+
+    function sendViaEvent(eventId) {
+      const evt = EVENTS.find(e => e.id === eventId);
+      if (!evt) return;
+      const targetFriend = state.activeChatFriend || Object.keys(state.users).find(u => u !== state.currentUser) || 'Max';
+      state.composeText = `Hey ${targetFriend}! My messenger just passed ${evt.shortTitle} (${evt.venue}) — want to check it out?`;
+      state.composeCollectEvents = true;
+      if (evt.isStreetGem) {
+        state.composeMode = 'bike';
+      }
+      openChatWith(targetFriend, true);
+    }
+
+    function selectTransportMode(modeId) {
+      const user = state.users[state.currentUser];
+      const friend = state.activeChatFriend ? state.users[state.activeChatFriend] : null;
+      const mode = TRANSPORT_MODES.find(m => m.id === modeId);
+      if (!mode) return;
+
+      if (mode.requiresTicket && !user.hasDTicket) {
+        // Allow selecting it ONLY if hitchhiking friend's D-Ticket!
+        if (friend && friend.hasDTicket) {
+          state.composeMode = modeId;
+          state.hitchhikeFriendTicket = true;
+          renderApp();
+          triggerToast(
+            `🎟️ Hitchhiking ${friend.name}'s D-Ticket!`,
+            `No D-Ticket? Piggybacking on ${friend.name}'s active pass for ${mode.label}!`,
+            'info'
+          );
+          return;
+        } else {
+          triggerToast(
+            '🔒 Deutschlandticket Required',
+            `Neither you nor ${friend ? friend.name : 'your friend'} has a D-Ticket! Ride Bike/Walk for 2x Green Pts & Street Gems.`,
+            'warning'
+          );
+          return;
+        }
+      }
+
+      state.hitchhikeFriendTicket = false;
+      state.composeMode = modeId;
+      renderApp();
+    }
+
+    function activateHitchhikeTicket(modeId = 'sbahn') {
+      const friend = state.activeChatFriend ? state.users[state.activeChatFriend] : null;
+      if (!friend || !friend.hasDTicket) {
+        triggerToast('Friend Has No D-Ticket', 'Pick a friend with a Deutschlandticket (like Max or Sophia) to hitchhike!', 'warning');
+        return;
+      }
+      state.composeMode = modeId;
+      state.hitchhikeFriendTicket = true;
+      renderApp();
+      triggerToast(
+        `🎟️ Hitchhiked ${friend.name}'s D-Ticket!`,
+        `Your message is riding ${friend.name}'s pass—ready to board!`,
+        'success'
+      );
+    }
+
+    function submitNewMessage() {
+      const recipient = state.activeChatFriend;
+      if (!recipient) return;
+
+      const text = state.composeText.trim();
+      if (!text) {
+        triggerToast('Empty Message', 'Write a quick note for your friend first!', 'warning');
+        return;
+      }
+      const fromSt = STATIONS.find(s => s.id === state.composeFrom) || STATIONS[0];
+      const toSt = STATIONS.find(s => s.id === state.composeTo) || STATIONS[1];
+      if (fromSt.id === toSt.id) {
+        triggerToast('Same Station', 'Please pick different From and To stations.', 'warning');
+        return;
+      }
+
+      const user = state.users[state.currentUser];
+      const mode = TRANSPORT_MODES.find(m => m.id === state.composeMode);
+      const isHitchhiking = mode.requiresTicket && !user.hasDTicket && state.hitchhikeFriendTicket;
+
+      const waypoints = generateRouteWaypoints(fromSt.id, toSt.id, mode.id);
+      const distanceKm = computeRouteDistanceKm(waypoints);
+      const baseDurationMin = Math.max(6, Math.round((distanceKm / mode.speedKmh) * 60));
+      const co2SavedGrams = Math.round(distanceKm * mode.co2PerKm);
+      const greenPoints = Math.round(distanceKm * mode.ptsPerKm);
+
+      const lineBadge = mode.id === 'sbahn' ? 'S8' : mode.id === 'ubahn' ? 'U6' : mode.badge;
+
+      const newMsg = {
+        id: 'msg-' + Date.now(),
+        sender: state.currentUser,
+        recipient,
+        text,
+        fromStation: fromSt.name,
+        toStation: toSt.name,
+        modeId: mode.id,
+        lineBadge,
+        waypoints,
+        distanceKm,
+        baseDurationMin,
+        delayMin: 0,
+        startTimeMs: state.simTimeMs,
+        collectEvents: state.composeCollectEvents,
+        capturedEvent: null,
+        notifiedEventIds: [],
+        co2SavedGrams,
+        greenPoints,
+        hitchhikedFrom: isHitchhiking ? recipient : null
+      };
+
+      state.messages.push(newMsg);
+      state.selectedMapItem = { type: 'message', id: newMsg.id };
+      state.composeText = '';
+      state.chatDrawerExpanded = false;
+      state.hitchhikeFriendTicket = false;
+      renderApp();
+
+      setTimeout(() => {
+        const el = document.getElementById('chat-thread-scroll');
+        if (el) el.scrollTop = el.scrollHeight;
+      }, 40);
+
+      const bonusNote = mode.isZeroEmission
+        ? `2x Zero-CO₂ Bonus: +${greenPoints} Green Pts & Street Gem Radar ON!`
+        : isHitchhiking
+        ? `Hitchhiked ${recipient}'s D-Ticket! Saving ${co2SavedGrams}g CO₂.`
+        : co2SavedGrams > 0
+        ? `Saving ${co2SavedGrams}g CO₂ (+${greenPoints} Green Pts)`
+        : `VIP Speed Express · 0g CO₂ saved`;
+
+      triggerToast(`🚀 Departed via ${lineBadge} to ${recipient}!`, bonusNote, 'success');
+    }
+
+    function trackMessageOnMap(msgId) {
+      state.selectedMapItem = { type: 'message', id: msgId };
+      setTab('map');
+    }
+
+    function toggleDTicket() {
+      const user = state.users[state.currentUser];
+      user.hasDTicket = !user.hasDTicket;
+      if (!user.hasDTicket && (state.composeMode === 'sbahn' || state.composeMode === 'ubahn')) {
+        state.composeMode = 'bike';
+      }
+      renderApp();
+      triggerToast(
+        user.hasDTicket ? '🎫 Deutschlandticket Activated!' : '🚲 Free Zero-Emission Mode',
+        user.hasDTicket
+          ? 'All S-Bahn, U-Bahn, Tram & Bus lines unlocked.'
+          : 'Walk & Bike unlocked with 2x Green Pts, 100% On-Time & Street Gems!',
+        'info'
+      );
+    }
+
+    /*************************************************************************
+     * 6. LEAFLET MAP MANAGEMENT (MUNICH LIVE RADAR)
+     *************************************************************************/
+    function initOrUpdateLeafletMap() {
+      const container = document.getElementById('munich-map');
+      if (!container) return;
+
+      if (!mapInstance) {
+        mapInstance = L.map('munich-map', {
+          zoomControl: false,
+          attributionControl: true
+        }).setView([48.148, 11.585], 12);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }).addTo(mapInstance);
+      }
+
+      updateLeafletMarkers();
+    }
+
+    function updateLeafletMarkers() {
+      if (!mapInstance) return;
+
+      // Clear old polylines & event markers
+      mapLayers.polylines.forEach(l => mapInstance.removeLayer(l));
+      mapLayers.polylines = [];
+      mapLayers.eventMarkers.forEach(m => mapInstance.removeLayer(m));
+      mapLayers.eventMarkers = [];
+
+      // 1. Render Event Pins (with Street Gem diamond styling!)
+      if (state.showEvents) {
+        const filteredEvents = EVENTS.filter(
+          e => state.eventCategoryFilter === 'All' || e.category === state.eventCategoryFilter
+        );
+
+        filteredEvents.forEach(evt => {
+          const isSelected = state.selectedMapItem?.type === 'event' && state.selectedMapItem?.id === evt.id;
+          const iconEmoji = evt.isStreetGem ? '💎' : evt.category === 'Music' ? '🎵' : evt.category === 'Art' ? '🎨' : evt.category === 'Social' ? '🥨' : '🌲';
+          const bgClass = evt.isStreetGem ? 'bg-amber-400 border-amber-700' : 'bg-yellow-300 border-slate-800';
+
+          const pinHtml = `
+            <div class="cursor-pointer flex flex-col items-center transform transition ${isSelected ? 'scale-125' : 'hover:scale-110'}">
+              <div class="w-8 h-8 rounded-full ${bgClass} border-2 shadow-md flex items-center justify-center text-sm">
+                ${iconEmoji}
+              </div>
+              <div class="w-2 h-2 bg-slate-800 rotate-45 -mt-1"></div>
+            </div>
+          `;
+
+          const marker = L.marker([evt.lat, evt.lng], {
+            icon: L.divIcon({
+              html: pinHtml,
+              className: '',
+              iconSize: [32, 38],
+              iconAnchor: [16, 36]
+            })
+          }).addTo(mapInstance);
+
+          marker.on('click', () => {
+            state.selectedMapItem = { type: 'event', id: evt.id };
+            renderBottomMapSheetOnly();
+            updateLeafletMarkers();
+          });
+          mapLayers.eventMarkers.push(marker);
+        });
+      }
+
+      // 2. Render In-Transit Messengers & Route Polylines
+      const activeIds = new Set();
+
+      state.messages.forEach(msg => {
+        const evalRes = evaluateJourney(msg, state.simTimeMs);
+        if (evalRes.isDelivered) return;
+        activeIds.add(msg.id);
+
+        const isSelected = state.selectedMapItem?.type === 'message' && state.selectedMapItem?.id === msg.id;
+        const mode = TRANSPORT_MODES.find(m => m.id === msg.modeId) || TRANSPORT_MODES[0];
+        const lineColor = msg.delayMin > 0 ? '#E20074' : mode.color;
+
+        // Draw route polyline
+        const poly = L.polyline(msg.waypoints, {
+          color: lineColor,
+          weight: isSelected ? 5 : 3,
+          opacity: isSelected ? 0.9 : 0.45,
+          dashArray: isSelected ? null : '6, 6'
+        }).addTo(mapInstance);
+        mapLayers.polylines.push(poly);
+
+        const senderUser = state.users[msg.sender] || USERS.Max;
+        const pillHtml = `
+          <div class="messenger-pin cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white shadow-lg border-2 ${
+            isSelected ? 'border-[#003399] ring-4 ring-blue-500/20' : msg.delayMin > 0 ? 'border-[#E20074]' : 'border-slate-200'
+          }" style="width: max-content;">
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full text-white" style="background:${lineColor}">
+              ${msg.lineBadge}
+            </span>
+            <img src="${senderUser.avatar}" class="w-5 h-5 rounded-full object-cover" />
+            <span class="text-[11px] font-bold text-slate-800">${msg.sender}</span>
+            ${msg.capturedEvent ? `<span class="text-xs">${msg.capturedEvent.isStreetGem ? '💎' : '📸'}</span>` : ''}
+          </div>
+        `;
+
+        if (mapLayers.messageMarkers[msg.id]) {
+          mapLayers.messageMarkers[msg.id].setLatLng(evalRes.currentPos);
+          mapLayers.messageMarkers[msg.id].setIcon(
+            L.divIcon({ html: pillHtml, className: '', iconAnchor: [45, 16] })
+          );
+        } else {
+          const marker = L.marker(evalRes.currentPos, {
+            icon: L.divIcon({ html: pillHtml, className: '', iconAnchor: [45, 16] })
+          }).addTo(mapInstance);
+
+          marker.on('click', () => {
+            state.selectedMapItem = { type: 'message', id: msg.id };
+            renderBottomMapSheetOnly();
+            updateLeafletMarkers();
+          });
+          mapLayers.messageMarkers[msg.id] = marker;
+        }
+      });
+
+      // Remove markers of messages that just arrived
+      Object.keys(mapLayers.messageMarkers).forEach(id => {
+        if (!activeIds.has(id)) {
+          mapInstance.removeLayer(mapLayers.messageMarkers[id]);
+          delete mapLayers.messageMarkers[id];
+        }
+      });
+    }
+
+    function renderBottomMapSheetOnly() {
+      const sheet = document.getElementById('map-bottom-card');
+      if (sheet) {
+        sheet.innerHTML = renderMapBottomCardContent();
+        lucide.createIcons();
+      }
+    }
+
+    function updateBottomMapSheetDynamic() {
+      if (state.selectedMapItem?.type !== 'message') return;
+      const msg = state.messages.find(m => m.id === state.selectedMapItem.id);
+      if (!msg) return;
+      const evalRes = evaluateJourney(msg, state.simTimeMs);
+      if (evalRes.isDelivered) {
+        renderBottomMapSheetOnly();
+        return;
+      }
+      const progEl = document.getElementById('map-card-progress');
+      if (progEl) progEl.style.width = `${Math.round(evalRes.progress * 100)}%`;
+      const etaEl = document.getElementById('map-card-eta');
+      if (etaEl) etaEl.textContent = `Unlocks at ${msg.toStation} (est. ${evalRes.etaString} · ${evalRes.remainingMin}m)`;
+    }
+
+    /*************************************************************************
+     * 7. VIEW RENDERERS (TOP BAR, MAP, CHATS, PROFILE, LOGIN)
+     *************************************************************************/
+    function renderPersistentTopBar() {
+      const user = state.users[state.currentUser];
+      const simClock = new Date(state.simTimeMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      return `
+        <div class="relative z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 py-2 flex items-center justify-between shrink-0">
+          <!-- Left: User & Ticket / Eco Badge -->
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${user.avatar}" class="w-7 h-7 rounded-full object-cover ring-2 ring-[#003399]/20 shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${user.name}</span>
+                ${user.hasDTicket
+                  ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-50 text-[#003399] border border-blue-200">🎫 D-Ticket</span>`
+                  : `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#008D4F] border border-emerald-200">🌱 2x Zero-CO₂</span>`
+                }
+              </div>
+              <div class="text-[10px] text-slate-500 font-semibold flex items-center gap-1">
+                <span>Munich · <span id="sim-clock-label">${simClock}</span></span>
+                ${state.timeSpeed > 1 ? `<span class="text-[#008D4F] font-extrabold">(${state.timeSpeed}x)</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Demo Controls Toggle -->
+          <button onclick="state.demoDrawerOpen = !state.demoDrawerOpen; renderApp();"
+            class="px-2.5 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1 shadow-sm border transition ${
+              state.demoDrawerOpen
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
+            }">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Demo</span>
+          </button>
+
+          <!-- Floating Toast Host -->
+          <div id="toast-host" class="absolute left-0 right-0 top-full z-50 pointer-events-none"></div>
+
+          <!-- Collapsible Demo Controls Panel -->
+          ${state.demoDrawerOpen ? `
+            <div class="absolute right-3 top-12 w-72 bg-white rounded-3xl shadow-2xl border border-slate-200 p-3.5 z-50 animate-slide-up">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-extrabold text-slate-900">🎛️ Pitch Demo Controls</span>
+                <button onclick="state.demoDrawerOpen=false; renderApp();" class="text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+              </div>
+
+              <!-- Clock Speed (F7) -->
+              <div class="mb-3">
+                <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">Transit Clock Speed</div>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                  ${[1, 30, 120].map(spd => `
+                    <button onclick="state.timeSpeed=${spd}; renderApp();"
+                      class="py-1 rounded-lg text-xs font-extrabold transition ${
+                        state.timeSpeed === spd ? 'bg-[#003399] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }">
+                      ${spd}x
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Trigger Delay Button -->
+              <button onclick="triggerManualDelay()"
+                class="w-full py-2 px-3 rounded-xl bg-[#E20074] hover:bg-pink-700 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 mb-2 transition">
+                <span>⚠️ Trigger +10 min S-Bahn Delay</span>
+              </button>
+
+              <!-- Quick Toggle D-Ticket for Testing Non-Ticket Perks -->
+              <button onclick="toggleDTicket()"
+                class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center justify-between transition">
+                <span>🎫 Deutschlandticket</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] ${user.hasDTicket ? 'bg-[#008D4F] text-white' : 'bg-amber-200 text-amber-900'}">
+                  ${user.hasDTicket ? 'ON (All Transit)' : 'OFF (Free Perks Mode)'}
+                </span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderMapBottomCardContent() {
+      const sel = state.selectedMapItem;
+
+      // Case A: Event Pin Selected
+      if (sel?.type === 'event') {
+        const evt = EVENTS.find(e => e.id === sel.id) || EVENTS[0];
+        return `
+          <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 shadow-xl border ${evt.isStreetGem ? 'border-amber-400' : 'border-slate-200'} animate-slide-up">
+            <div class="flex gap-3 items-center">
+              <img src="${evt.image}" class="w-16 h-16 rounded-2xl object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                    evt.isStreetGem ? 'bg-amber-400 text-slate-950' : 'bg-yellow-100 text-amber-800'
+                  }">
+                    ${evt.isStreetGem ? '💎 Street Gem · Walk/Bike Only' : `📍 ${evt.category} Event`}
+                  </span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 truncate">${evt.title}</div>
+                <div class="text-[11px] text-slate-500 truncate">${evt.venue} · ${evt.time}</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-2 leading-snug">${evt.description}</p>
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-[#008D4F]">
+                ${evt.isStreetGem ? '🚲 750m Walk/Bike radar discovers this!' : '📸 Messengers passing by snap a postcard'}
+              </span>
+              <button onclick="sendViaEvent('${evt.id}')"
+                class="bg-[#003399] hover:bg-[#002266] text-white text-xs font-extrabold px-3.5 py-2 rounded-full shrink-0 shadow-sm transition">
+                Send via here →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Case B: Active Messenger Bubble Selected
+      const msg =
+        state.messages.find(m => m.id === sel?.id && !evaluateJourney(m, state.simTimeMs).isDelivered) ||
+        state.messages.find(m => !evaluateJourney(m, state.simTimeMs).isDelivered);
+
+      if (!msg) {
+        return `
+          <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 shadow-xl border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">All messengers have arrived!</div>
+              <div class="text-[11px] text-slate-500">Open Chats to dispatch a new transit note.</div>
+            </div>
+            <button onclick="setTab('chats')" class="bg-[#008D4F] text-white text-xs font-extrabold px-4 py-2 rounded-full">
+              Open Chats
+            </button>
+          </div>
+        `;
+      }
+
+      const sender = state.users[msg.sender] || USERS.Max;
+      const evalRes = evaluateJourney(msg, state.simTimeMs);
+      const pct = Math.round(evalRes.progress * 100);
+      const isSlowOnTime = msg.modeId === 'walk' || msg.modeId === 'bike';
+
+      return `
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 shadow-xl border border-slate-200 animate-slide-up">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${sender.avatar}" class="w-8 h-8 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">
+                  ${msg.sender === state.currentUser ? `To ${msg.recipient}` : `Incoming from ${msg.sender}`} · <span class="text-[#003399]">${msg.lineBadge}</span>
+                </div>
+                <div class="text-[10px] text-slate-500 truncate">${msg.fromStation} → ${msg.toStation}</div>
+              </div>
+            </div>
+
+            ${msg.delayMin > 0 ? `
+              <span class="shrink-0 bg-pink-100 text-[#E20074] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                ⚠️ Delayed +${msg.delayMin} min
+              </span>
+            ` : isSlowOnTime ? `
+              <span class="shrink-0 bg-emerald-100 text-[#008D4F] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                ✓ 100% On-Time
+              </span>
+            ` : msg.hitchhikedFrom ? `
+              <span class="shrink-0 bg-blue-100 text-[#003399] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                🎟️ Hitchhiked ${msg.hitchhikedFrom}'s Pass
+              </span>
+            ` : `
+              <span class="shrink-0 bg-emerald-50 text-[#008D4F] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                On Schedule
+              </span>
+            `}
+          </div>
+
+          <!-- Progress Track -->
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden my-2">
+            <div id="map-card-progress" class="h-full rounded-full transition-all duration-300 ${msg.delayMin > 0 ? 'bg-[#E20074]' : 'bg-[#008D4F]'}" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="bg-slate-100 rounded-2xl px-3 py-2 flex items-center gap-2 flex-1 min-w-0">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-700 shrink-0"></i>
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold text-slate-900">Locked Content</div>
+                <div id="map-card-eta" class="text-[10px] text-slate-500 truncate">
+                  Unlocks at ${msg.toStation} (est. ${evalRes.etaString} · ${evalRes.remainingMin}m)
+                </div>
+              </div>
+            </div>
+
+            ${msg.capturedEvent ? `
+              <div onclick="openChatWith('${msg.sender === state.currentUser ? msg.recipient : msg.sender}', false)"
+                class="bg-amber-50 border border-amber-300 rounded-2xl p-2 flex items-center gap-2 cursor-pointer hover:bg-amber-100/80 transition shrink-0 max-w-[44%]">
+                <img src="${msg.capturedEvent.image}" class="w-9 h-9 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-[9px] font-extrabold uppercase text-amber-700">
+                    ${msg.capturedEvent.isStreetGem ? '💎 Street Gem' : '📸 Postcard'}
+                  </div>
+                  <div class="text-[11px] font-bold text-slate-900 truncate">${msg.capturedEvent.shortTitle}</div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMapPage() {
+      const categories = ['All', 'Music', 'Art', 'Social', 'Outdoor'];
+
+      return `
+        <div class="relative flex-1 overflow-hidden">
+          <!-- Category Filter Pills Overlay -->
+          <div class="absolute top-3 left-3 right-3 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="state.showEvents=!state.showEvents; renderApp();"
+              class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold shadow-md border transition ${
+                state.showEvents ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-white/90 text-slate-500 border-slate-200'
+              }">
+              ${state.showEvents ? '💎 Events ON' : 'Events OFF'}
+            </button>
+
+            ${categories.map(cat => {
+              const active = state.eventCategoryFilter === cat;
+              return `
+                <button onclick="state.eventCategoryFilter='${cat}'; state.showEvents=true; renderApp();"
+                  class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold shadow-md border transition ${
+                    active
+                      ? 'bg-[#003399] text-white border-[#003399]'
+                      : 'bg-white/95 text-slate-700 border-slate-200 hover:bg-white'
+                  }">
+                  ${cat}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Leaflet Map Canvas -->
+          <div id="munich-map" class="w-full h-full"></div>
+
+          <!-- Bottom Floating Tracking Card -->
+          <div id="map-bottom-card" class="absolute bottom-3 left-3 right-3 z-20">
+            ${renderMapBottomCardContent()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChatsPage() {
+      if (state.activeChatFriend) {
+        return renderFriendChatThread(state.activeChatFriend);
+      }
+      return renderContactListView();
+    }
+
+    function renderContactListView() {
+      const friends = Object.keys(state.users).filter(u => u !== state.currentUser);
+
+      return `
+        <div class="relative flex-1 overflow-y-auto no-scrollbar p-4 bg-slate-50 flex flex-col">
+          <!-- Header with '+' Quick New Transit Message Button -->
+          <div class="flex items-center justify-between mb-3.5">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Chats</h2>
+              <p class="text-[11px] text-slate-500 font-medium">Tap a friend to view history or send a transit note</p>
+            </div>
+            <button onclick="state.showNewChatPicker = !state.showNewChatPicker; renderApp();"
+              class="w-10 h-10 rounded-full bg-[#003399] hover:bg-[#002266] text-white shadow-md flex items-center justify-center transition"
+              title="New Transit Message">
+              <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+            </button>
+          </div>
+
+          <!-- Optional '+' Friend Quick-Selector Modal -->
+          ${state.showNewChatPicker ? `
+            <div class="mb-4 bg-white rounded-3xl p-3.5 shadow-lg border-2 border-[#003399]/20 animate-slide-up">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-extrabold text-[#003399] uppercase tracking-wider">Start New Transit Chat</span>
+                <button onclick="state.showNewChatPicker=false; renderApp();" class="text-slate-400 hover:text-slate-600">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                ${friends.map(fName => {
+                  const fUser = state.users[fName];
+                  return `
+                    <button onclick="openChatWith('${fName}', true)"
+                      class="flex flex-col items-center p-2 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200/70 transition">
+                      <img src="${fUser.avatar}" class="w-10 h-10 rounded-full object-cover mb-1" />
+                      <span class="text-[11px] font-bold text-slate-800">${fName}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Contact Rows -->
+          <div class="space-y-2.5">
+            ${friends.map(fName => {
+              const fUser = state.users[fName];
+              const threadMsgs = state.messages.filter(m =>
+                (m.sender === state.currentUser && m.recipient === fName) ||
+                (m.sender === fName && m.recipient === state.currentUser)
+              );
+
+              const inTransitCount = threadMsgs.filter(m => !evaluateJourney(m, state.simTimeMs).isDelivered).length;
+              const deliveredCount = threadMsgs.length - inTransitCount;
+              const latestMsg = threadMsgs[threadMsgs.length - 1];
+              let previewHtml = `<span class="text-slate-400">No transit messages yet — tap to send</span>`;
+              let statusPillHtml = '';
+
+              if (latestMsg) {
+                const evalRes = evaluateJourney(latestMsg, state.simTimeMs);
+                if (!evalRes.isDelivered) {
+                  previewHtml = `<span id="contact-preview-${latestMsg.id}" class="text-slate-700 font-semibold">🔒 Locked note riding ${latestMsg.lineBadge} (${evalRes.remainingMin}m left)</span>`;
+                  statusPillHtml = latestMsg.delayMin > 0
+                    ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-100 text-[#E20074]">Delayed +${latestMsg.delayMin}m</span>`
+                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-[#003399]">In Transit</span>`;
+                } else {
+                  const prefix = latestMsg.sender === state.currentUser ? 'You: ' : '';
+                  previewHtml = `<span class="text-slate-600">${prefix}"${latestMsg.text}"</span>`;
+                  statusPillHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#008D4F]">✓ Delivered</span>`;
+                }
+              }
+
+              return `
+                <div onclick="openChatWith('${fName}', false)"
+                  class="bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/80 hover:border-[#003399] cursor-pointer transition flex items-center gap-3">
+                  <div class="relative shrink-0">
+                    <img src="${fUser.avatar}" class="w-12 h-12 rounded-full object-cover" />
+                    ${inTransitCount > 0 ? `
+                      <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#E20074] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
+                        ${inTransitCount}
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-0.5">
+                      <span class="text-sm font-extrabold text-slate-900">${fName}</span>
+                      ${statusPillHtml}
+                    </div>
+                    <div class="text-xs truncate">${previewHtml}</div>
+                    <div class="text-[10px] text-slate-400 font-semibold mt-1">
+                      ${deliveredCount} delivered · ${inTransitCount} on the way
+                    </div>
+                  </div>
+
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Floating '+' Compose Button at Bottom Right -->
+          <button onclick="state.showNewChatPicker = true; renderApp();"
+            class="mt-auto self-end sticky bottom-2 flex items-center gap-2 bg-[#008D4F] hover:bg-[#007340] text-white font-extrabold text-xs px-4 py-3 rounded-full shadow-xl transition">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>New Transit Message</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFriendChatThread(friendName) {
+      const friend = state.users[friendName] || USERS.Max;
+      const user = state.users[state.currentUser];
+
+      const threadMsgs = state.messages.filter(m =>
+        (m.sender === state.currentUser && m.recipient === friendName) ||
+        (m.sender === friendName && m.recipient === state.currentUser)
+      );
+
+      // Composer route preview metrics
+      const fromSt = STATIONS.find(s => s.id === state.composeFrom) || STATIONS[0];
+      const toSt = STATIONS.find(s => s.id === state.composeTo) || STATIONS[3];
+      const selectedMode = TRANSPORT_MODES.find(m => m.id === state.composeMode) || TRANSPORT_MODES[4];
+      const wp = generateRouteWaypoints(fromSt.id, toSt.id, selectedMode.id);
+      const distKm = computeRouteDistanceKm(wp);
+      const estMin = Math.max(8, Math.round((distKm / selectedMode.speedKmh) * 60));
+      const estCo2 = Math.round(distKm * selectedMode.co2PerKm);
+      const estPts = Math.round(distKm * selectedMode.ptsPerKm);
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden bg-slate-100/80">
+          <!-- Thread Sub-Header -->
+          <div class="bg-white border-b border-slate-200/80 px-3 py-2 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2">
+              <button onclick="closeChatThread()"
+                class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700 flex items-center gap-0.5 text-xs font-bold">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                <span>Back</span>
+              </button>
+              <img src="${friend.avatar}" class="w-8 h-8 rounded-full object-cover" />
+              <div>
+                <div class="text-sm font-extrabold text-slate-900 leading-tight">${friend.name}</div>
+                <div class="text-[10px] text-slate-500 font-medium">${friend.location}</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold bg-blue-50 text-[#003399] px-2.5 py-1 rounded-full">
+              ${threadMsgs.length} messages
+            </span>
+          </div>
+
+          <!-- Scrollable Conversation Bubbles -->
+          <div id="chat-thread-scroll" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3.5">
+            ${threadMsgs.length === 0 ? `
+              <div class="text-center py-10 text-xs text-slate-400 font-semibold">
+                Send your first Munich transit message to ${friend.name} below!
+              </div>
+            ` : threadMsgs.map(msg => {
+              const isMine = msg.sender === state.currentUser;
+              const evalRes = evaluateJourney(msg, state.simTimeMs);
+              const pct = Math.round(evalRes.progress * 100);
+
+              if (!evalRes.isDelivered) {
+                // IN-TRANSIT LOCKED BUBBLE
+                return `
+                  <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                    <div class="w-[88%] bg-white rounded-3xl p-3.5 shadow-sm border-2 ${msg.delayMin > 0 ? 'border-pink-300' : 'border-blue-200'}">
+                      <div class="flex items-center justify-between gap-1 mb-1.5">
+                        <span class="text-[11px] font-extrabold text-slate-900">
+                          ${isMine ? `Sent via ${msg.lineBadge}` : `Incoming from ${msg.sender} · ${msg.lineBadge}`}
+                        </span>
+                        ${msg.delayMin > 0 ? `
+                          <span id="eta-pill-${msg.id}" class="bg-pink-100 text-[#E20074] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                            ⚠️ Delayed +${msg.delayMin}m
+                          </span>
+                        ` : `
+                          <span id="eta-pill-${msg.id}" class="bg-blue-50 text-[#003399] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                            ETA ${evalRes.etaString}
+                          </span>
+                        `}
+                      </div>
+
+                      <div class="text-[10px] text-slate-500 font-medium mb-2">
+                        ${msg.fromStation} → ${msg.toStation}
+                      </div>
+
+                      <!-- Progress Bar -->
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+                        <div id="progress-bar-${msg.id}" class="h-full rounded-full transition-all duration-500 ${msg.delayMin > 0 ? 'bg-[#E20074]' : 'bg-[#008D4F]'}" style="width: ${pct}%"></div>
+                      </div>
+
+                      <!-- Locked Content Box -->
+                      <div class="bg-slate-100 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <i data-lucide="lock" class="w-4 h-4 text-slate-600 shrink-0"></i>
+                          <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-slate-800">Locked until arrival</div>
+                            <div id="remaining-text-${msg.id}" class="text-[10px] text-slate-500 truncate">${evalRes.remainingMin} min left · Unlocks at ${msg.toStation}</div>
+                          </div>
+                        </div>
+                        <button onclick="trackMessageOnMap('${msg.id}')"
+                          class="shrink-0 bg-[#003399] text-white text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl hover:bg-[#002266]">
+                          Track on Map
+                        </button>
+                      </div>
+
+                      ${msg.capturedEvent ? `
+                        <div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2 flex items-center gap-2">
+                          <img src="${msg.capturedEvent.image}" class="w-8 h-8 rounded-lg object-cover shrink-0" />
+                          <div class="text-[10px] font-bold text-amber-900 truncate">
+                            📸 Snapped along the way: ${msg.capturedEvent.shortTitle}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+
+              // DELIVERED UNLOCKED BUBBLE
+              return `
+                <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                  <div class="w-[90%] bg-white rounded-3xl p-3.5 shadow-sm border border-slate-200/90">
+                    <div class="flex items-center justify-between gap-1 pb-2 mb-2 border-b border-dashed border-slate-200">
+                      <span class="text-[11px] font-extrabold text-slate-800">
+                        ${isMine ? 'You' : msg.sender} · via ${msg.lineBadge}
+                      </span>
+                      <div class="flex items-center gap-1">
+                        ${msg.delayMin > 0 ? `
+                          <span class="bg-pink-100 text-[#E20074] text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+                            +${msg.delayMin}m delay
+                          </span>
+                        ` : ''}
+                        <span class="bg-emerald-100 text-[#008D4F] text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+                          ✓ Delivered
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="text-[10px] text-slate-400 font-semibold mb-1.5">
+                      ${msg.fromStation} → ${msg.toStation} (${msg.deliveredTimeStr || '10:22 AM'})
+                    </div>
+
+                    <p class="text-xs text-slate-900 font-medium leading-relaxed mb-2.5">
+                      "${msg.text}"
+                    </p>
+
+                    ${msg.capturedEvent ? `
+                      <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-2 flex gap-2.5 items-center mb-2.5">
+                        <img src="${msg.capturedEvent.image}" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+                        <div class="min-w-0">
+                          <div class="text-[9px] font-extrabold uppercase text-amber-700">
+                            ${msg.capturedEvent.isStreetGem ? '💎 Street Gem · Discovered on Foot/Bike' : '📸 Event Postcard · Along the way'}
+                          </div>
+                          <div class="text-xs font-extrabold text-slate-900 truncate">${msg.capturedEvent.shortTitle}</div>
+                          <div class="text-[10px] text-slate-500 truncate">${msg.capturedEvent.venue}</div>
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <div class="inline-flex items-center gap-1 bg-emerald-50 text-[#008D4F] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                        🌱 Saved ${msg.co2SavedGrams}g CO₂ · +${msg.greenPoints} Green Pts
+                      </div>
+                      ${(msg.modeId === 'walk' || msg.modeId === 'bike') ? `
+                        <span class="bg-teal-50 text-teal-800 text-[10px] font-extrabold px-2 py-1 rounded-full">
+                          ⚡ 2x Zero-CO₂ · 100% On-Time
+                        </span>
+                      ` : ''}
+                      ${msg.hitchhikedFrom ? `
+                        <span class="bg-blue-50 text-[#003399] text-[10px] font-extrabold px-2 py-1 rounded-full">
+                          🎟️ Hitchhiked ${msg.hitchhikedFrom}'s D-Ticket
+                        </span>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Bottom Integrated Chat + '+' Transit Drawer Composer -->
+          <div class="bg-white border-t border-slate-200/90 p-3 shrink-0 shadow-lg">
+            ${state.chatDrawerExpanded ? `
+              <div class="mb-2.5 p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2.5 animate-slide-up">
+                <!-- Route & Events Toggle Row -->
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1 flex-1 min-w-0">
+                    <select onchange="state.composeFrom=this.value; renderApp();"
+                      class="bg-white border border-slate-200 rounded-xl px-2 py-1 text-[11px] font-bold text-slate-800 truncate">
+                      ${STATIONS.map(s => `<option value="${s.id}" ${s.id === state.composeFrom ? 'selected' : ''}>${s.short}</option>`).join('')}
+                    </select>
+                    <span class="text-xs font-bold text-slate-400">→</span>
+                    <select onchange="state.composeTo=this.value; renderApp();"
+                      class="bg-white border border-slate-200 rounded-xl px-2 py-1 text-[11px] font-bold text-slate-800 truncate">
+                      ${STATIONS.map(s => `<option value="${s.id}" ${s.id === state.composeTo ? 'selected' : ''}>${s.short}</option>`).join('')}
+                    </select>
+                  </div>
+
+                  <button onclick="state.composeCollectEvents=!state.composeCollectEvents; renderApp();"
+                    class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold transition ${state.composeCollectEvents ? 'bg-[#003399] text-white' : 'bg-slate-200 text-slate-600'}">
+                    ${selectedMode.isZeroEmission ? '💎 Street Gems ON' : `📸 Events ${state.composeCollectEvents ? 'ON' : 'OFF'}`}
+                  </button>
+                </div>
+
+                <!-- 5 Transport Mode Pills -->
+                <div class="grid grid-cols-5 gap-1.5">
+                  ${TRANSPORT_MODES.map(m => {
+                    const needsTicket = m.requiresTicket && !user.hasDTicket;
+                    const canHitchhike = needsTicket && friend.hasDTicket;
+                    const hardLocked = needsTicket && !friend.hasDTicket;
+                    const active = state.composeMode === m.id;
+                    const mCo2 = Math.round(distKm * m.co2PerKm);
+
+                    return `
+                      <button onclick="selectTransportMode('${m.id}')"
+                        class="relative py-1.5 px-1 rounded-xl border text-center transition ${
+                          hardLocked ? 'bg-slate-100 border-slate-200 opacity-55' :
+                          active ? 'border-[#008D4F] bg-emerald-50 shadow-sm' :
+                          canHitchhike ? 'border-blue-300 bg-blue-50/60 hover:border-[#003399]' :
+                          'border-slate-200 bg-white hover:border-slate-300'
+                        }">
+                        ${hardLocked ? `<span class="absolute -top-1.5 -right-1 text-[10px]">🔒</span>` : ''}
+                        ${canHitchhike ? `<span class="absolute -top-1.5 -right-1 text-[10px]" title="Hitchhike ${friend.name}'s D-Ticket">🎟️</span>` : ''}
+                        ${m.isZeroEmission ? `<span class="absolute -top-1.5 -left-1 text-[9px] font-extrabold bg-emerald-600 text-white px-1 rounded-full">2x</span>` : ''}
+                        <div class="text-[10px] font-extrabold text-slate-900 truncate">${m.id === 'ubahn' ? 'U/Tram' : m.label}</div>
+                        <div class="text-[8px] font-bold ${mCo2 > 0 ? 'text-[#008D4F]' : 'text-slate-400'}">
+                          ${mCo2 > 0 ? `-${mCo2}g` : '0g'}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Non-D-Ticket Special Perks & Hitchhike Banner -->
+                ${!user.hasDTicket ? `
+                  <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <div class="text-[10px] text-amber-950 font-semibold leading-tight">
+                      ${selectedMode.isZeroEmission
+                        ? `✨ <b>No D-Ticket Perk:</b> 2x Green Pts, 100% On-Time & 750m Street Gem radar!`
+                        : state.hitchhikeFriendTicket
+                        ? `🎟️ Piggybacking on <b>${friend.name}'s D-Ticket</b> for ${selectedMode.label}!`
+                        : selectedMode.id === 'car'
+                        ? `🏎️ <b>VIP Speed Express:</b> Fast door-to-door, but 0 Green Pts & misses Street Gems.`
+                        : `Want S-Bahn/U-Bahn?`}
+                    </div>
+                    ${friend.hasDTicket && !state.hitchhikeFriendTicket ? `
+                      <button onclick="activateHitchhikeTicket('sbahn')"
+                        class="shrink-0 bg-[#003399] text-white text-[9px] font-extrabold px-2 py-1 rounded-lg hover:bg-[#002266]">
+                        🎟️ Hitchhike ${friend.name}'s Pass
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <!-- Live Eco & ETA Summary Strip -->
+                <div class="flex items-center justify-between text-[10px] font-bold px-1">
+                  <span class="text-slate-600">
+                    Est. ${estMin} min via ${selectedMode.label}
+                    ${selectedMode.isZeroEmission ? `<span class="text-teal-700"> · 100% On-Time</span>` : ''}
+                  </span>
+                  <span class="${estCo2 > 0 ? 'text-[#008D4F]' : 'text-slate-500'}">
+                    ${estCo2 > 0 ? `🌱 -${estCo2}g CO₂ · +${estPts} Green Pts` : '🏎️ VIP Express · 0g CO₂'}
+                  </span>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Input Row with '+' Expand Toggle & Send Button -->
+            <div class="flex items-center gap-2">
+              <button onclick="toggleChatComposerDrawer()"
+                class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition ${state.chatDrawerExpanded ? 'bg-[#003399] text-white rotate-45' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}"
+                title="Configure Transit Route & Mode">
+                <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
+              </button>
+
+              <input type="text"
+                value="${state.composeText.replace(/"/g, '&quot;')}"
+                oninput="state.composeText=this.value"
+                onkeydown="if(event.key==='Enter') submitNewMessage()"
+                placeholder="Type a transit message..."
+                class="flex-1 bg-slate-100 rounded-full px-4 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#003399]" />
+
+              <button onclick="submitNewMessage()"
+                class="bg-[#008D4F] hover:bg-[#007340] text-white font-extrabold text-xs px-3.5 py-2 rounded-full flex items-center gap-1 shrink-0 shadow-sm transition">
+                <span>Send</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfilePage() {
+      const user = state.users[state.currentUser];
+      const co2Kg = (user.co2SavedGrams / 1000).toFixed(1);
+      const badgeTitle = getEcoBadgeTitle(user.greenPoints);
+
+      return `
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 bg-slate-50">
+          <!-- Profile Identity Card -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+            <img src="${user.avatar}" class="w-16 h-16 rounded-full object-cover ring-4 ring-blue-50" />
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">${user.name}</h2>
+              <p class="text-xs text-slate-500 font-medium">${user.role}</p>
+              <div class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
+                📍 ${user.location}
+              </div>
+            </div>
+          </div>
+
+          <!-- Deutschlandticket Card -->
+          <div class="rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-white">
+            <div class="${user.hasDTicket ? 'dticket-bg' : 'bg-slate-600'} p-4 text-white transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="text-lg font-extrabold tracking-tight">Deutschlandticket</span>
+                <span class="text-[10px] font-extrabold uppercase bg-white/20 px-2 py-0.5 rounded-full">
+                  ${user.hasDTicket ? 'Active Pass' : 'Inactive'}
+                </span>
+              </div>
+              <div class="mt-4 flex items-center justify-between">
+                <div class="w-10 h-7 rounded-md bg-amber-200/90 border border-amber-400/80"></div>
+                <span class="text-[11px] font-semibold opacity-90">MVG · S-Bahn · Regional</span>
+              </div>
+            </div>
+            <div class="p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">I have a Deutschlandticket</div>
+                <div class="text-[10px] text-slate-500">
+                  ${user.hasDTicket
+                    ? 'All S-Bahn, U-Bahn, Tram & Bus lines unlocked'
+                    : 'Free Mode: 2x Zero-CO₂ Pts, 100% On-Time & Street Gems active!'}
+                </div>
+              </div>
+              <button onclick="toggleDTicket()"
+                class="w-12 h-7 rounded-full p-1 transition-colors flex items-center ${user.hasDTicket ? 'bg-[#008D4F] justify-end' : 'bg-slate-300 justify-start'}">
+                <span class="w-5 h-5 rounded-full bg-white shadow-sm block"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Non-D-Ticket Perks Showcase Card -->
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-4 border border-emerald-200/90 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-emerald-950">🚲 No D-Ticket? Free Slow-Travel Perks</span>
+              <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${!user.hasDTicket ? 'bg-[#008D4F] text-white' : 'bg-white text-emerald-800'}">
+                ${!user.hasDTicket ? 'Active Now' : 'Always Available'}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center mt-2">
+              <div class="bg-white/90 rounded-2xl p-2 border border-emerald-100">
+                <div class="text-base">⚡</div>
+                <div class="text-[10px] font-extrabold text-slate-900 mt-0.5">2x Eco Pts</div>
+                <div class="text-[9px] text-slate-500">40 pts/km on Walk & Bike</div>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-2 border border-emerald-100">
+                <div class="text-base">💎</div>
+                <div class="text-[10px] font-extrabold text-slate-900 mt-0.5">Street Gems</div>
+                <div class="text-[9px] text-slate-500">750m pop-up event radar</div>
+              </div>
+              <div class="bg-white/90 rounded-2xl p-2 border border-emerald-100">
+                <div class="text-base">🎟️</div>
+                <div class="text-[10px] font-extrabold text-slate-900 mt-0.5">Hitchhike</div>
+                <div class="text-[9px] text-slate-500">Ride friend's D-Ticket</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Eco Impact Card -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold text-slate-900">Eco Impact</span>
+              <span class="bg-blue-50 text-[#003399] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                🏅 ${badgeTitle}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-emerald-50/70 rounded-2xl p-3">
+                <div class="text-xl font-extrabold text-slate-900">🌱 ${co2Kg} <span class="text-xs font-bold">kg</span></div>
+                <div class="text-[11px] font-semibold text-slate-500 mt-0.5">CO₂ Saved vs. Car</div>
+              </div>
+              <div class="bg-blue-50/70 rounded-2xl p-3">
+                <div class="text-xl font-extrabold text-slate-900">⭐ ${user.greenPoints}</div>
+                <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Green Points</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Delay Survived Card -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-slate-500">Total S-Bahn Delay Survived</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-0.5">${user.delaySurvivedMin} min</div>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-pink-50 flex items-center justify-center text-2xl">
+              ⏰
+            </div>
+          </div>
+
+          <!-- Switch Demo User Button -->
+          <button onclick="state.showLoginScreen=true; renderApp();"
+            class="w-full py-3 rounded-full border-2 border-[#003399] text-[#003399] hover:bg-blue-50 font-extrabold text-xs transition">
+            Switch Demo User (Try Anna without D-Ticket!)
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-[#003399] via-[#002266] to-slate-950 text-white">
+          <div class="mt-8">
+            <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-extrabold mb-4">
+              <span>🚆</span>
+              <span>Happy Vibes Munich · hackaTUM</span>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight leading-tight">Minga Ping</h1>
+            <p class="text-sm text-blue-200 mt-2 leading-relaxed">
+              Your messages ride real Munich public transit. If the S-Bahn is delayed, your message is delayed too—or walk & bike for 2x Green Points and hidden Street Gems!
+            </p>
+          </div>
+
+          <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl space-y-4">
+            <div>
+              <label class="text-xs font-extrabold text-slate-700 block mb-1.5">Enter Username (Instant Login)</label>
+              <div class="flex gap-2">
+                <input id="login-name-input" type="text" placeholder="e.g. Xinli"
+                  onkeydown="if(event.key==='Enter' && this.value.trim()) loginAs(this.value.trim())"
+                  class="flex-1 bg-slate-100 rounded-2xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#003399]" />
+                <button onclick="const v=document.getElementById('login-name-input').value.trim(); if(v) loginAs(v);"
+                  class="bg-[#008D4F] text-white font-extrabold text-xs px-4 py-2.5 rounded-2xl">
+                  Hop On
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Quick Demo Personas</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${['Xinli', 'Anna', 'Max', 'Sophia'].map(name => {
+                  const u = state.users[name];
+                  return `
+                    <button onclick="loginAs('${name}')"
+                      class="flex items-center gap-2 p-2 rounded-2xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left transition">
+                      <img src="${u.avatar}" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${u.name}</div>
+                        <div class="text-[9px] font-bold ${u.hasDTicket ? 'text-[#003399]' : 'text-[#008D4F]'}">
+                          ${u.hasDTicket ? '🎫 Has D-Ticket' : '🚲 Free Mode (2x Eco)'}
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center text-[10px] text-blue-300/80 font-medium">
+            Turning Munich's shared transit frustration into a shared smile.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfilePage() {
+      const user = state.users[state.currentUser];
+      const co2Kg = (user.co2SavedGrams / 1000).toFixed(1);
+      const ecoRank =
+        user.greenPoints >= 500 ? 'Munich Climate Hero' :
+        user.greenPoints >= 200 ? 'MVG Eco Rider' : 'Isar Walker';
+
+      return `
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5 bg-slate-50">
+          <!-- Profile Header Card -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+            <img src="${user.avatar}" class="w-16 h-16 rounded-full object-cover ring-4 ring-blue-50" />
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">${user.name}</h2>
+              <p class="text-xs text-slate-500 font-medium">${user.role}</p>
+              <span class="inline-flex items-center gap-1 mt-1 bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                📍 ${user.location}
+              </span>
+            </div>
+          </div>
+
+          <!-- Deutschlandticket Card -->
+          <div class="rounded-3xl overflow-hidden shadow-md border border-slate-200/80 bg-white">
+            <div class="dticket-bg p-4 text-white relative">
+              <div class="flex items-center justify-between">
+                <span class="text-base font-extrabold tracking-tight">Deutschlandticket</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">MVV / DB</span>
+              </div>
+              <div class="mt-4 flex items-center justify-between">
+                <div class="w-10 h-7 rounded-md bg-amber-200/90 border border-amber-300/80 grid grid-cols-3 gap-0.5 p-1">
+                  <span class="border border-amber-600/30 rounded-xs"></span>
+                  <span class="border border-amber-600/30 rounded-xs"></span>
+                  <span class="border border-amber-600/30 rounded-xs"></span>
+                </div>
+                <span class="text-[11px] font-semibold opacity-90">Valid across all Munich Transit</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 flex items-center justify-between bg-white">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">I have a Deutschlandticket</div>
+                <div class="text-[10px] text-slate-500">Unlocks U-Bahn, Tram, Bus & S-Bahn</div>
+              </div>
+              <button onclick="toggleDTicket()"
+                class="w-14 h-8 rounded-full p-1 transition-colors flex items-center ${user.hasDTicket ? 'bg-[#008D4F] justify-end' : 'bg-slate-300 justify-start'}">
+                <span class="w-6 h-6 rounded-full bg-white shadow-md"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Eco Impact Card -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold text-slate-900">Eco Impact</span>
+              <span class="bg-blue-50 text-[#003399] text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                🏅 ${ecoRank}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-emerald-50/70 rounded-2xl p-3 flex items-center gap-2.5">
+                <span class="text-2xl">🌱</span>
+                <div>
+                  <div class="text-lg font-extrabold text-slate-900">${co2Kg} <span class="text-xs font-bold">kg</span></div>
+                  <div class="text-[10px] font-semibold text-slate-500">CO₂ Saved</div>
+                </div>
+              </div>
+
+              <div class="bg-blue-50/70 rounded-2xl p-3 flex items-center gap-2.5">
+                <span class="text-2xl">⭐</span>
+                <div>
+                  <div class="text-lg font-extrabold text-slate-900">${user.greenPoints}</div>
+                  <div class="text-[10px] font-semibold text-slate-500">Green Pts</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Humorous Delay Survived Stat -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-slate-700">Total Delay Survived</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-0.5">${user.delaySurvivedMin} min</div>
+              <div class="text-[10px] text-slate-400 font-medium">Turning Stammstrecke pain into smiles</div>
+            </div>
+            <span class="text-3xl">⏰</span>
+          </div>
+
+          <!-- Switch Demo User Button -->
+          <button onclick="logoutToLoginScreen()"
+            class="w-full py-3 rounded-2xl border-2 border-[#003399] text-[#003399] hover:bg-blue-50 font-extrabold text-xs transition">
+            Switch Demo User
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLoginScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-[#003399] via-[#002266] to-slate-900 text-white">
+          <div class="mt-8">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-bold mb-4">
+              <span>🚆 hackaTUM · Happy Vibes Munich</span>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight leading-tight">
+              Minga Ping
+            </h1>
+            <p class="text-sm text-blue-100 mt-2 leading-relaxed">
+              Your messages ride real Munich public transit. When the S-Bahn is delayed, your message is delayed too.
+            </p>
+          </div>
+
+          <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+                Quick Demo Login (Tap a Persona)
+              </label>
+              <div class="grid grid-cols-3 gap-2">
+                ${['Xinli', 'Max', 'Anna'].map(name => {
+                  const u = state.users[name];
+                  return `
+                    <button onclick="loginAs('${name}')"
+                      class="p-2.5 rounded-2xl border border-slate-200 hover:border-[#003399] hover:bg-blue-50/50 transition flex flex-col items-center text-center">
+                      <img src="${u.avatar}" class="w-11 h-11 rounded-full object-cover mb-1.5" />
+                      <div class="text-xs font-extrabold text-slate-900">${name}</div>
+                      <div class="text-[9px] font-bold ${u.hasDTicket ? 'text-[#008D4F]' : 'text-slate-400'}">
+                        ${u.hasDTicket ? '🎫 D-Ticket' : 'No Ticket'}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Or enter any username</label>
+              <div class="flex gap-2">
+                <input id="custom-username-input" type="text" placeholder="e.g. Moritz"
+                  class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#003399]" />
+                <button onclick="const v=document.getElementById('custom-username-input').value.trim(); if(v){ if(!state.users[v]) state.users[v]={...USERS.Xinli, name:v, role:'Munich Explorer', hasDTicket:true, co2SavedGrams:0, greenPoints:0, delaySurvivedMin:0}; loginAs(v); }"
+                  class="px-4 py-2 rounded-xl bg-[#008D4F] text-white font-extrabold text-xs">
+                  Hop On
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center text-[11px] text-blue-200/70">
+            Powered by MVG Live Routes & Munich Open Events
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBottomNavBar() {
+      const inTransitCount = state.messages.filter(m => !evaluateJourney(m, state.simTimeMs).isDelivered).length;
+      const tabs = [
+        { id: 'map', label: 'Map', icon: 'map' },
+        { id: 'chats', label: 'Chats', icon: 'message-circle', badge: inTransitCount },
+        { id: 'profile', label: 'Profile', icon: 'user' }
+      ];
+
+      return `
+        <div class="bg-white border-t border-slate-200/90 px-6 py-2 flex items-center justify-around z-30">
+          ${tabs.map(t => {
+            const active = state.activeTab === t.id;
+            return `
+              <button onclick="setTab('${t.id}')"
+                class="relative flex flex-col items-center py-1 px-4 rounded-2xl transition ${active ? 'text-[#003399]' : 'text-slate-400 hover:text-slate-600'}">
+                <i data-lucide="${t.icon}" class="w-5 h-5 ${active ? 'stroke-[2.5]' : 'stroke-[2]'}"></i>
+                <span class="text-[10px] font-extrabold mt-1">${t.label}</span>
+                ${t.badge ? `
+                  <span class="absolute top-0.5 right-2.5 w-4 h-4 rounded-full bg-[#E20074] text-white text-[9px] font-extrabold flex items-center justify-center">
+                    ${t.badge}
+                  </span>
+                ` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. MAIN RENDER ORCHESTRATOR
+     *************************************************************************/
+    function renderApp() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (state.showLoginScreen) {
+        mapInstance = null;
+        root.innerHTML = renderLoginScreen();
+        lucide.createIcons();
+        return;
+      }
+
+      let pageHtml = '';
+      if (state.activeTab === 'map') pageHtml = renderMapPage();
+      else if (state.activeTab === 'chats') pageHtml = renderChatsPage();
+      else if (state.activeTab === 'profile') pageHtml = renderProfilePage();
+
+      if (state.activeTab !== 'map') {
+        mapInstance = null;
+        mapLayers = { polylines: [], messageMarkers: {}, eventMarkers: [] };
+      }
+
+      root.innerHTML = `
+        ${renderPersistentTopBar()}
+        ${pageHtml}
+        ${renderBottomNavBar()}
+      `;
+
+      renderTopToast();
+      lucide.createIcons();
+
+      if (state.activeTab === 'map') {
+        initOrUpdateLeafletMap();
+      }
+    }
+
+    // Boot application on window load
+    window.onload = function () {
+      renderApp();
+    };
+  </script>
+</body>
+</html>
