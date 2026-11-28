@@ -13,6 +13,7 @@ import MessagePage from "./pages/MessagePage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import TopBar from "./components/TopBar.jsx";
 
 function Shell() {
   const { user } = useAuth();
@@ -131,6 +132,7 @@ function Shell() {
 
   return (
     <div className="phone">
+      <TopBar user={user} now={serverNow} />
       {page}
       {route.page !== "chat" && (
         <Navbar page={route.page === "message" ? (cameFromMap ? "map" : "home") : route.page} onNavigate={(p) => navigate(p)} badges={{ friends: requests.incoming.length }} />

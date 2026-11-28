@@ -3,40 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
 import RouteSheet from "../components/RouteSheet.jsx";
 import MessagePeek from "../components/MessagePeek.jsx";
-import { MODE_BY_ID } from "../constants.js";
-import { clockTime, untilText } from "../utils/format.js";
+import BubbleCard from "../components/BubbleCard.jsx";
 import { shownAt } from "../utils/chat.js";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Berlin" });
 
-// One bubble. Tapping it opens a small preview of its trip right underneath.
-function Bubble({ message, state, onOpen }) {
-  const mine = message.direction === "out";
-  const mode = MODE_BY_ID[message.mode];
-  const found = state.finds.filter((f) => f.collected).length;
-  const classes = ["bubble", mine ? "bubble--out" : "bubble--in"];
-  if (!state.arrived) classes.push("bubble--travelling");
-  return (
-    <div className={mine ? "bubble-row bubble-row--out" : "bubble-row"}>
-      <button type="button" className={classes.join(" ")} onClick={() => onOpen(message.id)}>
-        <span className="bubble__text">{message.body ?? "Opening…"}</span>
-        {/* Only the essentials: how it travels, and when it arrives or arrived. */}
-        <span className="bubble__meta">
-          <Icon name={mode?.icon} size={13} />
-          <span>{state.arrived ? clockTime(message.arrivesAt) : untilText(state.realRemainingMs)}</span>
-          {state.delayMin > 0 && <span className="late">+{state.delayMin}</span>}
-          {found > 0 && (
-            <span className="bubble__stars">
-              <Icon name="star" size={12} filled /> {found}
-            </span>
-          )}
-        </span>
-      </button>
-    </div>
-  );
-}
-
-// Every message exchanged with one person, as chat bubbles.
+// Every message exchanged with one person, each as a card.
 export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, onProfile }) {
   const [text, setText] = useState("");
   // The text being sent while its route is chosen; null when the sheet is closed.
@@ -74,10 +46,11 @@ export default function ChatPage({ chat, friend, name, onBack, onOpen, onSent, o
           return (
             <div key={message.id}>
               {showDay && <p className="chat__day">{day}</p>}
-              <Bubble
+              <BubbleCard
                 message={message}
                 state={state}
-                onOpen={(id) => setPeekId((open) => (open === id ? null : id))}
+                onPeek={(id) => setPeekId((open) => (open === id ? null : id))}
+                onOpen={onOpen}
               />
               {peekId === message.id && <MessagePeek entry={{ message, state }} onOpen={onOpen} />}
             </div>

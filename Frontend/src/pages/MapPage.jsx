@@ -1,5 +1,9 @@
 import { useMemo } from "react";
 import MapView from "../components/MapView.jsx";
+import Icon from "../components/Icon.jsx";
+import { MODE_BY_ID } from "../constants.js";
+import { clockTime, untilText } from "../utils/format.js";
+import { statusText } from "../utils/trip.js";
 
 // One map with my friends as avatar pins and every message of mine that is
 // on its way. Tap a friend to chat, a message to follow it.
@@ -26,6 +30,8 @@ export default function MapPage({ user, friends, live, loaded, onOpen, onOpenCha
     return pins;
   }, [friends, user]);
 
+  // The message that arrives soonest gets a card floating over the map.
+  const next = onTheWay.reduce((a, b) => (!a || b.state.realRemainingMs < a.state.realRemainingMs ? b : a), null);
   const fitKey = onTheWay.map((l) => `${l.message.id}.${l.message.reroutes}`).sort().join(",");
 
   return (
@@ -33,6 +39,31 @@ export default function MapPage({ user, friends, live, loaded, onOpen, onOpenCha
       <section className="map-wrap map-wrap--full">
         <MapView items={items} onSelect={onOpen} fitKey={fitKey} people={people} onPerson={onOpenChat} />
         {loaded && onTheWay.length === 0 && people.length === 0 && <div className="map-empty">Nothing on the way</div>}
+        {next && (
+          <button type="button" className="v2float" onClick={() => onOpen(next.message.id)}>
+            <span className="v2float__head">
+              <span className="v2float__icon"><Icon name={MODE_BY_ID[next.message.mode]?.icon} size={18} /></span>
+              <span className="v2float__who">
+                <strong>To {next.message.recipient.username}</strong>
+                <small>{next.message.originName} → {next.message.destName}</small>
+              </span>
+              {next.state.delayMin > 0 ? (
+                <span className="v2pill v2pill--pink">+{next.state.delayMin} min</span>
+              ) : (
+                <span className="v2pill v2pill--green">On schedule</span>
+              )}
+            </span>
+            <span className="v2bar">
+              <span
+                className={next.state.delayMin > 0 ? "v2bar__fill v2bar__fill--late" : "v2bar__fill"}
+                style={{ width: `${next.state.progress * 100}%` }}
+              />
+            </span>
+            <span className="v2float__foot">
+              {statusText(next.state)} · {clockTime(next.state.eta)} · {untilText(next.state.realRemainingMs)}
+            </span>
+          </button>
+        )}
       </section>
     </main>
   );
