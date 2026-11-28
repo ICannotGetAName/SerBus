@@ -1,7 +1,7 @@
 // Preferences shared by the route sheet and the server. Surprise includes all
 // themes; selecting specific themes never silently falls back to another one.
 export const SOUVENIR_THEMES = [
-  { id: "together", label: "Events & Activities", shortLabel: "Events & Activities", note: "Events, exhibitions and community activities", icon: "ticket", color: "#d0214a" },
+  { id: "together", label: "Events & Activities", shortLabel: "Events & Activities", note: "Events, sports and community activities", icon: "ticket", color: "#d0214a" },
   { id: "history", label: "History & Culture", shortLabel: "History & Culture", note: "Museums, landmarks and the stories behind street names", icon: "history", color: "#6e4488" },
   { id: "food", label: "Food & Beverage", shortLabel: "Food & Beverage", note: "Food markets, Christmas markets and beer gardens", icon: "utensils", color: "#b65d14" },
   { id: "nature", label: "Nature & Outdoors", shortLabel: "Nature & Outdoors", note: "Parks, gardens and riverside places", icon: "leaf", color: "#408335" },

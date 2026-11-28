@@ -68,18 +68,21 @@ npm run seed           # 清空数据库,生成演示用户和几条在途消息
 
 ### 每个分类的数据来源
 
-活动来自 muenchen.de 的网页,通过 `fetch-events` 抓取。其余全部来自慕尼黑开放数据门户 [opendata.muenchen.de](https://opendata.muenchen.de),通过 `fetch-city` 下载到 `fixtures/city_munich.json`,没有人工整理的条目。
+有日期的活动来自 muenchen.de 的网页,通过 `fetch-events` 抓取。长期地点主要来自慕尼黑开放数据门户 [opendata.muenchen.de](https://opendata.muenchen.de);少量体育场馆从官方城市/运营方详情页补充。它们均由 `fetch-city` 获取并写入 `fixtures/city_munich.json`,介绍、坐标和图片不手工编写。
 
 | 数据集 | 许可 | 用到的条数 | 归入的分类 |
 | --- | --- | --- | --- |
-| [旅游兴趣点](https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen)(市官方旅游门户维护) | CC0 1.0 | 175 条中的 99 条 | 博物馆、建筑、教堂、宫殿、广场、剧院 → History & Culture;公园、河流、观景点 → Nature & Outdoors;美食、市场 → Food & Beverage |
+| [旅游兴趣点](https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen)(市官方旅游门户维护) | CC0 1.0 | 175 条中的 100 条 | 博物馆、建筑、教堂、宫殿、广场、剧院及 Allianz Arena 旅游地标 → History & Culture;公园、河流、观景点 → Nature & Outdoors;美食、市场 → Food & Beverage |
 | [市场](https://opendata.muenchen.de/dataset/maerkte) | dl-de/by-2-0 | 54 条中的 48 条 | Food & Beverage。每周集市和农夫市集只在营业时间内收集 |
 | [圣诞市场](https://opendata.muenchen.de/dataset/weihnachtsmaerkte-muenchen) | CC BY 4.0 | 28 条 | 介绍里提到吃喝的 → Food & Beverage,其余 → Events & Activities。只在起止日期内收集 |
 | [街道名称由来](https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen) | dl-de/by-2-0 | 6302 条中的 521 条 | History & Culture。只用市政府写了说明的街道 |
+| [Grünwalder Stadion](https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion)、[Olympia-Schwimmhalle](https://www.swm.de/baeder/olympia-schwimmhalle)、[SAP Garden](https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball)官方详情页 | 各发布方条款,图片保留来源 | 3 条 | Grünwalder Stadion → History & Culture;游泳馆和 SAP Garden → Events & Activities。全部是长期场馆,不是今日比赛 |
 
 条数是 2026-11-28 下载时的结果。Surprise us 从所有分类的同一批候选中选取。
 
-没有用到的记录:旅游兴趣点里慕尼黑以外的一日游目的地、标注为暂时关闭的地点、往年的活动、体育和购物等不属于四个分类的类型;批发市场;还没开业、没有营业时间的集市;没有说明文字的街道。
+体育场馆导入方式:安联球场原本就在旅游 CSV 中,现允许它作为长期文化地标进入 History & Culture,保留原始记录 ID、介绍、坐标和图片。其余三座场馆的来源入口在 `Backend/src/services/sportsVenues.js` 中登记;刷新时从官网读取标题、介绍和图片,坐标通过 MVG 按场馆名称匹配 Munich POI,优先场馆本身而非车站或售票处。请求失败保留此前数据。运行 `npm run fetch-city -- --only=poi,venues` 可只刷新旅游兴趣点和这些场馆,其它快照保持原样。四座场馆都使用 `kind: place`,不绑定赛事日期;具体比赛仍按官方活动源中的真实日期导入。界面继续使用原有四个主题与 Surprise us。
+
+没有用到的记录:旅游兴趣点里慕尼黑以外的一日游目的地、标注为暂时关闭的地点、往年的活动、其余体育和购物等未纳入的类型;批发市场;还没开业、没有营业时间的集市;没有说明文字的街道。
 
 已知的不足:
 

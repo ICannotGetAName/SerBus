@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T14:33:03.934Z",
+ "fetchedAt": "2026-11-28T16:04:50.305Z",
  "sources": [
   {
    "key": "poi",
@@ -7,7 +7,7 @@
    "page": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
    "licence": "CC0 1.0",
    "records": 175,
-   "used": 99
+   "used": 100
   },
   {
    "key": "markets",
@@ -32,6 +32,19 @@
    "licence": "dl-de/by-2-0",
    "records": 6302,
    "used": 521
+  },
+  {
+   "key": "venues",
+   "title": "Sports venues · Official city and operator pages",
+   "page": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte",
+   "pages": [
+    "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+    "https://www.swm.de/baeder/olympia-schwimmhalle",
+    "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball"
+   ],
+   "licence": "Publisher terms · see individual source pages",
+   "records": 3,
+   "used": 3
   }
  ],
  "souvenirs": [
@@ -156,6 +169,27 @@
     "license": "Publisher image · see source"
    },
    "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
+  },
+  {
+   "id": "poi-7033ea77969517c36284f02c9a39000d",
+   "category": "history",
+   "kind": "place",
+   "name": "Allianz Arena",
+   "venue": "Allianz Arena",
+   "type": "Sport",
+   "description": "Der Fußballtempel im Münchner Norden: In der Allianz Arena gibt es erstklassige Spiele und das FC Bayern Museum zu bestaunen.",
+   "url": "http://www.allianz-arena.de",
+   "sourceLabel": "einfach-muenchen.de · City of Munich open data",
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/2/8/5/5/3735582-156-ger-DE/f09f0a3ee099-allianz-arena-foto-peter-kiser-quer.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "lat": 48.2187997,
+   "lon": 11.6247072
   },
   {
    "id": "poi-4f6e6514ae0a8c9a85dcbaa30be523e3",
@@ -11330,6 +11364,77 @@
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.20911403,
    "lon": 11.53502781
+  },
+  {
+   "id": "venue-gruenwalder-stadion",
+   "category": "history",
+   "kind": "place",
+   "name": "Grünwalder Stadion",
+   "venue": "Grünwalder Stadion",
+   "officialName": "Städtisches Stadion an der Grünwalder Straße",
+   "type": "Sports landmark",
+   "description": "Das Städtische Stadion an der Grünwalder Straße in Giesing ist ein Stück Sportgeschichte - hier trägt der TSV 1860 München seine Heimspiele aus.",
+   "url": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+   "sourceLabel": "muenchen.de · Official city portal",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/01-gruenwalder-stadion.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+    "source": "www.muenchen.de",
+    "author": "Katy Spichal",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.111019015843716,
+   "lon": 11.574439559921078,
+   "coordinateSource": "MVG locations · Städtisches Stadion an der Grünwalder Straße (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
+  },
+  {
+   "id": "venue-olympia-schwimmhalle",
+   "category": "together",
+   "kind": "place",
+   "name": "Olympia-Schwimmhalle",
+   "venue": "Olympia-Schwimmhalle",
+   "officialName": "Olympia-Schwimmhalle",
+   "type": "Sports & recreation",
+   "description": "Öffnungszeiten, Preise, Adresse und mehr finden Sie hier. In der Olympia-Schwimmhalle mit Sportbecken und Sprungturm Badespaß erleben!",
+   "url": "https://www.swm.de/baeder/olympia-schwimmhalle",
+   "sourceLabel": "SWM · Official pool operator",
+   "photo": {
+    "url": "https://www.swm.de/.imaging/mte/swm/ogImage/dam/img/tarife-angebote/baeder/osh/c-osh.jpg/jcr:content/c-osh.jpg",
+    "sourceUrl": "https://www.swm.de/baeder/olympia-schwimmhalle",
+    "source": "www.swm.de",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.173553789895074,
+   "lon": 11.55153795113372,
+   "coordinateSource": "MVG locations · Olympia-Schwimmhalle (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
+  },
+  {
+   "id": "venue-sap-garden",
+   "category": "together",
+   "kind": "place",
+   "name": "SAP Garden",
+   "venue": "SAP Garden",
+   "officialName": "SAP Garden im Olympiapark",
+   "type": "Sports & recreation",
+   "description": "München hat eine hochmoderne Sportarena für Eissport und Basketball bekommen: Der SAP Garden im Olympiapark ist eine multifunktionale Spielstätte für bis zu 11.500 Zuschauer, zwei Profivereine und den Breitensport. Die Arena wird gemeinsam vom DEL-Eishockeyclub EHC Red Bull München und den Basketballern des FC Bayern München genutzt und ist Spielort der Handball-WM 2027. Ganzjährig gibt es öffentlichen Eislauf im SAP Garden, Tickets sind u.a. online erhältlich.",
+   "url": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball",
+   "sourceLabel": "muenchen.de · Official city portal",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w1008/public/2024-09/sap-garden-2.jpeg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball",
+    "source": "www.muenchen.de",
+    "author": "SAP Garden",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.169890941458966,
+   "lon": 11.540987168733604,
+   "coordinateSource": "MVG locations · SAP Garden (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
   }
  ]
 }
