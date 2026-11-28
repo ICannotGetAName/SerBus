@@ -273,7 +273,7 @@ test("collection can be switched off and invalid themes are rejected", async () 
   const disabled = await post(users.anna, { ...base, pickUp: false, souvenirCategories: ["history"] });
   assert.deepEqual(disabled.data.message.finds, []);
   assert.deepEqual(disabled.data.message.souvenirCategories, []);
-  const noMatches = await post(users.anna, { ...base, pickUp: true, souvenirCategories: ["community"] });
+  const noMatches = await post(users.anna, { ...base, pickUp: true, souvenirCategories: ["food"] });
   assert.deepEqual(noMatches.data.message.finds, []);
   for (const preferences of [[], ["unknown"], ["surprise", "history"], "history"]) {
     const invalid = await post(users.anna, { ...base, pickUp: true, souvenirCategories: preferences });

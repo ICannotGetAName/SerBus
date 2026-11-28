@@ -5,6 +5,7 @@ import fs from "node:fs";
 import config from "../config.js";
 import { eventsOn, eventByUrl } from "./eventService.js";
 import { haversineM, passPoint, stateAt } from "../../../shared/tripEngine.js";
+import { souvenirCategory } from "../../../shared/souvenirs.js";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" });
@@ -12,19 +13,21 @@ const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }
 function catalogue() {
   try {
     const snapshot = JSON.parse(fs.readFileSync(config.SOUVENIRS_FILE, "utf8"));
-    return (snapshot.souvenirs || []).map((s) => ({ ...s, reviewedOn: snapshot.reviewedOn }));
+    return (snapshot.souvenirs || []).map((s) => ({ ...s, category: souvenirCategory(s.category), reviewedOn: snapshot.reviewedOn }));
   } catch {
     return [];
   }
 }
 
 // Classify only when the publisher hasn't supplied a supported theme. General
-// exhibitions and markets stay Together; no inference that an event is free.
+// exhibitions and markets stay Events & Activities; no inference that an event is free.
 export function eventTheme(event) {
-  if (["together", "history", "nature", "green", "community"].includes(event.category)) return event.category;
+  const category = souvenirCategory(event.category);
+  if (["together", "history", "food", "nature"].includes(category)) return category;
   const text = `${event.name} ${event.venue}`.toLowerCase();
-  if (/repair|reparatur|recycling|nachhaltig|tausch|secondhand/.test(text)) return "green";
-  if (/ehrenamt|freiwillig|benefiz|charity|volunteer|nachbarschaft/.test(text)) return "community";
+  // A Repair Café is a community activity, not a restaurant recommendation.
+  if (/repair|reparatur|recycling|nachhaltig|tausch|secondhand|ehrenamt|freiwillig|benefiz|charity|volunteer|nachbarschaft/.test(text)) return "together";
+  if (/street.?food|food.?festival|kulinar|weinverkost|bierverkost|wine.?tasting|beer.?tasting/.test(text)) return "food";
   if (/naturführung|naturfuehrung|vogelbeobachtung|botanische führung/.test(text)) return "nature";
   return "together";
 }
@@ -47,7 +50,7 @@ export function souvenirContent(find) {
   const current = byId || (byUrl.length === 1 ? byUrl[0] : null);
   const event = !current && eventByUrl(find.url);
   const updated = current || (event && eventSouvenir(event));
-  const content = { ...find };
+  const content = { ...find, category: souvenirCategory(find.category) };
   // Correct old copied prose as well as new messages, without rerolling finds
   // or changing historical dates, coordinates, source links or discovery stops.
   for (const field of ["name", "category", "kind", "description", "facts", "factSources", "detailsFetchedAt", "extractionMethod"]) {
@@ -70,8 +73,10 @@ function shuffled(values, random) {
 // Exported separately so category, geography and diversity can be checked
 // using fixed candidates and a deterministic random source.
 export function chooseSouvenirs(candidates, legs, preferences, random = Math.random) {
+  preferences = preferences.map(souvenirCategory);
   const surprise = preferences.includes("surprise");
   const near = candidates
+    .map((s) => ({ ...s, category: souvenirCategory(s.category) }))
     .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon) && (surprise || preferences.includes(s.category)))
     .map((souvenir) => {
       const pass = passPoint(legs, [souvenir.lat, souvenir.lon]);

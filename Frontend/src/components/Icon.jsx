@@ -1,6 +1,7 @@
 // Line icons drawn as inline SVG, so the app looks the same on every device.
 // Shapes follow the Lucide icon set (ISC licence), except "walk".
 const SHAPES = {
+  utensils: '<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v19M20 22V3c-4 2-5 7-5 11h5"/>',
   ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2"/>',
   history: '<path d="M3 10h18L12 3Z"/><path d="M5 10v9m7-9v9m7-9v9M3 21h18"/>',
   leaf: '<path d="M20 3C8 2 3 7 5 14s12 7 14-1c1-4 0-7 1-10Z"/><path d="M3 21 15 9"/>',

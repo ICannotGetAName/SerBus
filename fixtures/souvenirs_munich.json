@@ -1,6 +1,6 @@
 {
   "reviewedOn": "2026-11-28",
-  "note": "Short editorial summaries of the linked official city pages, not live events or AI-generated recommendations. Coordinates are approximate points for route matching. Check each source for current access and programmes.",
+  "note": "Short editorial summaries of the linked official city and tourism pages, not live events or AI-generated recommendations. Coordinates are approximate points for route matching. Restaurant opening hours, availability, menus and prices are not fetched. Check each source for current access and programmes.",
   "souvenirs": [
     {
       "id": "isartor-backwards-clock",
@@ -64,7 +64,7 @@
     },
     {
       "id": "isar-restoration",
-      "category": "green",
+      "category": "nature",
       "kind": "story",
       "name": "Isar river restoration",
       "venue": "Isar · near Reichenbachbrücke",
@@ -76,7 +76,7 @@
     },
     {
       "id": "halle-2-second-chances",
-      "category": "green",
+      "category": "together",
       "kind": "place",
       "name": "Halle 2: municipal secondhand shop",
       "venue": "Halle 2 · Pasing",
@@ -88,7 +88,7 @@
     },
     {
       "id": "einewelthaus-sharing",
-      "category": "community",
+      "category": "together",
       "kind": "place",
       "name": "EineWeltHaus: cultural exchange and sustainability",
       "venue": "EineWeltHaus",
@@ -97,6 +97,42 @@
       "sourceLabel": "Munich sustainability education portal",
       "lat": 48.1368,
       "lon": 11.5554
+    },
+    {
+      "id": "hofbraeuhaus-food",
+      "category": "food",
+      "kind": "place",
+      "name": "Hofbräuhaus am Platzl",
+      "venue": "Hofbräuhaus",
+      "description": "A traditional beer hall on Platzl serving Bavarian dishes. Its ground-floor Schwemme occupies the space of the former brewery.",
+      "url": "https://www.munich.travel/en/pois/eat-drink/hofbraeuhaus",
+      "sourceLabel": "München Tourismus · Official tourism portal",
+      "lat": 48.1376,
+      "lon": 11.5799
+    },
+    {
+      "id": "cafe-frischhut-food",
+      "category": "food",
+      "kind": "place",
+      "name": "Café Frischhut / Schmalznudel",
+      "venue": "Café Frischhut",
+      "description": "A café near Viktualienmarkt serving coffee and traditional pastries. Its signature Schmalznudel, also called Auszogne, is made from yeast dough fried in lard.",
+      "url": "https://www.munich.travel/en/pois/eat-drink/cafe-frischhut-schmalznudel",
+      "sourceLabel": "München Tourismus · Official tourism portal",
+      "lat": 48.1347,
+      "lon": 11.5744
+    },
+    {
+      "id": "viktualienmarkt-food",
+      "category": "food",
+      "kind": "place",
+      "name": "Viktualienmarkt food stalls & beer garden",
+      "venue": "Viktualienmarkt",
+      "description": "An open-air food market in Munich's Old Town, with produce and delicatessen stalls, cafés and a central beer garden.",
+      "url": "https://www.munich.travel/en/pois/urban-districts/viktualienmarkt",
+      "sourceLabel": "München Tourismus · Official tourism portal",
+      "lat": 48.1351,
+      "lon": 11.5762
     }
   ]
 }

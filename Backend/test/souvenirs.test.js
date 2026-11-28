@@ -15,7 +15,7 @@ test("souvenirs respect requested themes, distance and the two-item limit", () =
   const selected = chooseSouvenirs(candidates, legs, ["nature"], constantRandom);
   assert.equal(selected.length, 2);
   assert.ok(selected.every((s) => s.category === "nature" && s.id !== "far park"));
-  assert.deepEqual(chooseSouvenirs(candidates, legs, ["community"], constantRandom), []);
+  assert.deepEqual(chooseSouvenirs(candidates, legs, ["food"], constantRandom), []);
 });
 
 test("multiple themes and Surprise us favour diversity without duplicate venues", () => {
@@ -41,6 +41,7 @@ test("waiting at a transfer can discover a nearby souvenir", () => {
 
 test("souvenir preferences reject unknown, empty, duplicate and contradictory selections", () => {
   assert.ok(validSouvenirPreferences(["history", "nature"]));
+  assert.ok(validSouvenirPreferences(["food"]));
   assert.ok(validSouvenirPreferences(["surprise"]));
   for (const bad of [[], null, "history", ["made-up"], ["__proto__"], ["history", "history"], ["history", "surprise"]]) {
     assert.equal(validSouvenirPreferences(bad), false);
@@ -50,7 +51,15 @@ test("souvenir preferences reject unknown, empty, duplicate and contradictory se
 test("event themes use publisher categories or conservative keyword matching", () => {
   assert.equal(eventTheme({ name: "Christmas market", venue: "Marienplatz" }), "together");
   assert.equal(eventTheme({ name: "Flohmarkt", venue: "Town" }), "together");
-  assert.equal(eventTheme({ name: "Repair Café", venue: "Town" }), "green");
-  assert.equal(eventTheme({ name: "Ehrenamt kennenlernen", venue: "Town" }), "community");
+  assert.equal(eventTheme({ name: "Repair Café", venue: "Town" }), "together");
+  assert.equal(eventTheme({ name: "Ehrenamt kennenlernen", venue: "Town" }), "together");
+  assert.equal(eventTheme({ name: "Streetfood Festival", venue: "Town" }), "food");
   assert.equal(eventTheme({ name: "A walk", venue: "Town", category: "nature" }), "nature");
+});
+
+test("food selection stays separate from activities and retired themes remain compatible", () => {
+  const candidates = [candidate("café", "food"), candidate("restaurant", "food"), candidate("market event", "together"), candidate("park", "nature")];
+  assert.deepEqual(chooseSouvenirs(candidates, legs, ["food"], constantRandom).map((s) => s.category), ["food", "food"]);
+  assert.ok(validSouvenirPreferences(["green", "community"]));
+  assert.deepEqual(chooseSouvenirs(candidates, legs, ["community"], constantRandom).map((s) => s.category), ["together"]);
 });
