@@ -21,6 +21,15 @@ test("a leg without a recorded distance is measured along its path", () => {
   assert.ok(impact.km > 2.9 && impact.km < 3.0, `km was ${impact.km}`);
 });
 
+test("recorded distances take priority and missing geometry cannot invent savings", () => {
+  const path = [[48.14, 11.56], [48.14, 11.6]];
+  assert.equal(legImpact({ kind: "BIKE", distanceM: 1000, path }).km, 1);
+  assert.equal(legImpact({ kind: "BIKE", distanceM: 0, path }).km, 0);
+  assert.equal(legImpact({ kind: "BIKE" }).savedG, 0);
+  assert.equal(legImpact({ kind: "BIKE", distanceM: -1000 }).km, 0);
+  assert.equal(legImpact(leg("toString", 1)).savedG, 0);
+});
+
 test("trips add up, in total and per kind of transport", () => {
   const trips = [[leg("WALK", 0.5), leg("UBAHN", 4), leg("WALK", 0.5)], [leg("BIKE", 3)], [leg("CAR", 8)]];
   assert.equal(tripImpact(trips[0]).savedG, 164 + 4 * 122);

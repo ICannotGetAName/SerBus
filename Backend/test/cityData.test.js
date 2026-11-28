@@ -33,6 +33,16 @@ test("points of interest are sorted into themes, and unusable ones are left out"
   assert.match(poiSouvenir(row({ url: "www.example.org" })).url, /^https:\/\/opendata\.muenchen\.de\//);
 });
 
+test("Allianz Arena imports from the tourism CSV as a permanent cultural landmark", () => {
+  const arena = poiSouvenir({ "@id": "arena-record", name: "Allianz Arena", description: "Official tourism description", bayernCloudType: "Sport", "geo-latitude": "48.2187997", "geo-longitude": "11.6247072", url: "https://allianz-arena.com/", "image-contentUrl": "https://example.org/arena.jpg", "image-license": "https://creativecommons.org/publicdomain/zero/1.0/" });
+  assert.equal(arena.category, "history");
+  assert.equal(arena.kind, "place");
+  assert.equal(arena.id, "poi-arena-record");
+  assert.equal(arena.photo.url, "https://example.org/arena.jpg");
+  assert.equal(arena.date, undefined);
+  assert.equal(arena.season, undefined);
+});
+
 test("opening hours are read from the city's wording", () => {
   assert.deepEqual(parseHours("Freitag, 10:00 - 18:00"), [{ day: 5, from: "10:00", to: "18:00" }]);
   assert.deepEqual(parseHours("Mittwoch 14:00 – 18:00"), [{ day: 3, from: "14:00", to: "18:00" }]);

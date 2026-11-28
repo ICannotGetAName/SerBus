@@ -25,8 +25,8 @@ import {
   REAL_CLOCK,
 } from "../../../shared/tripEngine.js";
 
-// A message is a surprise: the recipient does not know it exists until it has
-// arrived. The sender can follow it the whole way.
+// The recipient only knows something is on its way until arrival; message
+// details stay sealed. The sender can follow the whole journey.
 function canSee(message, viewer, now) {
   if (!message) return false;
   if (message.senderId === viewer.id) return true;

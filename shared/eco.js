@@ -27,10 +27,11 @@ export const G_PER_KM = {
   REGIONAL_BUS: LOCAL_BUS,
 };
 // A kind the table does not know (a ferry, an on-call taxi) saves nothing.
-const factorFor = (kind) => G_PER_KM[kind] ?? CAR_G_PER_KM;
+const factorFor = (kind) => Object.hasOwn(G_PER_KM, kind) ? G_PER_KM[kind] : CAR_G_PER_KM;
 
 export function legDistanceM(leg) {
-  return leg.distanceM ?? pathLengthM(leg.path ?? []);
+  const distance = Number.isFinite(leg.distanceM) && leg.distanceM >= 0 ? leg.distanceM : pathLengthM(leg.path ?? []);
+  return Number.isFinite(distance) && distance >= 0 ? distance : 0;
 }
 
 // One leg: how far, what it emitted, and what the same distance by car would have.
@@ -54,7 +55,7 @@ export function tripImpact(legs) {
 // Many trips, in total and per kind of transport. Each entry of `trips` is
 // one trip's list of legs.
 export function ecoSummary(trips) {
-  const byKind = {};
+  const byKind = Object.create(null);
   const total = { trips: trips.length, km: 0, emittedG: 0, carG: 0, savedG: 0 };
   for (const legs of trips) {
     for (const leg of legs) {

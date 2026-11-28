@@ -74,7 +74,7 @@ test("an enabled theme with no initial matches can discover something on the new
 
 test("rerouting keeps the total cap and never rerolls already collected souvenirs", async () => {
   const now = Date.now();
-  const collected = Array.from({ length: 6 }, (_, i) => ({ ...item(`saved-${i}`, "history", 48.14, 11.56), collectedAt: now - 1000 }));
+  const collected = Array.from({ length: 7 }, (_, i) => ({ ...item(`saved-${i}`, "history", 48.14, 11.56), collectedAt: now - 1000 }));
   const message = travelling(["history"], now, collected);
   await chase(message.id, now, { force: true });
   const after = Message.findById(message.id);

@@ -2,11 +2,21 @@
 // Pure functions: `npm run fetch-city` downloads the records and saves the
 // result; the server only ever reads that snapshot.
 
+import { tourismPhoto } from "./placePhotos.js";
+import { SPORTS_VENUE_SOURCES } from "./sportsVenues.js";
+
 const OPEN_DATA = "https://opendata.muenchen.de/dataset/";
 const GEO = "https://geoportal.muenchen.de/geoserver/gsm_wfs/ows?service=WFS&version=1.0.0&request=GetFeature&outputFormat=application/json&srsName=EPSG:4326&typeName=gsm_wfs:";
 
 // Where each kind of record comes from, and under which licence.
 export const SOURCES = {
+  venues: {
+    title: "Sports venues · Official city and operator pages",
+    page: "https://www.muenchen.de/veranstaltungen/veranstaltungsorte",
+    pages: SPORTS_VENUE_SOURCES.map((source) => source.page),
+    licence: "Publisher terms · see individual source pages",
+    label: "Official city / venue operator",
+  },
   poi: {
     title: "Touristische Points of Interests (POI) München",
     page: `${OPEN_DATA}touristische-points-of-interests-poi-muenchen`,
@@ -74,7 +84,8 @@ const number = (value) => (value === "" || value == null ? NaN : Number(value));
 const inMunich = (lat, lon) => lat > 48.0 && lat < 48.3 && lon > 11.3 && lon < 11.8;
 
 // The tourism portal's own categories, sorted into ours. Anything not listed
-// (festivals, sports, shopping, tourist offices) is left out.
+// (festivals, general sports, shopping, tourist offices) is left out. Allianz
+// Arena is also a tourism landmark and is admitted separately below.
 const POI_THEMES = [
   [/^(Ausstellung & Führungen|Bauwerk & Denkmäler|Kirchen & Klöster|Burgen & Schlösser|Literatur|Tradition & Brauchtum|schöne Plätze|Aufführungen)/, "history"],
   [/^(Natur|Sonstige Natur-Sehenswürdigkeiten|Natur- & Nationalparks|Aussichtspunkte|Gewässer)/, "nature"],
@@ -85,7 +96,8 @@ const POI_THEMES = [
 export function poiSouvenir(row, year = new Date().getFullYear()) {
   const name = clean(row.name);
   const type = clean(row.bayernCloudType);
-  const category = POI_THEMES.find(([pattern]) => pattern.test(type))?.[1];
+  const category = /^Sport(?:::|$)/.test(type) && /^Allianz Arena$/i.test(name)
+    ? "history" : POI_THEMES.find(([pattern]) => pattern.test(type))?.[1];
   const lat = number(row["geo-latitude"]);
   const lon = number(row["geo-longitude"]);
   if (!name || !category || !inMunich(lat, lon)) return null;
@@ -105,6 +117,7 @@ export function poiSouvenir(row, year = new Date().getFullYear()) {
     description: clean(row.description) || null,
     url: /^https?:\/\//.test(clean(row.url)) ? clean(row.url) : SOURCES.poi.page,
     sourceLabel: SOURCES.poi.label,
+    ...(tourismPhoto(row) ? { photo: tourismPhoto(row) } : {}),
     lat,
     lon,
   };

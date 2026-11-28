@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T14:33:03.934Z",
+ "fetchedAt": "2026-11-28T16:04:50.305Z",
  "sources": [
   {
    "key": "poi",
@@ -7,7 +7,7 @@
    "page": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
    "licence": "CC0 1.0",
    "records": 175,
-   "used": 99
+   "used": 100
   },
   {
    "key": "markets",
@@ -32,6 +32,19 @@
    "licence": "dl-de/by-2-0",
    "records": 6302,
    "used": 521
+  },
+  {
+   "key": "venues",
+   "title": "Sports venues · Official city and operator pages",
+   "page": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte",
+   "pages": [
+    "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+    "https://www.swm.de/baeder/olympia-schwimmhalle",
+    "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball"
+   ],
+   "licence": "Publisher terms · see individual source pages",
+   "records": 3,
+   "used": 3
   }
  ],
  "souvenirs": [
@@ -46,7 +59,15 @@
    "url": "http://www.residenz-muenchen.de/deutsch/skammer/index.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.140252736163,
-   "lon": 11.578152179718
+   "lon": 11.578152179718,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.residenz-muenchen.de/bilder/skammer/slider/58_st-georgDI003544-575.jpg",
+    "sourceUrl": "https://www.residenz-muenchen.de/deutsch/skammer/index.htm",
+    "source": "www.residenz-muenchen.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-a4008fa27836977a0e03c0de944d27b6",
@@ -59,7 +80,17 @@
    "url": "https://www.sudetendeutsches-museum.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13019,
-   "lon": 11.5888
+   "lon": 11.5888,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Sudetendeutsches_Museum_Muenchen-2.jpg/250px-Sudetendeutsches_Museum_Muenchen-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sudetendeutsches_Museum_Muenchen-2.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Rufus46",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Sudetendeutsches Museum"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-8023720f4f022e5c304d0dd3c37e7812",
@@ -72,7 +103,15 @@
    "url": "http://mtfk.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1461731,
-   "lon": 11.5595113
+   "lon": 11.5595113,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.mtfk.de/fileadmin/user_upload/Adventskalender_Teaser.jpeg",
+    "sourceUrl": "https://www.mtfk.de/",
+    "source": "www.mtfk.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-3e53aafe4846d4fc994274d95f139d72",
@@ -85,7 +124,9 @@
    "url": "http://www.facebook.com/utopiahappeningplace",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.158278,
-   "lon": 11.554578
+   "lon": 11.554578,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-88651f7c4eba76ad74badcdba6a10301",
@@ -98,7 +139,15 @@
    "url": "https://www.muenchner-volkstheater.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.123641,
-   "lon": 11.555872
+   "lon": 11.555872,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.muenchner-volkstheater.de/sites/default/files/mvt_sharing_1200x630px.png",
+    "sourceUrl": "https://www.muenchner-volkstheater.de/",
+    "source": "www.muenchner-volkstheater.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-c3a4eab9bb62a4c01c12a0a160f2cfda",
@@ -111,7 +160,36 @@
    "url": "https://www.stage-entertainment.de/musicals-shows/amelie-muenchen.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.12389,
-   "lon": 11.606388
+   "lon": 11.606388,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.stage-entertainment.de/themes/custom/se/components/images/theatre-hero-bg.jpg",
+    "sourceUrl": "https://www.stage-entertainment.de/?dj=www.stage-entertainment.de/musicals-shows/amelie-muenchen.html",
+    "source": "www.stage-entertainment.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
+  },
+  {
+   "id": "poi-7033ea77969517c36284f02c9a39000d",
+   "category": "history",
+   "kind": "place",
+   "name": "Allianz Arena",
+   "venue": "Allianz Arena",
+   "type": "Sport",
+   "description": "Der Fußballtempel im Münchner Norden: In der Allianz Arena gibt es erstklassige Spiele und das FC Bayern Museum zu bestaunen.",
+   "url": "http://www.allianz-arena.de",
+   "sourceLabel": "einfach-muenchen.de · City of Munich open data",
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/2/8/5/5/3735582-156-ger-DE/f09f0a3ee099-allianz-arena-foto-peter-kiser-quer.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "lat": 48.2187997,
+   "lon": 11.6247072
   },
   {
    "id": "poi-4f6e6514ae0a8c9a85dcbaa30be523e3",
@@ -124,7 +202,16 @@
    "url": "http://www.filmstadt.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.0653221,
-   "lon": 11.5514971
+   "lon": 11.5514971,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Eingang_bavaria_film.jpg/250px-Eingang_bavaria_film.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eingang_bavaria_film.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Titan5",
+    "license": "Public domain",
+    "matchedPlace": "Bavaria Filmstadt"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-eb21267707b30422897b4207ae14217b",
@@ -137,7 +224,15 @@
    "url": "http://www.schloss-nymphenburg.de/deutsch/marstall/porzell.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1561698,
-   "lon": 11.5041722
+   "lon": 11.5041722,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.schloss-nymphenburg.de/bilder/marstall/porzellan/tapetenzimmer-raum22_DI019922-790.jpg",
+    "sourceUrl": "https://www.schloss-nymphenburg.de/deutsch/marstall/porzell.htm",
+    "source": "www.schloss-nymphenburg.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-4600f36abd2f0c991667e976f6cc49b3",
@@ -150,7 +245,17 @@
    "url": "https://www.gaertnerplatztheater.de/de/start/index.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.131331353915,
-   "lon": 11.575809753442
+   "lon": 11.575809753442,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Das_Staatstheater_am_G%C3%A4rtnerplatz_04.jpg/250px-Das_Staatstheater_am_G%C3%A4rtnerplatz_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Das_Staatstheater_am_G%C3%A4rtnerplatz_04.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Staatstheater am Gärtnerplatz"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-20a6eef10181bc71691725e543fedaf1",
@@ -163,7 +268,16 @@
    "url": "http://www.residenz-muenchen.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.141799804991,
-   "lon": 11.579491276196
+   "lon": 11.579491276196,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/0/7/8/8/3738870-137-ger-DE/c572be2bdc69-residenz-muenchen-2268-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-7927f0228a0eacee4d903a64d6a56a1e",
@@ -176,7 +290,15 @@
    "url": "https://www.muenchen.travel/pois/sport-freizeit/muenchens-beliebtestes-naherholungsgebiet",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.108034,
-   "lon": 11.555873
+   "lon": 11.555873,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/facebook/public/2025-03/flauchersteg.jpg?h=f49ed93f",
+    "sourceUrl": "https://www.muenchen.de/freizeit/flaucher-flauchersteg",
+    "source": "www.muenchen.de",
+    "author": "muenchen.de/Michael Hofmann",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-d9b1c5e1869492797522c2c89c60ac1a",
@@ -189,7 +311,15 @@
    "url": "https://fcbayern.com/museum/en",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.2185945,
-   "lon": 11.6239701
+   "lon": 11.6239701,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://img.fcbayern.com/image/upload/f_auto/q_auto/t_cms-1x191-seo/v1789482141/cms/public/images/museum/bildergalerie/Museum%20Impressionen/260615-FCB-Museums-Update-06978.jpg",
+    "sourceUrl": "https://fcbayern.com/museum/en",
+    "source": "fcbayern.com",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-516d32430f4a63b92b9f50b121ddce9d",
@@ -202,7 +332,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/karlsplatz-stachus",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.139179327062,
-   "lon": 11.566209644079
+   "lon": 11.566209644079,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Karlstor_2014-08-02.JPG/250px-Karlstor_2014-08-02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Karlstor_2014-08-02.JPG",
+    "source": "Wikimedia Commons",
+    "author": "M(e)ister Eiskalt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Karlstor (München)"
+   }
   },
   {
    "id": "poi-cf780bc11313783e2d1ecb13c60ee18c",
@@ -215,7 +355,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/koenigsplatz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.145862736395,
-   "lon": 11.56455343055
+   "lon": 11.56455343055,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Koenigsplatz.jpg/250px-Koenigsplatz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Koenigsplatz.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Tk",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "matchedPlace": "Königsplatz (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-f97e65da4b4fa5e8e8a61c7ae25aacfb",
@@ -228,7 +378,17 @@
    "url": "http://www.schloesser.bayern.de/deutsch/garten/objekte/mu_engl.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.149716813589,
-   "lon": 11.590252775116
+   "lon": 11.590252775116,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Aerial_image_of_Englischer_Garten_in_Munich_%28view_from_the_southwest%29.jpg/250px-Aerial_image_of_Englischer_Garten_in_Munich_%28view_from_the_southwest%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Englischer_Garten_in_Munich_(view_from_the_southwest).jpg",
+    "source": "Wikimedia Commons",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Englischer Garten (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-a1ba1d3d3647dbb3ee766882317809f0",
@@ -241,7 +401,8 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/auer-muehlbach",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1172591,
-   "lon": 11.5753551
+   "lon": 11.5753551,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-7e04d2f9a2ab065b5f7d642d53af1ac5",
@@ -254,7 +415,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/olympisches-dorf",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.182053,
-   "lon": 11.550635
+   "lon": 11.550635,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/2012-07-18_-_Landtagsprojekt_M%C3%BCnchen_-_7928.JPG/250px-2012-07-18_-_Landtagsprojekt_M%C3%BCnchen_-_7928.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2012-07-18_-_Landtagsprojekt_M%C3%BCnchen_-_7928.JPG",
+    "source": "Wikimedia Commons",
+    "author": "Sven Teschke, Büdingen",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "matchedPlace": "Olympisches Dorf (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-06c1cb4bc0c0087408f176b36fdfb713",
@@ -267,7 +438,15 @@
    "url": "https://www.muenchen.travel/pois/sport-freizeit/flosslaende",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.0897747,
-   "lon": 11.5421335
+   "lon": 11.5421335,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/facebook/public/2022-06/20201127-surfer-flosslaende-4-3.jpg?h=b78320da",
+    "sourceUrl": "https://www.muenchen.de/leben/flosslaende-maria-einsiedel",
+    "source": "www.muenchen.de",
+    "author": "Michael Hofmann",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-481e341953bf12c76f1a131489fda607",
@@ -280,7 +459,17 @@
    "url": "https://www.muenchen.travel/pois/sport-freizeit/luitpoldpark",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.171114,
-   "lon": 11.5699668
+   "lon": 11.5699668,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Aerial_image_of_Luitpoldpark_in_Munich_%28view_from_the_southwest%29.jpg/250px-Aerial_image_of_Luitpoldpark_in_Munich_%28view_from_the_southwest%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Luitpoldpark_in_Munich_(view_from_the_southwest).jpg",
+    "source": "Wikimedia Commons",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Luitpoldpark (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-338acd8828b74866ad8e816651b6b4bf",
@@ -293,7 +482,16 @@
    "url": "https://www.erzbistum-muenchen.de/Pfarrei/St-Peter-Muenchen",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.136490269858,
-   "lon": 11.57604822209
+   "lon": 11.57604822209,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/6/6/2/9/3739266-118-ger-DE/e54a5d7836cb-alter-peter-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-f698c592805ff997ae82ae4171465fd8",
@@ -306,7 +504,17 @@
    "url": "http://www.erzbistum-muenchen.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1351853,
-   "lon": 11.5695871
+   "lon": 11.5695871,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/St._Nepomuk_retusche.jpg/250px-St._Nepomuk_retusche.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Nepomuk_retusche.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Wikiolo, derivative work Lämpel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Asamkirche (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-3e58b8411102085e3874f035cfb6385d",
@@ -319,7 +527,17 @@
    "url": "https://www.staatsoper.de/index.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1395675,
-   "lon": 11.5795309
+   "lon": 11.5795309,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Bayerische_Staatsoper_-_M%C3%BCnchen_-_2013.jpg/250px-Bayerische_Staatsoper_-_M%C3%BCnchen_-_2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bayerische_Staatsoper_-_M%C3%BCnchen_-_2013.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Avda",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Bayerische Staatsoper"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-4e5f46f3126325f3fe2d3eaaf2c2269f",
@@ -332,7 +550,17 @@
    "url": "https://www.residenztheater.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.140902207648,
-   "lon": 11.580104160956
+   "lon": 11.580104160956,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Cuvilli%C3%A9s-Theater_in_M%C3%BCnchner_Residenz.jpg/250px-Cuvilli%C3%A9s-Theater_in_M%C3%BCnchner_Residenz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cuvilli%C3%A9s-Theater_in_M%C3%BCnchner_Residenz.jpg",
+    "source": "Wikimedia Commons",
+    "author": "AuHaidhausen",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "matchedPlace": "Cuvilliés-Theater"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-8a7db7ec4b773aafa8d587e1e6dcc6e6",
@@ -345,7 +573,18 @@
    "url": "https://www.literaturhaus-muenchen.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1420514,
-   "lon": 11.5749908
+   "lon": 11.5749908,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Literaturhaus_M%C3%BCnchen_Altstadt_Salvatorplatz_1.jpg/250px-Literaturhaus_M%C3%BCnchen_Altstadt_Salvatorplatz_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Literaturhaus_M%C3%BCnchen_Altstadt_Salvatorplatz_1.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Schlaier",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Literaturhaus München"
+   }
   },
   {
    "id": "poi-23a400a647ba9b8451771459ba90b2e8",
@@ -358,7 +597,17 @@
    "url": "http://www.museum-fuenf-kontinente.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1374324,
-   "lon": 11.5859917
+   "lon": 11.5859917,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/10-04-2023_Museum_f%C3%BCnf_Kontinente_12.jpg/250px-10-04-2023_Museum_f%C3%BCnf_Kontinente_12.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:10-04-2023_Museum_f%C3%BCnf_Kontinente_12.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Museum Fünf Kontinente"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-6446069f42e949a0099e2a05b4e27d8b",
@@ -371,7 +620,15 @@
    "url": "http://www.muca.eu/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13661,
-   "lon": 11.57
+   "lon": 11.57,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.muca.eu/wp-content/uploads/2025/04/fuehrung_vhils_small.jpg",
+    "sourceUrl": "https://www.muca.eu/",
+    "source": "www.muca.eu",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-0c7025fac093b908c9f35b3aef888deb",
@@ -384,7 +641,17 @@
    "url": "https://www.muenchner-kammerspiele.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1384791,
-   "lon": 11.5823792
+   "lon": 11.5823792,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/M%C3%BCnchner_Kammerspiele.jpg/250px-M%C3%BCnchner_Kammerspiele.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchner_Kammerspiele.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Christian Wolf (www.c-w-design.de)",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "matchedPlace": "Münchner Kammerspiele"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-1b7d13e1412816c85faf14a9da829045",
@@ -397,7 +664,17 @@
    "url": "http://www.deutsches-museum.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.130108545269,
-   "lon": 11.582966716919
+   "lon": 11.582966716919,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Deutsches_Museum_Portrait_4.jpg/250px-Deutsches_Museum_Portrait_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Deutsches_Museum_Portrait_4.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Deutsches Museum"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-0d8e80b95a01ed36434ab4064e3e5960",
@@ -410,7 +687,16 @@
    "url": "http://www.deutsches-museum.de/flugwerft",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.245271,
-   "lon": 11.55579
+   "lon": 11.55579,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Alte_werfthalle.JPG/250px-Alte_werfthalle.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alte_werfthalle.JPG",
+    "source": "Wikimedia Commons",
+    "author": "Phoibos666 at de.wikipedia",
+    "license": "Public domain",
+    "matchedPlace": "Flugwerft Schleißheim"
+   }
   },
   {
    "id": "poi-5ff3c352091bcaa2b9d03bbbb88561f5",
@@ -423,7 +709,18 @@
    "url": "http://www.deutsches-museum.de/verkehrszentrum",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13254,
-   "lon": 11.542953
+   "lon": 11.542953,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Verkehrszentrum%2C_Deutsches_Museum%2C_2023-03-17.jpg/250px-Verkehrszentrum%2C_Deutsches_Museum%2C_2023-03-17.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Verkehrszentrum,_Deutsches_Museum,_2023-03-17.jpg",
+    "source": "Wikimedia Commons",
+    "author": "2015 Michael 2015",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Verkehrszentrum (Deutsches Museum)"
+   }
   },
   {
    "id": "poi-afa5cbba7a96ae1db87f4fb935521652",
@@ -436,7 +733,18 @@
    "url": "https://www.pinakothek.de/besuch/pinakothek-der-moderne",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.147575758969,
-   "lon": 11.571698916147
+   "lon": 11.571698916147,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/GraphyArchy_-_Wikipedia_00058.jpg/250px-GraphyArchy_-_Wikipedia_00058.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:GraphyArchy_-_Wikipedia_00058.jpg",
+    "source": "Wikimedia Commons",
+    "author": "GraphyArchy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Die Neue Sammlung"
+   }
   },
   {
    "id": "poi-11afe2919661068626c05e245aec8780",
@@ -449,7 +757,17 @@
    "url": "http://www.hausderkunst.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1441243,
-   "lon": 11.5859481
+   "lon": 11.5859481,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Haus_der_Kunst_%28M%C3%BCnchen%29.jpg/250px-Haus_der_Kunst_%28M%C3%BCnchen%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Haus_der_Kunst_(M%C3%BCnchen).jpg",
+    "source": "Wikimedia Commons",
+    "author": "M(e)ister Eiskalt panorama: Pölkkyposkisolisti derivative works: Hic et nunc, H-stt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Haus der Kunst"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-7c9abf14cc6305000bf9ac4346c3011a",
@@ -462,7 +780,15 @@
    "url": "http://www.jagd-fischerei-museum.de/start/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.138347,
-   "lon": 11.5715627
+   "lon": 11.5715627,
+   "photoCheckedAt": "2026-11-28T15:40:41.270Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2026-02/jagd-undfischereimuseum_04.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/museen/jagd-und-fischereimuseum",
+    "source": "www.muenchen.de",
+    "author": "Jagd- und Fischereimuseum",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-5e213a8540737630f873261f193b0d70",
@@ -475,7 +801,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/bavaria",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13068814082,
-   "lon": 11.545928721704
+   "lon": 11.545928721704,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Bavaria_2.jpg/250px-Bavaria_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bavaria_2.jpg",
+    "source": "Wikimedia Commons",
+    "author": "No machine-readable author provided. Hvezd assumed (based on copyright claims).",
+    "license": "Public domain",
+    "matchedPlace": "Bavaria (Statue)"
+   }
   },
   {
    "id": "poi-79677290848653bfe07c7a7ef43f2ab1",
@@ -488,7 +823,17 @@
    "url": "http://www.kz-gedenkstaette-dachau.de/index-e.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.2692769,
-   "lon": 11.4690314
+   "lon": 11.4690314,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Dachau_Gedenkst%C3%A4tte_Aerial.jpg/250px-Dachau_Gedenkst%C3%A4tte_Aerial.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dachau_Gedenkst%C3%A4tte_Aerial.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "matchedPlace": "KZ-Gedenkstätte Dachau"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-b64462c0119c61a51bfd9892294ac332",
@@ -501,7 +846,17 @@
    "url": "http://www.olympiapark.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.175441095532,
-   "lon": 11.551833689441
+   "lon": 11.551833689441,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/M%C3%BCnchen_-_Olympische_Bauten.jpg/250px-M%C3%BCnchen_-_Olympische_Bauten.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_-_Olympische_Bauten.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Wladyslaw Sojka",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en",
+    "matchedPlace": "Olympiapark (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-40298691c3a69c7def1765d8fecaf2fd",
@@ -514,7 +869,15 @@
    "url": "http://www.circus-krone.com",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1443473,
-   "lon": 11.5507278
+   "lon": 11.5507278,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.circus-krone.com/wp-content/uploads/2026/11/KRONE_Muenchen_Website_1800x1000_Kronebau_sRGB.jpg",
+    "sourceUrl": "https://www.circus-krone.com/",
+    "source": "www.circus-krone.com",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-d4b5306c9c5d0e1d739d17f3ac55c05f",
@@ -527,7 +890,15 @@
    "url": "http://www.schloss-nymphenburg.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.157866709723,
-   "lon": 11.49288587135
+   "lon": 11.49288587135,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.schloss-nymphenburg.de/deutsch/kinder/bilder/kinderfuehrung_Foto-Sandra-Bielmeier_575.jpg",
+    "sourceUrl": "https://www.schloss-nymphenburg.de/",
+    "source": "www.schloss-nymphenburg.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-d4021a21a074b5587ad23c2749f4cb90",
@@ -540,7 +911,16 @@
    "url": "http://www.muema-theater.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1320359,
-   "lon": 11.5701528
+   "lon": 11.5701528,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/0/0/5/3/3743500-36-ger-DE/1feb15bc955d-marionettentheater-00010-foto-regina-gschwandtner.jpeg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-abdb63379be2b70780be478d7e771455",
@@ -553,7 +933,16 @@
    "url": "https://www.juedisches-museum-muenchen.de/home.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1342979,
-   "lon": 11.5721658
+   "lon": 11.5721658,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/6/0/6/8/3738606-101-ger-DE/61c6b99206c9-juedisches-musuem-00040-foto-regina-gschwandtner.jpeg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-55af048b4263ab38c4afc849cb990964",
@@ -566,7 +955,16 @@
    "url": "https://www.muenchen.travel/pois/kunst-kultur/the-walking-man",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.156441974166,
-   "lon": 11.584360525131
+   "lon": 11.584360525131,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/6/7/1/0/3740176-41-ger-DE/631fc45b6c7a-the-walking-man-3195-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-6dec55142660245f7088f49197882ebd",
@@ -579,7 +977,16 @@
    "url": "https://www.muenchen.de/rathaus/Stadtverwaltung/Kommunalreferat/markthallen/viktualienmarkt.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.135119152872,
-   "lon": 11.576255830689
+   "lon": 11.576255830689,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/2/4/4/0/3740442-243-ger-DE/13494d5b0a19-viktualienmarkt-3304-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-b8bb999e813eb9d771d0b299bf11a5cb",
@@ -592,7 +999,16 @@
    "url": "http://www.biergarten-viktualienmarkt.com",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.135124496076,
-   "lon": 11.576419855156
+   "lon": 11.576419855156,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/4/5/9/5/3735954-101-ger-DE/024ba131129e-biergarten-am-viktualienmarkt-3299-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-bfe26458d61711ed4a1ee960754f721e",
@@ -605,7 +1021,15 @@
    "url": "http://www.botmuc.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1626592,
-   "lon": 11.5004297
+   "lon": 11.5004297,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://botmuc.snsb.de/wp-content/uploads/sites/11/2026/07/TRR_Symbiotische-Liebe_Isabella-Gantner-600x400.jpg",
+    "sourceUrl": "https://botmuc.snsb.de/",
+    "source": "botmuc.snsb.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-2d39c04055438acf4b21282b530d86ea",
@@ -618,7 +1042,16 @@
    "url": "https://www.staatsoper.de/index.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.139624776365,
-   "lon": 11.579772298811
+   "lon": 11.579772298811,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/8/5/4/2/3742458-82-ger-DE/da6ebbfbb00c-nationaltheater-oper-muenchen-2265-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-af6ff2901ad03035a995fb6a3ac0a7d2",
@@ -631,7 +1064,8 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/hochschule-fernsehen-film",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1466619,
-   "lon": 11.5695916
+   "lon": 11.5695916,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-e3d7df30b3338a93bacabd55e274c4f6",
@@ -644,7 +1078,17 @@
    "url": "http://www.smaek.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1467407,
-   "lon": 11.5690448
+   "lon": 11.5690448,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/MUC_StaatlichesMuseum%C3%84gyptischerKunstA.jpg/250px-MUC_StaatlichesMuseum%C3%84gyptischerKunstA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MUC_StaatlichesMuseum%C3%84gyptischerKunstA.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Bbb",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Staatliches Museum Ägyptischer Kunst"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-28d95d528c502f4613c419b62443a3e5",
@@ -657,7 +1101,17 @@
    "url": "http://www.blutenburg.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.16323263751,
-   "lon": 11.457133593918
+   "lon": 11.457133593918,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Au%C3%9Fenansicht_Blutenburg%2C_2026-08-31.jpg/250px-Au%C3%9Fenansicht_Blutenburg%2C_2026-08-31.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Au%C3%9Fenansicht_Blutenburg,_2026-08-31.jpg",
+    "source": "Wikimedia Commons",
+    "author": "2015 Michael 2015",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Schloss Blutenburg"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-79a6a0200476a0e0e07fbc2bab6d1ab9",
@@ -670,7 +1124,8 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/bordeauxplatz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1302995,
-   "lon": 11.6011946
+   "lon": 11.6011946,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-88a529740df4a1d5fafdb2e0fa476d30",
@@ -683,7 +1138,17 @@
    "url": "http://www.schloesser.bayern.de/deutsch/schloss/objekte/mu_feldh.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1417443,
-   "lon": 11.5773413
+   "lon": 11.5773413,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Feldherrnhalle_M%C3%BCnchen.jpg/250px-Feldherrnhalle_M%C3%BCnchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Feldherrnhalle_M%C3%BCnchen.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Thomas Wolf, www.foto-tw.de",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "matchedPlace": "Feldherrnhalle"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-789e6937c9b477f2f541ea6c3f37e415",
@@ -696,7 +1161,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/akademie-der-bildenden-kuenste",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1531313,
-   "lon": 11.5791506
+   "lon": 11.5791506,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/0/8/6/3/3743680-30-ger-DE/fb0353785d17-akademie-der-bildenden-kuenste-3187-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-5428d7a5b6dfc5e1cdfa2660780e633f",
@@ -709,7 +1183,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/alter-botanischer-garten",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.142030995902,
-   "lon": 11.564408323279
+   "lon": 11.564408323279,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Aerial_image_of_Alter_Botanischer_Garten_Munich.jpg/250px-Aerial_image_of_Alter_Botanischer_Garten_Munich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Alter_Botanischer_Garten_Munich.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Alter Botanischer Garten (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-f46bb3d6e3708ef9a983ac20cdad9cb5",
@@ -722,7 +1206,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/alter-hof",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.137975,
-   "lon": 11.578148
+   "lon": 11.578148,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/1/1/6/6/4026611-80-ger-DE/1f77f8ec32c2-alter-hof-3277-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-86c25b1659b82145e748f479d72f65ab",
@@ -735,7 +1228,16 @@
    "url": "https://www.muenchen.de/rathaus/Stadtinfos/Rundgang-durch-das-Neue-Rathaus/Altes-Rathaus",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.136778,
-   "lon": 11.5769876
+   "lon": 11.5769876,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/4/7/7/5/3735774-102-ger-DE/d0875643c6f4-altes-rathaus-3311-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-2f581d81b589c01bb14663c691c6ad89",
@@ -748,7 +1250,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/bayerische-staatskanzlei",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1422908,
-   "lon": 11.5828946
+   "lon": 11.5828946,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/0/0/4/4/3744400-25-ger-DE/a9fca2759118-bayerische-staatskanzlei-3231-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-248d292a927cfc4b7bf7e165d8fd8f96",
@@ -761,7 +1272,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/borstei",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.170654,
-   "lon": 11.537753
+   "lon": 11.537753,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/BORSTEI_Brunnen_Das_Urteil_des_Paris.jpg/250px-BORSTEI_Brunnen_Das_Urteil_des_Paris.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BORSTEI_Brunnen_Das_Urteil_des_Paris.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Güwy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Borstei"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-08ddf2ec7ddd83308bf541b20695aa4d",
@@ -774,7 +1295,15 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/friedensengel",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.141802411611,
-   "lon": 11.596986422168
+   "lon": 11.596986422168,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/facebook/public/2022-06/201205_friedensengel-luftaufnahme-panorama_rainer-viertlboeck.jpg?h=8a62ff18",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/aussichtspunkte/friedensengel",
+    "source": "www.muenchen.de",
+    "author": "Rainer Viertlböck",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-5c9ba202aafaae7fadb2c6b965c3a2d6",
@@ -787,7 +1316,16 @@
    "url": "http://www.schloesser.bayern.de/deutsch/garten/objekte/mu_hofg.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.142701937261,
-   "lon": 11.579905707687
+   "lon": 11.579905707687,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/4/3/8/1/3741834-77-ger-DE/a4c193dc176d-hofgarten-3223-foto-regina-gschwandtner.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Regina Gschwandtner",
+    "license": "https://creativecommons.org/licenses/by/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-01b5a9179693d8b5397bb942135df901",
@@ -800,7 +1338,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/isartor",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.135105,
-   "lon": 11.58204
+   "lon": 11.58204,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Isartor_M%C3%BCnchen%2C_ohne_Autos.jpg/250px-Isartor_M%C3%BCnchen%2C_ohne_Autos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Isartor_M%C3%BCnchen,_ohne_Autos.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Isartor"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-9dd95a9471d11b9dec0e016a93b90cf7",
@@ -813,7 +1361,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/karolinenplatz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.144187,
-   "lon": 11.5698462
+   "lon": 11.5698462,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Aerial_image_of_Karolinenplatz_in_Munich_%28view_from_the_south%29.jpg/250px-Aerial_image_of_Karolinenplatz_in_Munich_%28view_from_the_south%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Karolinenplatz_in_Munich_(view_from_the_south).jpg",
+    "source": "Wikimedia Commons",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Karolinenplatz"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-75b529dc0875d012180305396bb808b2",
@@ -826,7 +1384,15 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/ludwigskirche",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.14885,
-   "lon": 11.58125
+   "lon": 11.58125,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/01-ludwigskirche.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/kirchen-und-kloester/ludwigskirche",
+    "source": "www.muenchen.de",
+    "author": "Katy Spichal",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-10585649b3a3a94adac94be0d8778314",
@@ -839,7 +1405,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/max-joseph-platz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.139936592596,
-   "lon": 11.577909431075
+   "lon": 11.577909431075,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/0/1/6/7/3737610-72-ger-DE/9292878853cb-max-joseph-platz-residenz-nationaltheater-2258-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-14fdc70c95c82dc81f68d92d64125847",
@@ -852,7 +1427,15 @@
    "url": "https://www.muenchner-stadtbibliothek.de/monacensia-2016/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1436397,
-   "lon": 11.5989501
+   "lon": 11.5989501,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.muenchner-stadtbibliothek.de/fileadmin/_processed_/e/5/csm_DA_MT23_Header_VA_Datenbank_aaad14a3b8.png",
+    "sourceUrl": "https://www.muenchner-stadtbibliothek.de/monacensia-im-hildebrandhaus",
+    "source": "www.muenchner-stadtbibliothek.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-26985a3606d275f308a3ad6564179b90",
@@ -865,7 +1448,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/odeonsplatz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.142872302281,
-   "lon": 11.577338550332
+   "lon": 11.577338550332,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Odeonsplatz_von_der_Feldherrnhalle.jpg/250px-Odeonsplatz_von_der_Feldherrnhalle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Odeonsplatz_von_der_Feldherrnhalle.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Wolfgang Rieger",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Odeonsplatz"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-70f0559a66390a6e51c84ab2d701b17e",
@@ -878,7 +1471,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/ludwigstrasse",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1482884,
-   "lon": 11.5802336
+   "lon": 11.5802336,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/8/8/7/3/3743788-31-ger-DE/f48aa60262c2-ludwigstrasse-tambosi-annast-haus-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-f4d1b1c8252e0bcbc8f2d1d3a2ccd0cb",
@@ -891,7 +1493,15 @@
    "url": "https://www.sanktlukas.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.135259637063,
-   "lon": 11.587327317791
+   "lon": 11.587327317791,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://sanktlukas.de/wp-content/uploads/Background_Skyline_Munich-1024x369.png",
+    "sourceUrl": "https://sanktlukas.de/",
+    "source": "sanktlukas.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-2c6ae80ef5ed3785851e8811bd5d5336",
@@ -904,7 +1514,17 @@
    "url": "http://www.antike-am-koenigsplatz.mwn.de/de/glyptothek-muenchen.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.146271458962,
-   "lon": 11.565631457672
+   "lon": 11.565631457672,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Glyptothek_M%C3%BCnchen%2C_April_2023.jpg/250px-Glyptothek_M%C3%BCnchen%2C_April_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Glyptothek_M%C3%BCnchen,_April_2023.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Glyptothek (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-9747d42b018381ab0b5c6ba23bdb9b3a",
@@ -917,7 +1537,16 @@
    "url": "http://www.kunsthalle-muc.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.139960934427,
-   "lon": 11.575906192625
+   "lon": 11.575906192625,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/2/5/9/8/3738952-62-ger-DE/7ea7b220bb2e-kunsthalle-2320-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "München Tourismus",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-39286ee2ec3c45938c7336738f5313f9",
@@ -930,7 +1559,17 @@
    "url": "https://www.pinakothek.de/besuch/neue-pinakothek",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.149790112411,
-   "lon": 11.571511191541
+   "lon": 11.571511191541,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Neue_Pinakothek%2C_entrance.jpg/250px-Neue_Pinakothek%2C_entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Neue_Pinakothek,_entrance.jpg",
+    "source": "Wikimedia Commons",
+    "author": "High Contrast",
+    "license": "CC BY 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+    "matchedPlace": "Neue Pinakothek"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-d3b7ebe6c5b0a82bd00606f9451b4526",
@@ -943,7 +1582,17 @@
    "url": "https://www.pinakothek.de/besuch/sammlung-schack",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.14236,
-   "lon": 11.59324
+   "lon": 11.59324,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Prinzregentenstra%C3%9Fe_9_bjs200126-01.jpg/250px-Prinzregentenstra%C3%9Fe_9_bjs200126-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Prinzregentenstra%C3%9Fe_9_bjs200126-01.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Bjs",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "matchedPlace": "Sammlung Schack"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-7e52ee03b5e56dada5fa2841a18262fe",
@@ -956,7 +1605,17 @@
    "url": "http://www.bayerisches-nationalmuseum.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.143128,
-   "lon": 11.590639
+   "lon": 11.590639,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Bayerisches_Nationalmuseum_au%C3%9Fen.jpg/250px-Bayerisches_Nationalmuseum_au%C3%9Fen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bayerisches_Nationalmuseum_au%C3%9Fen.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Bayerisches Nationalmuseum"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-79592cc9e66c3d471d688b6cefc713b4",
@@ -969,7 +1628,17 @@
    "url": "http://www.schloesser-schleissheim.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.2488426016,
-   "lon": 11.561045101852
+   "lon": 11.561045101852,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Aerial_image_of_the_Schleissheim_Palace.jpg/250px-Aerial_image_of_the_Schleissheim_Palace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Schleissheim_Palace.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Carsten Steger",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Schlossanlage Schleißheim"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-109c5daf04e397247cf1d97f9ddd3a0b",
@@ -982,7 +1651,15 @@
    "url": "http://www.hofbraeuhaus.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1376098,
-   "lon": 11.5799253
+   "lon": 11.5799253,
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z",
+   "photo": {
+    "url": "https://www.hofbraeuhaus.de/wp-content/uploads/2023/08/hofbraeuhaus-bei-nacht.webp",
+    "sourceUrl": "http://www.hofbraeuhaus.de/",
+    "source": "www.hofbraeuhaus.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-47ad843d354aa59656530a08b2a9abbc",
@@ -995,7 +1672,16 @@
    "url": "https://www.pinakothek.de/besuch/alte-pinakothek",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1485,
-   "lon": 11.56953
+   "lon": 11.56953,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/M%C3%BCnchen_Alte_Pinakothek_um_1900.jpg/250px-M%C3%BCnchen_Alte_Pinakothek_um_1900.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_Alte_Pinakothek_um_1900.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Detroit Publishing Co.",
+    "license": "Public domain",
+    "matchedPlace": "Alte Pinakothek"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-6e8b8cebb0a1e6e9a4bbc836bca8c171",
@@ -1008,7 +1694,17 @@
    "url": "https://www.pinakothek.de/besuch/pinakothek-der-moderne",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.147346688613,
-   "lon": 11.571516525934
+   "lon": 11.571516525934,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/PinamodernBRI3860.jpg/250px-PinamodernBRI3860.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:PinamodernBRI3860.jpg",
+    "source": "Wikimedia Commons",
+    "author": "B. Erdödy",
+    "license": "CC BY-SA 2.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+    "matchedPlace": "Pinakothek der Moderne"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-93ac696c149636a285024b53da8f7ee7",
@@ -1021,7 +1717,17 @@
    "url": "https://www.bmw-welt.com/de.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.176669456312,
-   "lon": 11.556791830688
+   "lon": 11.556791830688,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Mus%C3%A9e_BMW_004.jpg/250px-Mus%C3%A9e_BMW_004.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_BMW_004.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Arnaud 25",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "BMW Museum"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-af476e19b3b25ee6cded146170b5e09e",
@@ -1034,7 +1740,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/hochschule-musik-theater",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.14601,
-   "lon": 11.56731
+   "lon": 11.56731,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Hochschule_f%C3%BCr_Musik_und_Theater_M%C3%BCnchen-7617.jpg/250px-Hochschule_f%C3%BCr_Musik_und_Theater_M%C3%BCnchen-7617.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hochschule_f%C3%BCr_Musik_und_Theater_M%C3%BCnchen-7617.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Hochschule für Musik und Theater München"
+   }
   },
   {
    "id": "poi-f186f7fc65bc0e34ffbb92a7bd76f316",
@@ -1047,7 +1763,15 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/monopteros",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1498855,
-   "lon": 11.5909179
+   "lon": 11.5909179,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/210108_monopteros-herbst_Mde-MichaelHofmann.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/parks-und-gaerten/monopteros",
+    "source": "www.muenchen.de",
+    "author": "Mde / Michael Hofmann",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "poi-78264f80417497c52093fce07c8bff54",
@@ -1060,7 +1784,15 @@
    "url": "https://www.dachau.de/tourismus.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.259248,
-   "lon": 11.435442
+   "lon": 11.435442,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.tourismus.dachau.de/wp-content/uploads/2025/05/Image-1.jpg",
+    "sourceUrl": "https://www.tourismus.dachau.de/",
+    "source": "www.tourismus.dachau.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-08b06de7aa508057229a11be64c120eb",
@@ -1073,7 +1805,17 @@
    "url": "https://www.residenztheater.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.14006367353,
-   "lon": 11.579148611639
+   "lon": 11.579148611639,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/2019-01-26_Residenztheater_M%C3%BCnchen.jpg/250px-2019-01-26_Residenztheater_M%C3%BCnchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019-01-26_Residenztheater_M%C3%BCnchen.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Residenztheater (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-b791aeeda406c9e7c2b497968f46e7f6",
@@ -1086,7 +1828,17 @@
    "url": "http://www.museum-brandhorst.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.148192324965,
-   "lon": 11.574073840475
+   "lon": 11.574073840475,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Museum_Brandhorst_M%C3%BCnchen%2C_s%C3%BCdwestliche_Seite-7625.jpg/250px-Museum_Brandhorst_M%C3%BCnchen%2C_s%C3%BCdwestliche_Seite-7625.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museum_Brandhorst_M%C3%BCnchen,_s%C3%BCdwestliche_Seite-7625.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Museum Brandhorst"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-dd6b36f8e15c8a6598cc61d083afed41",
@@ -1099,7 +1851,17 @@
    "url": "https://www.ns-dokuzentrum-muenchen.de/home/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.145369,
-   "lon": 11.567714
+   "lon": 11.567714,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/NS-Dokumentationszentrum_M%C3%BCnchen-7616.jpg/250px-NS-Dokumentationszentrum_M%C3%BCnchen-7616.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:NS-Dokumentationszentrum_M%C3%BCnchen-7616.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "NS-Dokumentationszentrum München"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-32ae86b1aca81b85caaa76dc5219f20b",
@@ -1112,7 +1874,15 @@
    "url": "https://www.schloesser.bayern.de/deutsch/schloss/objekte/ny_marst.htm",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1566317,
-   "lon": 11.5049064
+   "lon": 11.5049064,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.schloesser.bayern.de/bilder/schloss/objektseiten_790/ny_marstall-schlitten790.jpg",
+    "sourceUrl": "https://www.schloesser.bayern.de/deutsch/schloss/objekte/ny_marst.htm",
+    "source": "www.schloesser.bayern.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "poi-50235e4fc6890e277ef806324ffbe3de",
@@ -1125,7 +1895,17 @@
    "url": "https://www.schauburg.net/de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1575048,
-   "lon": 11.5751803
+   "lon": 11.5751803,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Schauburg_Muenchen-1.jpg/250px-Schauburg_Muenchen-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schauburg_Muenchen-1.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Rufus46",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Schauburg (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-2908553c199f01e21b5064b147d26d7e",
@@ -1138,7 +1918,17 @@
    "url": "http://www.antike-am-koenigsplatz.mwn.de/de/staatliche-antiken-sammlungen-muenchen.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.145401,
-   "lon": 11.565342
+   "lon": 11.565342,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Staatliche_Antikensammlungen_M%C3%BCnchen.jpg/250px-Staatliche_Antikensammlungen_M%C3%BCnchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Staatliche_Antikensammlungen_M%C3%BCnchen.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Staatliche Antikensammlungen"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-f79fa5e398e92e0aae098b57851f2407",
@@ -1151,7 +1941,17 @@
    "url": "http://www.bmw-welt.com",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1771362,
-   "lon": 11.5562563
+   "lon": 11.5562563,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/BMW_Welt_Night.jpg/250px-BMW_Welt_Night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_Welt_Night.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Richard Bartz",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "matchedPlace": "BMW Welt"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-5a1959a636a4bcb2f575a8705b61f5dc",
@@ -1164,7 +1964,16 @@
    "url": "http://www.lenbachhaus.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.147205683033,
-   "lon": 11.563609737434
+   "lon": 11.563609737434,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/2/6/0/9/3739062-110-ger-DE/bb9f748a84e2-lenbachhaus-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-a375e3f91ec38f5f2ae8d016d811438d",
@@ -1177,7 +1986,17 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/sendlinger-tor",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.133461,
-   "lon": 11.566864
+   "lon": 11.566864,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Sendlinger_Tor_2016.JPG/250px-Sendlinger_Tor_2016.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sendlinger_Tor_2016.JPG",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Sendlinger Tor"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-860ca8a1d943b1ec65bbb2b180a4eb63",
@@ -1190,7 +2009,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/siegestor",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1523619,
-   "lon": 11.5822734
+   "lon": 11.5822734,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/8/0/2/4/3744208-24-ger-DE/c3027492efba-siegestor-foto-fabian-luwig-3000-dsc08955.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Fabian Luwig",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-7334d6133df1486e2c2d7f96512a04a2",
@@ -1203,7 +2031,17 @@
    "url": "https://www.st-joseph-muenchen.de/home.html",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.155581,
-   "lon": 11.56724
+   "lon": 11.56724,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/St._Joseph_Muenchen-1.jpg/250px-St._Joseph_Muenchen-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:St._Joseph_Muenchen-1.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Rufus46",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "matchedPlace": "St. Joseph (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-7b89e9d4755236fc855db55132c57620",
@@ -1216,7 +2054,17 @@
    "url": "http://www.st-michael-muenchen.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1388989,
-   "lon": 11.5704987
+   "lon": 11.5704987,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/M%C3%BCnchen_Neuhauser_Stra%C3%9Fe_6_Jesuitenkirche_St._Michael_BW_2017-03-13_17-12-30.jpg/250px-M%C3%BCnchen_Neuhauser_Stra%C3%9Fe_6_Jesuitenkirche_St._Michael_BW_2017-03-13_17-12-30.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_Neuhauser_Stra%C3%9Fe_6_Jesuitenkirche_St._Michael_BW_2017-03-13_17-12-30.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Berthold Werner",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "St. Michael (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-7836b480d6c514180f5b608b57ac3862",
@@ -1229,7 +2077,17 @@
    "url": "http://www.valentin-musaeum.de",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1349574,
-   "lon": 11.5817004
+   "lon": 11.5817004,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/2021_Juli-StammtischTour_Valentin-Mus%C3%A4um_03.jpg/250px-2021_Juli-StammtischTour_Valentin-Mus%C3%A4um_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Juli-StammtischTour_Valentin-Mus%C3%A4um_03.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Valentin-Karlstadt-Musäum"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-a6800fca59fd112f1666794d5a5a746c",
@@ -1242,7 +2100,16 @@
    "url": "https://www.muenchen.travel/pois/stadt-viertel/wiener-platz",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13429644091,
-   "lon": 11.59595400095
+   "lon": 11.59595400095,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/8/4/4/4/3744448-35-ger-DE/5d1b34ad9624-wiener-platz-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-5763c33ea46f6da8d2a7575d75196a4f",
@@ -1255,7 +2122,17 @@
    "url": "https://www.theaterakademie.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.138933814855,
-   "lon": 11.605662245369
+   "lon": 11.605662245369,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Muenchen_Prinzregententheater-1.JPG/250px-Muenchen_Prinzregententheater-1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muenchen_Prinzregententheater-1.JPG",
+    "source": "Wikimedia Commons",
+    "author": "Bbb",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Prinzregententheater"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-d1675e2ce461ef4a996763fd0aac7595",
@@ -1268,7 +2145,17 @@
    "url": "https://www.sammlung-goetz.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.16619,
-   "lon": 11.62307
+   "lon": 11.62307,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Goetz_Collection_Munich_3.jpg/250px-Goetz_Collection_Munich_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goetz_Collection_Munich_3.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Till Niermann",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Sammlung Goetz"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-9a6a2946e3287896289efee8984d0ad5",
@@ -1281,7 +2168,17 @@
    "url": "http://www.theatinerkirche.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.142118031195,
-   "lon": 11.576650101852
+   "lon": 11.576650101852,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Exterior_of_Theatinerkirche%2C_Munich.jpg/250px-Exterior_of_Theatinerkirche%2C_Munich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Exterior_of_Theatinerkirche,_Munich.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Wilfredor",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "matchedPlace": "Theatinerkirche (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-87fcf357e7bff0191fc69c851a3c3305",
@@ -1294,7 +2191,17 @@
    "url": "http://www.bier-und-oktoberfestmuseum.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.13529,
-   "lon": 11.58022
+   "lon": 11.58022,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Muesterneckerstr215042017c90b.jpg/250px-Muesterneckerstr215042017c90b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muesterneckerstr215042017c90b.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Fentriss",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Bier- und Oktoberfestmuseum"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "poi-d87ac279a501b077252bd15b98a50f1d",
@@ -1307,7 +2214,16 @@
    "url": "https://www.alpenverein.de/Kultur/Museum/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1352065,
-   "lon": 11.5889999
+   "lon": 11.5889999,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/6/5/9/3/3743956-38-ger-DE/f306d2ff9366-alpines-museum-isar-1-foto-peter-kiser.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "poi-ebc627a57f00bccbfa6cdbae8be5ebdb",
@@ -1320,7 +2236,16 @@
    "url": "http://www.schloss-nymphenburg.de/",
    "sourceLabel": "einfach-muenchen.de · City of Munich open data",
    "lat": 48.1582675,
-   "lon": 11.5033143
+   "lon": 11.5033143,
+   "photo": {
+    "url": "https://www.muenchen.travel/var/ger_muc/storage/images/4/1/8/7/3737814-347-ger-DE/0f95302c994e-schloss-nymphenburg-foto-peter-kiser-quer.jpg",
+    "sourceUrl": "https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen",
+    "source": "München Tourismus",
+    "author": "Peter Kiser",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.de"
+   },
+   "photoCheckedAt": "2026-11-28T15:06:40.294Z"
   },
   {
    "id": "market-maerkte.656",
@@ -1340,7 +2265,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.1325618,
-   "lon": 11.69124656
+   "lon": 11.69124656,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.1944",
@@ -1360,7 +2287,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11442044,
-   "lon": 11.47894327
+   "lon": 11.47894327,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.2725",
@@ -1380,7 +2309,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11352401,
-   "lon": 11.54938085
+   "lon": 11.54938085,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.2887",
@@ -1400,7 +2331,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12023259,
-   "lon": 11.53904617
+   "lon": 11.53904617,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.3177",
@@ -1420,7 +2353,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.09786712,
-   "lon": 11.58170145
+   "lon": 11.58170145,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.4522",
@@ -1440,7 +2375,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.10044067,
-   "lon": 11.63085743
+   "lon": 11.63085743,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.5680",
@@ -1460,7 +2397,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11046278,
-   "lon": 11.59509843
+   "lon": 11.59509843,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.6899",
@@ -1480,7 +2419,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.2134151,
-   "lon": 11.53944605
+   "lon": 11.53944605,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.7432",
@@ -1500,7 +2441,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11232655,
-   "lon": 11.67587259
+   "lon": 11.67587259,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.7579",
@@ -1520,7 +2463,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12927699,
-   "lon": 11.63155029
+   "lon": 11.63155029,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.7632",
@@ -1540,7 +2485,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.16400563,
-   "lon": 11.55674566
+   "lon": 11.55674566,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.9797",
@@ -1560,7 +2507,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.09523601,
-   "lon": 11.49612874
+   "lon": 11.49612874,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.9992",
@@ -1580,7 +2529,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12675564,
-   "lon": 11.47572606
+   "lon": 11.47572606,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.10041",
@@ -1600,7 +2551,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11146859,
-   "lon": 11.52453194
+   "lon": 11.52453194,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.10634",
@@ -1620,7 +2573,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.10052564,
-   "lon": 11.54695292
+   "lon": 11.54695292,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.11676",
@@ -1640,7 +2595,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15271537,
-   "lon": 11.53336095
+   "lon": 11.53336095,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.11678",
@@ -1660,7 +2617,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15186829,
-   "lon": 11.55315574
+   "lon": 11.55315574,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.12502",
@@ -1680,7 +2639,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.21347316,
-   "lon": 11.55707969
+   "lon": 11.55707969,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.12756",
@@ -1700,7 +2661,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15247826,
-   "lon": 11.61888761
+   "lon": 11.61888761,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.14413",
@@ -1720,7 +2683,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.17921715,
-   "lon": 11.50634995
+   "lon": 11.50634995,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.14736",
@@ -1740,7 +2705,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.17225288,
-   "lon": 11.63498055
+   "lon": 11.63498055,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.15011",
@@ -1760,7 +2727,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15562464,
-   "lon": 11.56692737
+   "lon": 11.56692737,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.15945",
@@ -1780,7 +2749,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15616853,
-   "lon": 11.4264153
+   "lon": 11.4264153,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.16131",
@@ -1800,7 +2771,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.16281151,
-   "lon": 11.44887282
+   "lon": 11.44887282,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.17192",
@@ -1820,7 +2793,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.19739735,
-   "lon": 11.53561941
+   "lon": 11.53561941,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.17554",
@@ -1840,7 +2815,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11875006,
-   "lon": 11.4906339
+   "lon": 11.4906339,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.18062",
@@ -1853,7 +2830,16 @@
    "url": "https://maerkte-muenchen.de/",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.14723765,
-   "lon": 11.461905
+   "lon": 11.461905,
+   "photoCheckedAt": "2026-11-28T15:40:40.529Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/2021_pasingerviktualienmarkt_sommer-2857.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/pasinger-viktualienmarkt",
+    "source": "www.muenchen.de",
+    "author": "Anette Göttlicher",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "market-maerkte.18064",
@@ -1866,7 +2852,18 @@
    "url": "https://maerkte-muenchen.de/",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.13456682,
-   "lon": 11.59615417
+   "lon": 11.59615417,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/20110320-M%C3%BCnchen_069.JPG/250px-20110320-M%C3%BCnchen_069.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:20110320-M%C3%BCnchen_069.JPG",
+    "source": "Wikimedia Commons",
+    "author": "Luidger",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "matchedPlace": "Wiener Markt"
+   }
   },
   {
    "id": "market-maerkte.18071",
@@ -1879,7 +2876,17 @@
    "url": "https://maerkte-muenchen.de/",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.13508742,
-   "lon": 11.57638051
+   "lon": 11.57638051,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Viktualienmarkt_2016.jpg/250px-Viktualienmarkt_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Viktualienmarkt_2016.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Wikiolo",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Viktualienmarkt"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "market-maerkte.18072",
@@ -1892,7 +2899,16 @@
    "url": "https://maerkte-muenchen.de/",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.15689804,
-   "lon": 11.57434602
+   "lon": 11.57434602,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2024-09/53992341414_44a8fd3df9_o.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/sehenswuerdigkeiten/top-sehenswuerdigkeiten/elisabethmarkt",
+    "source": "www.muenchen.de",
+    "author": "Michael Hofmann",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "market-maerkte.18837",
@@ -1912,7 +2928,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.20144952,
-   "lon": 11.60653688
+   "lon": 11.60653688,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.19083",
@@ -1925,7 +2943,17 @@
    "url": "https://www.viktualienmarkt-muenchen.de/schrannenhalle/",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.13441524,
-   "lon": 11.57458573
+   "lon": 11.57458573,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Schrannenhalle_1765.jpg/250px-Schrannenhalle_1765.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schrannenhalle_1765.jpg",
+    "source": "Wikimedia Commons",
+    "author": "H-stt",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Schrannenhalle (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "market-maerkte.20599",
@@ -1945,7 +2973,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12855086,
-   "lon": 11.59635459
+   "lon": 11.59635459,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.21972",
@@ -1965,7 +2995,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.17287182,
-   "lon": 11.59470091
+   "lon": 11.59470091,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.21973",
@@ -1985,7 +3017,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.1400294,
-   "lon": 11.5872797
+   "lon": 11.5872797,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.21974",
@@ -2005,7 +3039,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.07676642,
-   "lon": 11.51796765
+   "lon": 11.51796765,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.21976",
@@ -2025,7 +3061,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.18238972,
-   "lon": 11.56759041
+   "lon": 11.56759041,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.22248",
@@ -2050,7 +3088,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.08921764,
-   "lon": 11.48028108
+   "lon": 11.48028108,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.22279",
@@ -2070,7 +3110,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.19012368,
-   "lon": 11.46674803
+   "lon": 11.46674803,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.22291",
@@ -2090,7 +3132,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.09194844,
-   "lon": 11.59464127
+   "lon": 11.59464127,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26495",
@@ -2110,7 +3154,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.14706307,
-   "lon": 11.57122888
+   "lon": 11.57122888,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26496",
@@ -2130,7 +3176,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.13409198,
-   "lon": 11.5387594
+   "lon": 11.5387594,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26499",
@@ -2150,7 +3198,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12523931,
-   "lon": 11.58282107
+   "lon": 11.58282107,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26500",
@@ -2170,7 +3220,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.1393283,
-   "lon": 11.49942128
+   "lon": 11.49942128,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26590",
@@ -2190,7 +3242,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.1634144,
-   "lon": 11.587143
+   "lon": 11.587143,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26592",
@@ -2210,7 +3264,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.12527378,
-   "lon": 11.58286512
+   "lon": 11.58286512,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26595",
@@ -2230,7 +3286,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.11644632,
-   "lon": 11.57075679
+   "lon": 11.57075679,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "market-maerkte.26692",
@@ -2250,7 +3308,9 @@
    "url": "https://maerkte.muenchen.swm.de/unsere-maerkte/wochenmaerkte.html",
    "sourceLabel": "City of Munich open data · Markets",
    "lat": 48.09976325,
-   "lon": 11.64676233
+   "lon": 11.64676233,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.1",
@@ -2268,7 +3328,15 @@
    "url": "https://www.muenchnereiszauber.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13907904,
-   "lon": 11.5662
+   "lon": 11.5662,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.muenchnereiszauber.de/media/images/eiszauber_webseite_header-2-.png",
+    "sourceUrl": "https://www.muenchnereiszauber.de/",
+    "source": "www.muenchnereiszauber.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.2",
@@ -2286,7 +3354,16 @@
    "url": "https://www.viktualienmarkt.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13516304,
-   "lon": 11.576328
+   "lon": 11.576328,
+   "photoCheckedAt": "2026-11-28T15:40:11.341Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2026-11/img_1057.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterzauber-auf-dem-viktualienmarkt",
+    "source": "www.muenchen.de",
+    "author": "Michael Hofmann",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.3",
@@ -2304,7 +3381,15 @@
    "url": "https://www.muenchner-feuerzangenbowle.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13385304,
-   "lon": 11.573686
+   "lon": 11.573686,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.muenchner-feuerzangenbowle.de/assets/images/a/F3-42476c7f.jpg",
+    "sourceUrl": "https://www.muenchner-feuerzangenbowle.de/",
+    "source": "www.muenchner-feuerzangenbowle.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.4",
@@ -2322,7 +3407,15 @@
    "url": "https://www.geja-event.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.15400804,
-   "lon": 11.629066
+   "lon": 11.629066,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://geja-event.de/wp-content/uploads/2021/08/strand15_15.jpg",
+    "sourceUrl": "https://geja-event.de/",
+    "source": "geja-event.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.5",
@@ -2340,7 +3433,15 @@
    "url": "https://www.christkindlmarkt-maibaum.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.11260104,
-   "lon": 11.518654
+   "lon": 11.518654,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://christkindlmarkt-maibaum.de/wp-content/plugins/revslider/public/assets/assets/dummy.png",
+    "sourceUrl": "https://christkindlmarkt-maibaum.de/",
+    "source": "christkindlmarkt-maibaum.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.6",
@@ -2358,7 +3459,15 @@
    "url": "https://www.gansamwasser.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.12499404,
-   "lon": 11.530632
+   "lon": 11.530632,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://image.jimcdn.com/app/cms/image/transf/dimension=960x10000:format=jpg/path/s9049d5ca9960f4be/image/i45af78eec5b9d4a1/version/1794505025/image.jpg",
+    "sourceUrl": "https://www.gansamwasser.de/",
+    "source": "www.gansamwasser.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.7",
@@ -2376,7 +3485,16 @@
    "url": "https://www.christkindlmarkt-muenchen.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13725404,
-   "lon": 11.575513
+   "lon": 11.575513,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.christkindlmarkt-muenchen.de/sites/default/files/styles/facebook/public/2024-12/dji_20241212_christkindlmarkt_0009_d_.jpg?h=9c7a182e&itok=ogSkswZY",
+    "sourceUrl": "https://www.christkindlmarkt-muenchen.de/",
+    "source": "www.christkindlmarkt-muenchen.de",
+    "author": "Copyright: München Tourismus, Christl Reiter",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.8",
@@ -2394,7 +3512,15 @@
    "url": "https://www.dasweihnachtsdorf.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.14156704,
-   "lon": 11.578399
+   "lon": 11.578399,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://dasweihnachtsdorf.de/wp-content/uploads/go-x/u/259a64ae-4405-4f45-8aad-6c02d8003964/image-1200x479.png",
+    "sourceUrl": "https://www.dasweihnachtsdorf.de/",
+    "source": "www.dasweihnachtsdorf.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.9",
@@ -2412,7 +3538,15 @@
    "url": "https://www.sendlingertor.com",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13396004,
-   "lon": 11.567289
+   "lon": 11.567289,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "http://localhost:8090/wp-content/uploads/2026/09/stage.png",
+    "sourceUrl": "https://www.sendlingertor.com/",
+    "source": "www.sendlingertor.com",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.10",
@@ -2430,7 +3564,15 @@
    "url": "https://www.mittelaltermarkt-muenchen.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.14333604,
-   "lon": 11.576106
+   "lon": 11.576106,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://static.wixstatic.com/media/44a7ef_5d8057c4f85c45a5b40f57f239fcc3c2%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/44a7ef_5d8057c4f85c45a5b40f57f239fcc3c2%7Emv2.jpg",
+    "sourceUrl": "https://www.mittelaltermarkt-muenchen.de/",
+    "source": "www.mittelaltermarkt-muenchen.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.11",
@@ -2448,7 +3590,15 @@
    "url": "https://www.tollwood.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13447904,
-   "lon": 11.549667
+   "lon": 11.549667,
+   "photoCheckedAt": "2026-11-28T15:40:10.901Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2026-07/tww25-21-foto-anton-brandl.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/tollwood-winterfestival-2026",
+    "source": "www.muenchen.de",
+    "author": "Anton Brandl",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.12",
@@ -2466,7 +3616,16 @@
    "url": "https://www.pink-christmas.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13098804,
-   "lon": 11.566672
+   "lon": 11.566672,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.pink-christmas.de/assets/img/pc-og.jpg",
+    "sourceUrl": "https://www.pink-christmas.de/",
+    "source": "www.pink-christmas.de",
+    "author": "Krone? Pflicht.",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.13",
@@ -2484,7 +3643,16 @@
    "url": "https://www.weihnachtsmarkt-muenchen-neuhausen.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.15263404,
-   "lon": 11.533209
+   "lon": 11.533209,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.weihnachtsmarkt-muenchen-neuhausen.de/static/site/images/hero.e2ea0226ccd6.jpg",
+    "sourceUrl": "https://www.weihnachtsmarkt-muenchen-neuhausen.de/",
+    "source": "www.weihnachtsmarkt-muenchen-neuhausen.de",
+    "author": "Am Rotkreuzplatz",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.14",
@@ -2502,7 +3670,15 @@
    "url": "https://www.blutenburgverein.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.16311904,
-   "lon": 11.456797
+   "lon": 11.456797,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.blutenburgverein.de/api/media/file/schloss-detail-1280x857.webp?prefix=blutenburg%2Fmedia",
+    "sourceUrl": "https://www.blutenburgverein.de/",
+    "source": "www.blutenburgverein.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.15",
@@ -2520,7 +3696,16 @@
    "url": "https://www.haidhauser-weihnachtsmarkt.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.12855704,
-   "lon": 11.596115
+   "lon": 11.596115,
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/haidhauser-weihnachtsmarkt-10.jpeg.webp",
+    "sourceUrl": "https://www.muenchen.de/en/node/23437",
+    "source": "www.muenchen.de",
+    "author": "muenchen.de / Mónica Garduño",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.16",
@@ -2538,7 +3723,15 @@
    "url": "https://www.die-macherei-muenchen.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.13025004,
-   "lon": 11.6239
+   "lon": 11.6239,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://die-macherei-muenchen.de/img-generated/containers/assets/die-macherei-muenchen-startseite-konzept.png/fdd97308671cfe8e0150dae3ec456c85.webp",
+    "sourceUrl": "https://die-macherei-muenchen.de/",
+    "source": "die-macherei-muenchen.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.17",
@@ -2556,7 +3749,15 @@
    "url": "https://www.chinaturm.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.15240304,
-   "lon": 11.592118
+   "lon": 11.592118,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://weihnachtsmarkt-chinaturm.de/wp-content/uploads/2023/10/chinaturm-weihnachtsmarkt-kutsche.jpg",
+    "sourceUrl": "https://weihnachtsmarkt-chinaturm.de/",
+    "source": "weihnachtsmarkt-chinaturm.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.18",
@@ -2574,7 +3775,16 @@
    "url": "https://www.schwabingerweihnachtsmarkt.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.16266504,
-   "lon": 11.586725
+   "lon": 11.586725,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.schwabingerweihnachtsmarkt.de/wp-content/uploads/2026/08/50JahreSchwabinger_Weihnachtsmarkt_%C2%A9_Thomas_Giessner-6632-800x534.jpg",
+    "sourceUrl": "https://www.schwabingerweihnachtsmarkt.de/",
+    "source": "www.schwabingerweihnachtsmarkt.de",
+    "author": "Foto &#x74;h&#x6f;&#109;&#x61;&#115;&#64;&#x67;i&#x65;&#115;&#x73;&#110;e&#x72;&#46;&#x65;&#117;; Button AdobeStock Daniel Ernst",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.19",
@@ -2592,7 +3802,15 @@
    "url": "https://www.maerchenbazar.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.16764504,
-   "lon": 11.548905
+   "lon": 11.548905,
+   "photoCheckedAt": "2026-11-28T15:41:50.139Z",
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z",
+   "photo": {
+    "url": "https://maerchenbazar.de/wp-content/uploads/2024/10/DSC00498-2-300x200.jpg",
+    "sourceUrl": "https://maerchenbazar.de/",
+    "source": "maerchenbazar.de",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.20",
@@ -2610,7 +3828,15 @@
    "url": "https://opendata.muenchen.de/dataset/weihnachtsmaerkte-muenchen",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.18152604,
-   "lon": 11.516852
+   "lon": 11.516852,
+   "photoCheckedAt": "2026-11-28T15:40:10.903Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-10/31139893111_e568a0a470_o%281%29.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/moosacher-huettenzauber",
+    "source": "www.muenchen.de",
+    "author": "Symbolbild",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.21",
@@ -2628,7 +3854,15 @@
    "url": "https://www.werksviertel-mitte.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.12432804,
-   "lon": 11.605546
+   "lon": 11.605546,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.werksviertel-mitte.de/imgs/IB5_0066_1920-1-1366x911.jpg",
+    "sourceUrl": "https://www.werksviertel-mitte.de/en/",
+    "source": "www.werksviertel-mitte.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.22",
@@ -2646,7 +3880,15 @@
    "url": "https://www.alte-utting.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.11953004,
-   "lon": 11.556544
+   "lon": 11.556544,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://alte-utting.de/wp-content/uploads/2025/02/Kopie-von-DSC08952-2-1024x683.jpg",
+    "sourceUrl": "https://alte-utting.de/",
+    "source": "alte-utting.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.23",
@@ -2664,7 +3906,15 @@
    "url": "https://www.bahnwaerterthiel.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.12223704,
-   "lon": 11.554838
+   "lon": 11.554838,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://i0.wp.com/www.bahnwaerterthiel.de/wp-content/uploads/2026/10/mondscheinexpress2026-scaled.jpg?resize=1821%2C2560&#038;ssl=1",
+    "sourceUrl": "https://www.bahnwaerterthiel.de/",
+    "source": "www.bahnwaerterthiel.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.24",
@@ -2682,7 +3932,15 @@
    "url": "https://www.ganswoanders.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.11828604,
-   "lon": 11.574788
+   "lon": 11.574788,
+   "photoCheckedAt": "2026-11-28T15:40:10.903Z",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2024-10/winterrausch-hexenhaus-gans-woanders.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/freizeit/weihnachtsmarkt-christkindlmarkt/winterrausch-im-hexenhaus",
+    "source": "www.muenchen.de",
+    "author": "Gans Woanders",
+    "license": "Publisher image · see source"
+   }
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.25",
@@ -2700,7 +3958,15 @@
    "url": "https://www.sendlinger-bergweihnacht.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.11669004,
-   "lon": 11.539599
+   "lon": 11.539599,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://sendlinger-bergweihnacht.de/wp-content/uploads/go-x/u/acbacc83-755f-4097-99a9-b8d048ad96ec/image-1200x720.png",
+    "sourceUrl": "https://www.sendlinger-bergweihnacht.de/",
+    "source": "www.sendlinger-bergweihnacht.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.26",
@@ -2718,7 +3984,15 @@
    "url": "https://www.weihnachtsmarkt-deutschland.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.35392104,
-   "lon": 11.788196
+   "lon": 11.788196,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.fruehstueckstreff.de/bilder/fruehstueckstreff-de.jpg",
+    "sourceUrl": "https://www.fruehstueckstreff.de/",
+    "source": "www.fruehstueckstreff.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.27",
@@ -2736,7 +4010,15 @@
    "url": "https://www.pasinger-christkindlmarkt.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.14434104,
-   "lon": 11.46161
+   "lon": 11.46161,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://www.pasinger-christkindlmarkt.de/img/photos/hero_schnee_1200.jpg",
+    "sourceUrl": "http://pasinger-christkindlmarkt.com/",
+    "source": "pasinger-christkindlmarkt.com",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "xmas-weihnachtsmaerkte_2026_en.28",
@@ -2754,7 +4036,15 @@
    "url": "https://www.motorworld.de",
    "sourceLabel": "City of Munich open data · Christmas markets",
    "lat": 48.19644704,
-   "lon": 11.606792
+   "lon": 11.606792,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z",
+   "photo": {
+    "url": "https://motorworld.de/wp-content/uploads/2022/01/S10-11_PORSCHE-STAND-ot2.jpg",
+    "sourceUrl": "https://motorworld.de/",
+    "source": "motorworld.de",
+    "license": "Publisher image · see source"
+   },
+   "pagePhotoCheckedAt": "2026-11-28T15:27:46.785Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5778",
@@ -2768,7 +4058,17 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.13254783,
-   "lon": 11.69117359
+   "lon": 11.69117359,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/M%C3%BCnchen%2C_Riem-Arcaden_v_NW%2C_3.jpeg/250px-M%C3%BCnchen%2C_Riem-Arcaden_v_NW%2C_3.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen,_Riem-Arcaden_v_NW,_3.jpeg",
+    "source": "Wikimedia Commons",
+    "author": "Renardo la vulpo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "matchedPlace": "Willy-Brandt-Platz (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5779",
@@ -2782,7 +4082,8 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.13349223,
-   "lon": 11.69806024
+   "lon": 11.69806024,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5780",
@@ -2796,7 +4097,8 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.19610012,
-   "lon": 11.59444078
+   "lon": 11.59444078,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5781",
@@ -2810,7 +4112,8 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.19822228,
-   "lon": 11.51134817
+   "lon": 11.51134817,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5782",
@@ -2824,7 +4127,8 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.21117892,
-   "lon": 11.58624864
+   "lon": 11.58624864,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5783",
@@ -2838,7 +4142,8 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.21125134,
-   "lon": 11.61774685
+   "lon": 11.61774685,
+   "photoCheckedAt": "2026-11-28T15:07:35.448Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5784",
@@ -3230,7 +4535,17 @@
    "url": "https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen",
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.13783313,
-   "lon": 11.57985259
+   "lon": 11.57985259,
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/M%C3%BCnchen_Platzl_9_Hofbr%C3%A4uhaus_BW_2017-03-13_19-12-27.jpg/250px-M%C3%BCnchen_Platzl_9_Hofbr%C3%A4uhaus_BW_2017-03-13_19-12-27.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchen_Platzl_9_Hofbr%C3%A4uhaus_BW_2017-03-13_19-12-27.jpg",
+    "source": "Wikimedia Commons",
+    "author": "Berthold Werner",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "matchedPlace": "Platzl (München)"
+   },
+   "photoCheckedAt": "2026-11-28T15:39:20.932Z"
   },
   {
    "id": "street-erlaeuterung_strassennamen.5812",
@@ -10049,6 +11364,77 @@
    "sourceLabel": "City of Munich open data · Street names",
    "lat": 48.20911403,
    "lon": 11.53502781
+  },
+  {
+   "id": "venue-gruenwalder-stadion",
+   "category": "history",
+   "kind": "place",
+   "name": "Grünwalder Stadion",
+   "venue": "Grünwalder Stadion",
+   "officialName": "Städtisches Stadion an der Grünwalder Straße",
+   "type": "Sports landmark",
+   "description": "Das Städtische Stadion an der Grünwalder Straße in Giesing ist ein Stück Sportgeschichte - hier trägt der TSV 1860 München seine Heimspiele aus.",
+   "url": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+   "sourceLabel": "muenchen.de · Official city portal",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w320/public/2022-06/01-gruenwalder-stadion.jpg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion",
+    "source": "www.muenchen.de",
+    "author": "Katy Spichal",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.111019015843716,
+   "lon": 11.574439559921078,
+   "coordinateSource": "MVG locations · Städtisches Stadion an der Grünwalder Straße (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
+  },
+  {
+   "id": "venue-olympia-schwimmhalle",
+   "category": "together",
+   "kind": "place",
+   "name": "Olympia-Schwimmhalle",
+   "venue": "Olympia-Schwimmhalle",
+   "officialName": "Olympia-Schwimmhalle",
+   "type": "Sports & recreation",
+   "description": "Öffnungszeiten, Preise, Adresse und mehr finden Sie hier. In der Olympia-Schwimmhalle mit Sportbecken und Sprungturm Badespaß erleben!",
+   "url": "https://www.swm.de/baeder/olympia-schwimmhalle",
+   "sourceLabel": "SWM · Official pool operator",
+   "photo": {
+    "url": "https://www.swm.de/.imaging/mte/swm/ogImage/dam/img/tarife-angebote/baeder/osh/c-osh.jpg/jcr:content/c-osh.jpg",
+    "sourceUrl": "https://www.swm.de/baeder/olympia-schwimmhalle",
+    "source": "www.swm.de",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.173553789895074,
+   "lon": 11.55153795113372,
+   "coordinateSource": "MVG locations · Olympia-Schwimmhalle (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
+  },
+  {
+   "id": "venue-sap-garden",
+   "category": "together",
+   "kind": "place",
+   "name": "SAP Garden",
+   "venue": "SAP Garden",
+   "officialName": "SAP Garden im Olympiapark",
+   "type": "Sports & recreation",
+   "description": "München hat eine hochmoderne Sportarena für Eissport und Basketball bekommen: Der SAP Garden im Olympiapark ist eine multifunktionale Spielstätte für bis zu 11.500 Zuschauer, zwei Profivereine und den Breitensport. Die Arena wird gemeinsam vom DEL-Eishockeyclub EHC Red Bull München und den Basketballern des FC Bayern München genutzt und ist Spielort der Handball-WM 2027. Ganzjährig gibt es öffentlichen Eislauf im SAP Garden, Tickets sind u.a. online erhältlich.",
+   "url": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball",
+   "sourceLabel": "muenchen.de · Official city portal",
+   "photo": {
+    "url": "https://www.muenchen.de/sites/default/files/styles/3_2_w1008/public/2024-09/sap-garden-2.jpeg.webp",
+    "sourceUrl": "https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball",
+    "source": "www.muenchen.de",
+    "author": "SAP Garden",
+    "license": "Publisher image · see source"
+   },
+   "lat": 48.169890941458966,
+   "lon": 11.540987168733604,
+   "coordinateSource": "MVG locations · SAP Garden (POI)",
+   "detailsFetchedAt": "2026-11-28T16:04:48.252Z",
+   "extractionMethod": "official-venue-page-rules"
   }
  ]
 }

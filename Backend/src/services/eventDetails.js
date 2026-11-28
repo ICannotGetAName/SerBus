@@ -1,6 +1,7 @@
 // Extract only information present on the official event page. Missing facts
 // remain null. This runs during snapshot refresh, never during message sending.
 import config from "../config.js";
+import { officialPagePhoto } from "./placePhotos.js";
 
 function plain(html = "") {
   return String(html)
@@ -100,7 +101,8 @@ export function extractEventDetails(html, sourceUrl, now = Date.now()) {
     facts.registration = required ? "Advance registration required" : "No registration required";
     factSources.registration = { url: sourceUrl, selector: '[itemprop="description"], .m-content p' };
   }
-  return { description, facts, factSources, detailsFetchedAt: new Date(now).toISOString(), extractionMethod: "official-page-rules" };
+  const photo = officialPagePhoto(html, sourceUrl);
+  return { description, facts, factSources, ...(photo ? { photo } : {}), detailsFetchedAt: new Date(now).toISOString(), extractionMethod: "official-page-rules" };
 }
 
 export async function enrichEvents(events, { fetchPage, now = Date.now() } = {}) {

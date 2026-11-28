@@ -2,7 +2,7 @@
 
 hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`。
 
-消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:活动、一段历史、一个绿色角落或社区里的好故事。收件人换了位置,消息就改道去追;车晚点,消息也晚点;到站后才出现在收件人那里。
+消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:活动、一段历史、一个绿色角落或社区里的好故事。收件人换了位置,消息就改道去追;车晚点,消息也晚点。收件人会看到“消息在路上”的提示,正文、路线和纪念品到站后才显示。
 
 ## 目录
 
@@ -55,26 +55,35 @@ npm run seed           # 清空数据库,生成演示用户和几条在途消息
 1. 两个浏览器窗口分别登录两个用户(输入用户名即可,没有密码)。
 2. 加好友:在 Friends 页的 Add a friend 输入对方的用户名,发出请求;对方的 Friends 标签上会出现红色数字,进去点 Accept 后双方才成为好友。只能给好友发消息。同一页可以撤回请求、删除好友。
 3. 发件人:在 Chats 页点开和对方的聊天,输入消息后点发送,聊天里会弹出路线列表(几条公交换乘方案,以及走路、骑车、开车),选一条,勾选 Demo mode → 发送。起点和终点不用选:消息从发件人所在位置出发,到收件人所在位置。位置取设备的 GPS;不允许或关闭 GPS 时用 Me 页里设置的偏好地址。
-4. 发件人:在地图上看到消息移动(Map 页显示所有在途消息)。收件人此时什么都看不到。在聊天里点一下气泡,下方会展开这条消息的缩略图。
+4. 发件人:在地图上看到消息移动(Map 页显示自己发出的在途消息)。收件人的会话列表显示 On its way,聊天内显示三个动态圆点,到站前不显示正文、路线、到达时间或纪念品。发件人在聊天里点一下消息气泡,下方会展开这条消息的缩略图。
 5. 发件人在消息页点 **Make it 5 min late**:列车停在原地,到达时间顺延。
 6. 发送前可在 Bring back a little Munich 选择 Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors(可多选),或者默认的 Surprise us,共五个选项。约 15 秒后到站,消息出现在收件人的聊天里。点开消息气泡即可看到沿途纪念品和官方来源。
 
-纪念品每段路线最多抽选两件,仅匹配路线附近 600 米内的地点。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多六件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容来自官方城市门户的活动快照和慕尼黑开放数据的快照,无需 AI API key。服务器运行时只读快照,不联网取数据。
+纪念品每段路线随机设定 4–7 个抽取目标,仅匹配路线附近 600 米内的地点;不足时展示实际数量。收件人移动超过 200 米时,在途消息会改道:公共交通到下一站后换路,步行、骑车和开车从当前位置转向。已收集纪念品保留,新路段继续按原主题收集,整条消息最多七件。已送达消息不再追踪。没有匹配时正常送达消息。收集开关可关闭;旧消息和旧版活动收集接口继续兼容。内容来自官方城市门户的活动快照和慕尼黑开放数据的快照,无需 AI API key。服务器运行时只读快照,不联网取数据。
+
+纪念品采用紧凑列表:真实地点照片(有匹配时)、一行名称、一行地点或类型,右侧箭头直接打开原始官网/来源页。长介绍留在来源页。照片通过 URL 按需加载,不下载到项目;点击照片可查看来源,悬停可查看作者和许可。找不到照片或加载失败时保留文字。
+
+在 `Backend` 运行 `npm run fetch-page-photos` 补查活动和场馆官网的主图/海报链接,同时更新 `events_muenchen.json` 和 `city_munich.json`。提取当前页面的分享图或主图,优先使用页面已提供的同图小尺寸版本,跳过徽标和通用占位图;不把共享的数据集封面当成某条街道或集市的照片。成功检查缓存 7 天,请求失败保留原数据。正常运行 `fetch-events`/`enrich-events` 也会更新活动图片。
+
+`npm run fetch-place-photos` 用官方旅游 CSV 的图片字段、德语 Wikipedia 的对应地点及 Wikimedia Commons 补充照片。Wikipedia 匹配同时检查名称和坐标(1.5 公里内),跳过消歧义页面、地图和徽标;结果缓存 30 天。两个命令都可加 `-- --refresh` 重查,遇到限流保留已查结果。保存 `photo.url`、`sourceUrl`、作者和许可/权利来源,不保存图片文件;官网图片不自动标为自由许可。`fetch-city` 刷新地点时保留同 ID、名称和坐标的已有图片信息。旧消息也会从当前快照补充照片,但不重新抽取地点。沿线筛选和主题多样性保持优先,在此基础上优先抽取有图条目;无图地点仍可推荐。
 
 ### 每个分类的数据来源
 
-活动来自 muenchen.de 的网页,通过 `fetch-events` 抓取。其余全部来自慕尼黑开放数据门户 [opendata.muenchen.de](https://opendata.muenchen.de),通过 `fetch-city` 下载到 `fixtures/city_munich.json`,没有人工整理的条目。
+有日期的活动来自 muenchen.de 的网页,通过 `fetch-events` 抓取。长期地点主要来自慕尼黑开放数据门户 [opendata.muenchen.de](https://opendata.muenchen.de);少量体育场馆从官方城市/运营方详情页补充。它们均由 `fetch-city` 获取并写入 `fixtures/city_munich.json`,介绍、坐标和图片不手工编写。
 
 | 数据集 | 许可 | 用到的条数 | 归入的分类 |
 | --- | --- | --- | --- |
-| [旅游兴趣点](https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen)(市官方旅游门户维护) | CC0 1.0 | 175 条中的 99 条 | 博物馆、建筑、教堂、宫殿、广场、剧院 → History & Culture;公园、河流、观景点 → Nature & Outdoors;美食、市场 → Food & Beverage |
+| [旅游兴趣点](https://opendata.muenchen.de/dataset/touristische-points-of-interests-poi-muenchen)(市官方旅游门户维护) | CC0 1.0 | 175 条中的 100 条 | 博物馆、建筑、教堂、宫殿、广场、剧院及 Allianz Arena 旅游地标 → History & Culture;公园、河流、观景点 → Nature & Outdoors;美食、市场 → Food & Beverage |
 | [市场](https://opendata.muenchen.de/dataset/maerkte) | dl-de/by-2-0 | 54 条中的 48 条 | Food & Beverage。每周集市和农夫市集只在营业时间内收集 |
 | [圣诞市场](https://opendata.muenchen.de/dataset/weihnachtsmaerkte-muenchen) | CC BY 4.0 | 28 条 | 介绍里提到吃喝的 → Food & Beverage,其余 → Events & Activities。只在起止日期内收集 |
 | [街道名称由来](https://opendata.muenchen.de/dataset/erlaeuterung_strassennamen) | dl-de/by-2-0 | 6302 条中的 521 条 | History & Culture。只用市政府写了说明的街道 |
+| [Grünwalder Stadion](https://www.muenchen.de/veranstaltungen/veranstaltungsorte/gruenwalder-stadion)、[Olympia-Schwimmhalle](https://www.swm.de/baeder/olympia-schwimmhalle)、[SAP Garden](https://www.muenchen.de/veranstaltungen/veranstaltungsorte/sap-garden-muenchen-eishockey-basketball)官方详情页 | 各发布方条款,图片保留来源 | 3 条 | Grünwalder Stadion → History & Culture;游泳馆和 SAP Garden → Events & Activities。全部是长期场馆,不是今日比赛 |
 
 条数是 2026-11-28 下载时的结果。Surprise us 从所有分类的同一批候选中选取。
 
-没有用到的记录:旅游兴趣点里慕尼黑以外的一日游目的地、标注为暂时关闭的地点、往年的活动、体育和购物等不属于四个分类的类型;批发市场;还没开业、没有营业时间的集市;没有说明文字的街道。
+体育场馆导入方式:安联球场原本就在旅游 CSV 中,现允许它作为长期文化地标进入 History & Culture,保留原始记录 ID、介绍、坐标和图片。其余三座场馆的来源入口在 `Backend/src/services/sportsVenues.js` 中登记;刷新时从官网读取标题、介绍和图片,坐标通过 MVG 按场馆名称匹配 Munich POI,优先场馆本身而非车站或售票处。请求失败保留此前数据。运行 `npm run fetch-city -- --only=poi,venues` 可只刷新旅游兴趣点和这些场馆,其它快照保持原样。四座场馆都使用 `kind: place`,不绑定赛事日期;具体比赛仍按官方活动源中的真实日期导入。界面继续使用原有四个主题与 Surprise us。
+
+没有用到的记录:旅游兴趣点里慕尼黑以外的一日游目的地、标注为暂时关闭的地点、往年的活动、其余体育和购物等未纳入的类型;批发市场;还没开业、没有营业时间的集市;没有说明文字的街道。
 
 已知的不足:
 

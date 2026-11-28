@@ -11,6 +11,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js ../shared/tripEngine.test.js",
     "fetch-events": "node --disable-warning=ExperimentalWarning src/fetchEvents.js",
     "fetch-city": "node --disable-warning=ExperimentalWarning src/fetchCity.js",
+    "fetch-place-photos": "node --disable-warning=ExperimentalWarning src/fetchPlacePhotos.js",
+    "fetch-page-photos": "node --disable-warning=ExperimentalWarning src/fetchPagePhotos.js",
     "enrich-events": "node --disable-warning=ExperimentalWarning src/fetchEvents.js --enrich-only"
   },
   "dependencies": {
