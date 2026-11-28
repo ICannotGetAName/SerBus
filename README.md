@@ -1,4 +1,4 @@
-# Postbahn(暂定名)
+# Serbus(暂定名)
 
 hackaTUM · City of Munich · Happy vibes Munich。需求见 `REQUIREMENTS.md`。
 
