@@ -10,7 +10,7 @@ function rideLabel(entry) {
 
 // The chat list, laid out like the sample design: a header with a "+" to
 // start a chat, then one card per friend with what their latest message is doing.
-export default function HomePage({ user, friends, live, loaded, error, onOpenChat, onProfile, onFriends }) {
+export default function HomePage({ user, friends, live, incoming = {}, loaded, error, onOpenChat, onProfile, onFriends }) {
   const [picking, setPicking] = useState(false);
 
   // Chats with messages first, newest on top; then friends not written to yet.
@@ -86,7 +86,11 @@ export default function HomePage({ user, friends, live, loaded, error, onOpenCha
               <span className="contact__main">
                 <span className="contact__top">
                   <span className="contact__name">{other.username}</span>
-                  {last &&
+                  {incoming[other.id] > 0 && unread === 0 ? (
+                    <span className="v2pill v2pill--blue v2pill--coming" title="A message is on its way to you">
+                      <i /> On its way
+                    </span>
+                  ) : last &&
                     (unread > 0 ? (
                       <span className="v2pill v2pill--pink">{unread} new</span>
                     ) : last.state.arrived ? (

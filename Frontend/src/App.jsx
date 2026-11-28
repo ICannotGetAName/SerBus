@@ -18,7 +18,7 @@ import TopBar from "./components/TopBar.jsx";
 function Shell() {
   const { user } = useAuth();
   const { route, navigate } = useRoute();
-  const { messages, offset, error, loaded, refresh } = useMessages(Boolean(user));
+  const { messages, incoming, offset, error, loaded, refresh } = useMessages(Boolean(user));
   const now = useNow();
   const serverNow = now + offset;
 
@@ -107,6 +107,7 @@ function Shell() {
         onOpen={open}
         onProfile={() => navigate("profile")}
         onRead={refresh}
+        coming={incoming[route.param] ?? 0}
         onSent={async (message) => {
           await refresh();
           open(message.id);
@@ -126,6 +127,7 @@ function Shell() {
         friends={friends}
         onProfile={() => navigate("profile")}
         live={live}
+        incoming={incoming}
         loaded={loaded}
         error={error}
         onOpenChat={openChat}

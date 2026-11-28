@@ -496,3 +496,22 @@ test("the eco summary counts only the messages a person sent, once they have arr
   assert.deepEqual((await call("GET", "/users/me/eco", { as: users.clara })).data.eco, before);
   assert.equal((await call("GET", "/users/me/eco")).status, 401);
 });
+
+test("the recipient learns that a message is on its way, and nothing else about it", async () => {
+  // Earlier tests left slower messages travelling, so count from where we start.
+  const fromAnna = (data) => data.incoming.find((i) => i.senderId === users.anna.id)?.count ?? 0;
+  const before = fromAnna((await call("GET", "/messages", { as: users.ben })).data);
+  const sent = await post(users.anna, { recipientId: users.ben.id, body: "top secret", mode: "TRAIN", demo: true });
+  const id = sent.data.message.id;
+  const early = (await call("GET", "/messages", { as: users.ben })).data;
+  assert.ok(!early.messages.some((m) => m.id === id));
+  assert.equal(fromAnna(early), before + 1);
+  assert.deepEqual(Object.keys(early.incoming[0]).sort(), ["count", "senderId"]);
+  assert.ok(!JSON.stringify(early.incoming).includes("top secret"));
+  // The sender's own message on the way is not "incoming" for them.
+  assert.ok(!(await call("GET", "/messages", { as: users.anna })).data.incoming.some((i) => i.senderId === users.ben.id || i.senderId === users.anna.id));
+  await sleep(1200);
+  const late = (await call("GET", "/messages", { as: users.ben })).data;
+  assert.ok(late.messages.some((m) => m.id === id));
+  assert.equal(fromAnna(late), before);
+});

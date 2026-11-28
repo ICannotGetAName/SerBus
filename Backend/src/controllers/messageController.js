@@ -108,7 +108,18 @@ export function list(req, res) {
     chase(m.id, now).catch(() => {});
   });
   const visible = messages.filter((m) => canSee(m, req.user, now));
-  res.json({ messages: visible.map((m) => view(m, req.user, now)), serverNow: now });
+  // Messages still on their way to me: only who sent them and how many.
+  // Nothing about their text, route or arrival time, so they stay a surprise.
+  const coming = new Map();
+  for (const m of messages) {
+    if (m.recipientId !== req.user.id || visible.includes(m)) continue;
+    coming.set(m.senderId, (coming.get(m.senderId) ?? 0) + 1);
+  }
+  res.json({
+    messages: visible.map((m) => view(m, req.user, now)),
+    incoming: [...coming].map(([senderId, count]) => ({ senderId, count })),
+    serverNow: now,
+  });
 }
 
 export function getOne(req, res) {
