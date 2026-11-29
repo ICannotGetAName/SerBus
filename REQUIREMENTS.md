@@ -1,172 +1,174 @@
-# 需求框架
+# Requirements and Design Record
 
-> 项目名:Serbus
-> 赛题:hackaTUM · City of Munich · **Happy vibes Munich**
-> 状态:草稿,标有「待定」的条目还没有结论
+> Project: SerBus
+> Challenge: hackaTUM · City of Munich · **Happy Vibes Munich**
+> Status: evolving prototype specification. Items marked unresolved are not final decisions. Later decisions supersede earlier notes where they differ.
 
-## 1. 赛题
+## 1. Challenge
 
-慕尼黑市政府 IT-Referat 的题目:做一个能让慕尼黑市民开心起来的东西。
+The City of Munich IT department asks teams to build something that makes Munich residents happy.
 
-- 关注积极的一面,不要聚焦负面。
-- 做慕尼黑的 "Good News Detectives":发现、证实并讲述没人报道的好故事。
-- 题目开放,明确要求有创意、跳出框架。没有指定技术栈、数据或交付形式。
+- Focus on the positive.
+- Be the city's **Good News Detectives**: discover, verify and tell overlooked good stories.
+- Be creative. The challenge does not prescribe a technology stack, dataset or delivery format.
 
-## 2. 一句话概念
+## 2. Concept
 
-一个消息应用:你的消息搭乘慕尼黑的真实公共交通去找收件人,路上顺带收集城市纪念品:一个一起去的活动、一段历史、一个绿色角落或社区里的好故事。车晚点,消息也晚点。
+A messaging app where your letter takes Munich's real public transport to reach a friend. Along the way, it collects city souvenirs: an activity to enjoy together, local history, a green space or a community discovery. If the train is late, the message is late too.
 
-## 3. 核心流程
+## 3. Core Flow
 
-1. 两个人先互加好友:一方按用户名发出请求,对方同意后才成为好友。
-2. 发件人在和好友的聊天里写一条消息。
-3. 系统按真实线路和时刻,列出从发件人所在位置到收件人所在位置的几条路线(不同的公交换乘方案,以及走路、骑车、开车),发件人选一条。
-4. 消息在应用内直接发出,像 WhatsApp 一样,不需要分享链接。
-5. 发件人在地图上看到消息正在哪一站、预计何时到达。收件人仅看到“消息在路上”的提示,正文、路线、到达时间和纪念品到站后才显示。
-6. 收件人在消息到达前换了位置,消息就改道去追,一直追到为止。
-7. 车晚点时,消息同步晚点(MVP 只显示晚点分钟数,不显示原因)。
-8. 消息到站后才出现在收件人那里,连同路上捎来的活动。
+1. Two users become friends through a username-based request accepted by the recipient.
+2. The sender writes a letter inside their chat.
+3. The app offers routes between their locations: public transport with transfers, walking, cycling and driving. The sender chooses one.
+4. The message travels inside the app; no shared delivery link is required.
+5. The sender follows its position, stops and estimated arrival on a dedicated map. Before delivery, the recipient sees only that a message is on its way. Its body, route, arrival time and souvenirs remain hidden.
+6. If the recipient moves before delivery, the message changes course and keeps following them.
+7. Transport delays postpone delivery. The MVP shows delay minutes without explaining their cause.
+8. On arrival, the recipient receives the letter and its collected discoveries.
 
-## 4. 功能需求
+## 4. Functional Requirements
 
-优先级:P0 是演示必须有的,P1 是有时间就做的,P2 是只在 pitch 里提的。
+P0 means required for the demo; P1 means additional features if time permits; P2 means a future idea for the pitch. These priorities record the original plan rather than current completion status.
 
 ### P0
 
-| 编号 | 需求 |
+| ID | Requirement |
 | --- | --- |
-| F1 | 写消息。起点和终点不用选:起点是发件人所在位置,终点是收件人所在位置。位置取设备的 GPS;用户不同意或关闭 GPS 时,用个人资料里设置的偏好地址 |
-| F2 | 选择路线:像路线规划应用一样列出几条可选路线,一条路线可以换乘多种交通工具,显示所用线路、时长、出发和到达时间、当前晚点。规则见第 5 节 |
-| F3 | 应用内发消息:发件人和收件人都需要注册,像 WhatsApp 一样直接发给对方,不用分享链接。和同一个人的消息放在一个聊天框里,用气泡显示;写消息和选路线都在聊天里完成。点一下气泡,在它正下方展开这条消息的缩略图(小地图、状态、捎上的活动) |
-| F4 | 发件人在地图上实时看到消息的位置和预计到达时间。地图单独一页,显示自己所有在途的消息 |
-| F5 | 晚点同步:行程中的车晚点时,消息的到达时间随之推迟,并显示晚点分钟数。MVP 不显示晚点原因 |
-| F6 | 到达前收件人仅看到谁有消息在路上的提示,消息内容、路线、到达时间和纪念品到达后才出现 |
-| F7 | 演示模式:把行程时间压缩到十几秒 |
-| F9 | Deutschlandticket 解锁全部交通工具(用户在个人资料里自行勾选)。从 P1 提前,否则 P0 演示坐不了公共交通 |
-| F12 | 好友:按用户名发出好友请求,对方同意后才成为好友;只能给好友发消息。好友管理单独一页:处理收到的请求、撤回发出的请求、删除好友 |
-| F13 | 消息跟着收件人:消息在途时收件人的位置变了,消息实时改道去新位置;在车上时要到下一站才能改,走路、骑车、开车时就地转向。没有次数上限,收件人一直在动消息就一直追 |
+| F1 | Write a message. Origin and destination come from the sender's and recipient's locations. Use GPS when available and enabled; otherwise use their preferred addresses from Profile. |
+| F2 | Offer route options showing lines, transfers, duration, departure, arrival and available delays. See section 5. |
+| F3 | Both users register and send directly inside the app. Group messages with the same person into chat bubbles. Compose and select a route inside the chat. Clicking a bubble expands its mini-map, status and collected discoveries directly underneath. |
+| F4 | Give senders a separate map showing all outgoing journeys in transit, their positions and estimated arrivals. |
+| F5 | Apply available delays for the selected service to the message's arrival time. Show minutes, without delay reasons in the MVP. |
+| F6 | Before arrival, show recipients only who has a message on its way. Reveal message contents, route, arrival time and souvenirs on delivery. |
+| F7 | Compress journeys to roughly 15 seconds in Demo mode. |
+| F9 | A self-declared Deutschlandticket in Profile unlocks public transport. Promoted from P1 so the main demo can use transit. |
+| F12 | Require accepted friend requests before messaging. Provide request acceptance, rejection, cancellation and friend removal. |
+| F13 | Follow moving recipients without a reroute limit. Public transport must reach the next stop before changing course; walking, cycling and driving turn from their current position. |
 
 ### P1
 
-| 编号 | 需求 |
+| ID | Requirement |
 | --- | --- |
-| F8 | 消息旅行纪念品:每段路线随机抽取 2–5 件城市纪念品(候选不足时按实际数量),按活动、历史文化、餐饮、自然户外筛选,或者 Surprise us。选路线时不透露具体内容;消息经过附近时解锁,收件人到站后与消息一起收到。每件纪念品保留来源链接 |
-| F10 | 收件人可以回复,回复同样坐车送达(在和对方的聊天里直接写) |
+| F8 | Collect 2–5 random city souvenirs per route segment, subject to availability. Filter by activities, history and culture, food, nature, or Surprise us. Hide specific discoveries during route selection, unlock them when passed, and deliver them with the letter. Preserve source links. |
+| F10 | Allow replies inside the same chat; replies make their own journey. |
 
 ### P2
 
-| 编号 | 需求 |
+| ID | Requirement |
 | --- | --- |
-| F11 | 连接 MVG 账号,添加自己的 Deutschlandticket |
+| F11 | Connect an MVG account and verify the user's actual Deutschlandticket. |
 
-## 5. 交通工具规则
+## 5. Transport Rules
 
-| 交通工具 | 速度来源 | 会晚点 | 解锁条件 |
+| Mode | Timing | Delays | Access |
 | --- | --- | --- | --- |
-| 走路 | 固定速度模拟 | 否 | 免费 |
-| 自行车 | 固定速度模拟 | 否 | 免费 |
-| 开车 | 固定速度模拟 | 否 | 免费 |
-| 公共交通(地铁 / 有轨电车 / 公交 / S-Bahn / 区域列车,一条路线可以混用) | 实时时刻数据 | 是 | 需要 Deutschlandticket |
+| Walking | Simulated fixed speed | No | Free |
+| Cycling | Simulated fixed speed | No | Free |
+| Driving | Simulated fixed speed | No | Free |
+| Public transport: U-Bahn, tram, bus, S-Bahn and regional trains, including mixed transfers | Timetable and available live data | Yes | Deutschlandticket declaration required |
 
-没有 Deutschlandticket 的用户只能走路、骑车和开车,公共交通都不能用。
+Without the ticket declaration, users can only walk, cycle or drive.
 
-## 6. 数据需求
+## 6. Data Requirements
 
-赛题提供的数据来源:
+Challenge-provided starting points:
 
 - https://opensource.muenchen.de/
 - https://it-at-m.github.io/startercode-opendata-munich/
 - https://opendata.muenchen.de/
 
-| 数据 | 用途 | 状态 |
+| Data | Purpose | Findings and approach |
 | --- | --- | --- |
-| 实时到站和晚点数据 | F4、F5 | 已验证:MVG 非官方接口 `https://www.mvg.de/api/bgw-pt/v3/departures?globalId=<站点ID>`,无需注册。S-Bahn 基本都有实时延迟;U-Bahn、有轨电车和公交只有部分班次有(多在发车前 10 分钟内),没有时用 demo 数据。备选:DB Timetables API(官方,需注册,未测) |
-| 车站和线路的地理数据 | F1、F4 | 已验证:opendata.muenchen.de 上的 MVG GTFS(每周更新,CC BY 4.0),站点 ID 与 MVG 接口一致 |
-| 线路沿线的活动 | F8 | 使用 muenchen.de"今日活动"页的 schema.org 标注,场馆坐标通过 MVG 地点搜索按名称补上(近似位置)。Gasteig HP8 的 `wp-json/api/events/upcoming` 已验证可抓,未使用。不用 Ticketmaster Discovery API(key 审核太久) |
-| 公共交通路线规划 | F1、F2、F4 | 已验证:MVG 接口 `bgw-pt/v3/routes`(支持车站 ID 或坐标,含换乘、途经站、轨迹、步行段)、`bgw-pt/v3/locations`(地址搜索)和 `bgw-pt/v3/stations/nearby`(用最近的站名描述 GPS 位置)。部分 S-Bahn 轨迹带有列车实际不走的绕行,需要清理 |
-| 走路 / 骑车 / 开车路线 | F2、F4 | 已验证:`routing.openstreetmap.de`(openstreetmap.org 自用,FOSSGIS 运营,仅限少量使用),只取轨迹,速度按固定值算 |
-| 地图底图 | F4 | 使用开源地图 |
+| Departures and delays | F4, F5 | Tested the unofficial MVG endpoint `https://www.mvg.de/api/bgw-pt/v3/departures?globalId=<station-id>` without registration. S-Bahn commonly provides delays; U-Bahn, trams and buses provide them for some services, often within ten minutes of departure. Use recorded or simulated demo delays when unavailable. DB Timetables is an untested alternative requiring registration. |
+| Stops and line geography | F1, F4 | Munich Open Data provides weekly MVG GTFS under CC BY 4.0. Station IDs match the MVG API. |
+| Activities along the route | F8 | Read schema.org data from muenchen.de's daily events page. Match venue names through MVG location search for approximate coordinates. Gasteig HP8's `wp-json/api/events/upcoming` was tested but is not used. Ticketmaster was excluded because key approval took too long. |
+| Public transport routes | F1, F2, F4 | MVG `bgw-pt/v3/routes` accepts coordinates or station IDs and returns transfers, intermediate stops, geometry and walking legs. Use `locations` for search and `stations/nearby` to describe GPS positions. Some S-Bahn geometry needs detour cleanup. |
+| Walking, cycling and driving paths | F2, F4 | Use `routing.openstreetmap.de`, operated by FOSSGIS for OpenStreetMap, for limited requests. Use its geometry with fixed simulated speeds. |
+| Base map | F4 | Use an open map source. |
 
-- 演示路线优先选 S-Bahn,晚点最明显。
-- 接口不可用或没有实时数据时:用 demo 数据(录制或模拟的晚点)。
+Prefer S-Bahn for demonstrating delays. Recorded or simulated data must keep the demo usable when APIs or live updates are unavailable.
 
-## 7. 演示要求
+## 7. Demo Requirements
 
-- 做成网页版。
-- 演示全程不依赖现场真的有车晚点:演示模式要能手动触发一次晚点。
-- 预置几条正在途中的消息,让地图一打开就是活的。
+- Deliver a web app.
+- Do not depend on a real delay happening during the presentation. Provide a manual delay trigger in Demo mode.
+- Seed messages already in transit so the map is active immediately.
 
-## 8. 不做
+## 8. Out of Scope
 
-- 原生 app。
-- 真实的支付,以及付费和分成给市政府的设定(先不保留)。
-- 随机发给陌生人(需要内容审核,且没有用户时无人接收)。
+- Native mobile apps.
+- Real payments or revenue sharing with the city.
+- Random messages to strangers, which would require moderation and enough active recipients.
 
-## 9. 待定问题
+## 9. Open Questions
 
-1. MVG 接口是非官方的,是否允许这样使用。
-2. 技术栈:已定,见第 11 节。
-3. 分工:先不定。
-4. 项目名:已定,Serbus。
+1. Confirm permitted use of MVG's unofficial API.
+2. Stack: decided; see section 11.
+3. Team responsibilities: not fixed in this record.
+4. Name: decided, SerBus.
 
-## 10. Pitch 主线
+## 10. Pitch Direction
 
-消息坐着公共交通去找朋友,路上捎来这座城市今天正在发生的好玩的事。晚点不是主线,只是路上的一个小插曲。
+The main story is a message travelling to a friend and bringing back something good happening in the city. Delay is a small incident along the way.
 
-- 一句话:Messages that take the scenic route.
-- 开场用一段动画讲想法,中间现场演示真应用,再讲为什么让慕尼黑更开心和用了哪些数据,最后收尾。
-- 让慕尼黑更开心的三点:等待变成期待;每条消息都让你看到城市里正在发生的事;让人出门,而且是坐公共交通。
-- 视觉:按 `Frontend/src/sample.html` 的风格,白色圆角卡片、胶囊标签;线路保留 MVG 配色。
+- Tagline: **Messages that take the scenic route.**
+- Open with an animation, demonstrate the app, explain the city benefit and data, then close.
+- Turn waiting into anticipation, reveal local discoveries, and encourage people to go out using public transport.
+- Follow `Frontend/src/sample.html`: white rounded cards, pill labels and MVG line colours.
 
-## 11. 技术决定
+## 11. Technical Decisions
 
-- 语言:前后端都用 JavaScript,不用 TypeScript。
-- 前端:React + Vite,地图用 Leaflet 加 OSM 底图(底图用样式洗成浅灰)。界面按 `Frontend/src/sample.html` 的风格(白色圆角卡片、胶囊标签),每条 U-Bahn、S-Bahn 线路用它自己的颜色;字体 Inter,从 Google Fonts 加载。
-- 后端:Node + Express,代理 MVG 接口、存消息、切换 demo 数据。
-- 存储:SQLite(本机没有 MongoDB),存储访问集中在一层,之后可以换。
-- 行程引擎:写成前后端共享的纯函数模块,输入行程和当前时间,输出位置、预计到达时间、是否到达。时钟可加速(F7),延迟可手动注入(第 7 节)。
-- 登录(F3):输入用户名即登录,不做真实鉴权。
-- 实时更新:轮询。
-- demo 数据:`fixtures/` 下录制的真实 MVG 响应,接口不可用或夜间没车时使用。
-- München Hbf 的 S-Bahn 站点 ID 是 `de:09162:100`,`de:09162:6` 只有地铁和有轨电车。
-- GTFS 不是 P0 必需:`routes` 已返回轨迹和途经站坐标。
-- 界面语言:英语。页面按手机尺寸设计。
-- 目录结构参照 seba 项目:`Backend/` 和 `Frontend/` 并列;后端 `src/` 下分 `routes`、`controllers`、`models`、`middleware`,配置写在 `config.js`,有 `seed` 脚本;前端 `src/` 下分 `pages`、`components`、`api`、`context`、`utils`,不用 React Router。
-- 与 seba 的两处不同:后端用 ES 模块写法,行程引擎放在顶层 `shared/` 供前后端共用;行程引擎有自动测试。
-- F5 的范围:消息发出时绑定具体班次,之后按该班次的延迟顺延到达时间;不做错过换乘后的重新规划。实时延误只在发车前更新。
-- F6:到站前服务器只在列表的 `incoming` 字段返回发件人 ID 和在途条数;不返回消息详情,单条查询仍查不到。前端显示 On its way 和三个动态圆点。正文、路线、到达时间和纪念品到站后才展示,手动晚点只有发件人能触发。
-- F12:好友关系是双向的。请求存在单独的表里,同意后写入好友关系;对方已经请求过我时,我再请求就直接成为好友。删除好友对双方生效,已发的消息保留。
-- F13:收件人离消息当前目的地超过 200 米时改道。收件人位置一更新就检查,另外有人查看消息时定期检查(真实速度每 15 秒,演示模式每 1.5 秒)。公交消息用 MVG 重新规划,查不到车就步行;其他方式保持原样。已经捎上的活动保留,新路线上可以再捎,一条消息最多 7 个。演示模式下每次改道后把剩余路程重新压缩成 12 秒。
-- F1:位置存在用户资料里,GPS 位置优先,没有时用偏好地址。好友列表只返回对方有没有位置,不返回坐标。两人相距不到 50 米时不能发送。浏览器只在 https 或 localhost 下提供 GPS。
-- F2:服务器先返回路线列表(最多 4 条公交方案,加走路、骑车、开车),发送时带上所选路线的编号;列表 10 分钟内有效。公共交通不再分两类,统一为一种。
-- 轨迹清理:MVG 轨迹出现绕行时切掉绕行部分,仍对不上站点就用站到站的直线。
-- 界面不使用 emoji,图标用内嵌 SVG。
-- 固定速度:走路 5 km/h,骑车 15 km/h,开车 30 km/h。
-- 工作方式:只在本地当前目录修改,不建分支,不 add、不 commit、不推送。
+- JavaScript throughout; no TypeScript.
+- Frontend: React + Vite, Leaflet and a light-grey OSM base map. Mobile-first layout, rounded cards, pill labels and each transit line's own colour. The initial design specified Inter from Google Fonts.
+- Backend: Node + Express for proxying MVG, storing messages and switching to demo data.
+- Storage: SQLite with a central data-access layer so storage can later change.
+- Shared journey engine: pure functions in top-level `shared/`, taking a journey and current time and returning position, arrival estimate and delivery state. Support accelerated clocks and injected delays, with automated tests.
+- Login: username-only prototype access, without production authentication.
+- Updates: polling.
+- Recorded MVG responses live in `fixtures/` for unavailable APIs or overnight services.
+- München Hbf's S-Bahn stop ID is `de:09162:100`; `de:09162:6` covers U-Bahn and trams.
+- GTFS is not required for P0 because route responses already include geometry and stop coordinates.
+- UI language: English. Design for phone-sized screens.
+- Structure: sibling `Backend/` and `Frontend/` folders. Backend `src/` separates routes, controllers, models and middleware, uses `config.js` and a seed script. Frontend `src/` separates pages, components, API, context and utilities, without React Router. Backend uses ES modules.
+- F5: bind messages to specific services and apply their delay to arrival. Do not fully replan missed transfers. Live delay updates apply before departure.
+- F6: before arrival, the server exposes only sender IDs and counts in the list's `incoming` field. Message detail endpoints remain unavailable to recipients. Display an in-transit label and animated dots. Only senders can trigger manual delays.
+- F12: friendships are mutual. Store requests separately; acceptance creates the friendship. A reverse request accepts an existing request. Removing a friend affects both users but preserves existing messages.
+- F13: reroute when the recipient moves more than 200 metres from the previous destination. Check immediately on location updates and periodically when messages are viewed: every 15 seconds normally, or 1.5 seconds in Demo mode. Replan transit through MVG, falling back to walking when no connection is available. Keep other modes unchanged. Preserve collected discoveries and add new ones. An earlier cap of seven souvenirs was superseded by the five-item cap in section 12. Compress each rerouted demo journey's remaining time to 12 seconds.
+- F1: store location in the user profile, preferring GPS over the preferred address. Friend lists disclose whether a location exists, without exposing coordinates. Block sending when users are less than 50 metres apart. Browser GPS requires HTTPS or localhost.
+- F2: return up to four transit routes plus walking, cycling and driving. Send using a selected route ID, valid for ten minutes. Treat public transport as one category.
+- Clean detours from MVG geometry; fall back to straight stop-to-stop segments if it still does not match stops.
+- Use inline SVG icons rather than emoji.
+- Fixed speeds: walking 5 km/h, cycling 15 km/h, driving 30 km/h.
+- Original working convention: edit locally in the current directory without creating branches, staging, committing or pushing, unless subsequently requested by the user.
 
-## 12. 消息旅行纪念品
+## 12. Travelling Souvenirs
 
-- 发送路线弹层中默认开启 Bring back a little Munich,默认选择 Surprise us。可多选具体主题;Surprise us 与具体主题互斥。关闭收集不影响发送消息。
-- 主题共五项,使用短分类名:Events & Activities、History & Culture、Food & Beverage、Nature & Outdoors、Surprise us。旧版 green/community 分类归入活动,Isar 修复条目归入自然户外;旧客户端参数和已发送消息继续兼容。
-- 当前实现无需 AI key。活动继续使用 `events_muenchen.json` 官方城市门户快照;长期地点主要来自慕尼黑开放数据门户的四个数据集(旅游兴趣点、市场、圣诞市场、街道名称由来),由 `npm run fetch-city` 下载到 `city_munich.json`。Allianz Arena 从原旅游 CSV 作为长期地标导入 History & Culture;Grünwalder Stadion 从市门户提取并归入同类。Olympia-Schwimmhalle(SWM 官网)和 SAP Garden(市门户)作为长期运动场馆归入 Events & Activities。后三者的介绍、图片从官网提取,坐标用 MVG 场馆 POI 匹配;不手工编写场馆内容,不绑定比赛日期,不增加新的主题选项。市场只在营业时间内收集,圣诞市场只在起止日期内收集。开放数据里没有餐厅,也不读取餐厅评分或价格。各来源的许可、条数和获取方法见 README。
-- 每段路线从 600 米范围内随机设定 2–5 个抽取目标,尽量覆盖不同主题,同一地点不重复;同主题优先有真实图片的候选,允许无图条目;两个候选相距不到 200 米时随机只留一个;候选不足时按实际数量。收件人移动触发改道时,保留已收集的纪念品,新路段按原主题补充,整条消息最多五件。若无匹配就不附加纪念品,不换成用户未选择的主题,也不伪造活动。
-- 纪念品选中后存入消息,刷新不会重新抽选。经过附近前服务器不返回名称、介绍或来源;收件人仍要等消息到站后才能看到。
-- 纪念品以紧凑列表展示真实地点照片(有匹配时)、一行名称、一行地点或类型;右侧箭头直接打开官网/来源页。列表不展示长介绍或事实字段。图片仅保存链接、来源、作者和许可,浏览器按需加载;点击照片查看图片来源,未匹配或加载失败时保留文字。历史文化只写有来源的事实,不把长期地点标成“今日活动”。
-- 地点坐标为近似点,用于沿途匹配;免费、营业时间与当日活动状态只有原始来源明确支持时才可声称。活动快照仍需演示当天刷新;长期城市发现不依赖活动快照的日期。
-- 不添加没有具体信息的占位介绍。没有查到某个字段就留空,不以“值得分享”“一起制定计划”等通用句子补齐。
+- Enable **Bring back a little Munich** by default in route selection, initially choosing **Surprise us**. Allow multiple explicit themes, mutually exclusive with Surprise us. Turning collection off must not block sending.
+- Themes: **Events & Activities**, **History & Culture**, **Food & Beverage**, **Nature & Outdoors**, **Surprise us**. Map legacy green/community categories to activities and Isar restoration to nature. Keep compatibility with older client parameters and saved messages.
+- No AI key is required. Dated events come from the official city portal snapshot `events_muenchen.json`. Longer-lived discoveries mainly use four Munich Open Data datasets: tourism points, markets, Christmas markets and street-name histories, downloaded into `city_munich.json` by `npm run fetch-city`.
+- Import Allianz Arena from the tourism CSV as History & Culture, and Grünwalder Stadion from the city portal in the same category. Import Olympia-Schwimmhalle from SWM and SAP Garden from the city portal as Events & Activities. Extract their descriptions and photos from official pages and match venue POIs through MVG. Do not invent venue descriptions, attach fixture dates or add extra theme options.
+- Collect markets only during their operating times and Christmas markets within their date ranges. Open data does not supply restaurant ratings or prices. See README for source information.
+- Randomly target 2–5 discoveries within 600 metres of each route segment, covering different selected themes where possible. Do not repeat places. Within a theme, favour real photos while allowing entries without images. Keep only one of candidates less than 200 metres apart. Use fewer items when necessary.
+- On rerouting, preserve collected souvenirs and supplement from the new segment using the original themes. Cap the entire message at **five souvenirs**. If nothing matches, attach nothing; do not invent activities or substitute unselected themes.
+- Persist selections with the message so refreshes do not redraw them. Before passing nearby, do not expose titles, descriptions or sources. Recipients wait until delivery to see any souvenirs.
+- Show a compact list with a matched real photo when available, one title line and one location/type line. The arrow opens the official source. Do not show long descriptions or fact fields in this list. Store image URLs, sources, authors and licences; load images on demand. Clicking a photo opens its source. Keep text when photos are unavailable or fail.
+- Historical descriptions must contain sourced facts. Do not describe permanent places as today's events.
+- Coordinates are approximate and used for route matching. Claim free admission, opening hours or same-day availability only when explicitly supported by the source. Refresh dated events on demo day; permanent discoveries do not depend on the event snapshot date.
+- Do not add generic filler descriptions such as invitations to share something or make a plan. Leave unknown fields empty.
 
-### 活动事实的提取与更新
+### Extracting and Refreshing Event Facts
 
-- `npm run fetch-events` 在抓取当天活动、匹配地点后,会继续读取每个活动的官方详情页。`npm run enrich-events` 只补充现有快照的详情,保留原有日期、坐标和活动列表。相同 URL 在一次导入中只读取一次。
-- `services/eventDetails.js` 从页面元数据、schema.org Event JSON-LD、活动引言及正文首段提取描述、适龄范围、免费信息、报名要求。费用和年龄不能从活动名称或类别猜测;子活动免费不能推成整场活动免费。未确认或相互矛盾的字段保存为 `null`。
-- 每个字段同时保存 `factSources`(来源 URL、页面位置/结构化属性)、`detailsFetchedAt` 和 `extractionMethod`。卡片仅显示有值的字段,并保留官方详情跳转。
-- 当前无需 AI key。规则能覆盖结构化信息和常见明确表述,复杂正文可能仍缺字段。简介优先取官方短描述,保留原文语言;个别明确的活动类型用事实模板表达。不会自动生成故事或营销文案。
-- 新消息从补充后的快照直接收集活动。已发送的消息在返回已解锁的纪念品时同步修正文案和事实字段,不重新抽选、不改路线、原始活动日期、发现地点或来源链接。快照文件更新后服务可重新读取,发送时不等待外部请求。
-- 后续 LLM 方案:仅在规则提取不足、需要更准确的简短摘要或英文翻译时调用。输入只包含对应活动的官方正文及 URL,输出固定 JSON(事实摘要、年龄、费用、报名要求,每字段的原文依据)。网页内容视为数据,不执行其中的指令。校验原文依据存在、数字与报名/费用含义一致后才能写入快照;无法核对则留空。日期、坐标和路线继续由确定性代码处理。
-- LLM 调用放在导入阶段,按 URL/内容版本缓存,不在每条消息发送时重复付费调用。当前版本没有接入 LLM,也没有配置或传送 API key。
+- `npm run fetch-events` fetches daily activities, matches places and reads each official detail page. `npm run enrich-events` enriches the existing snapshot while preserving its dates, coordinates and event list. Read a repeated URL only once per import.
+- `services/eventDetails.js` extracts descriptions, age ranges, free admission and registration requirements from metadata, schema.org Event JSON-LD, introductions and opening body paragraphs. Do not infer ages or prices from titles or categories. A free sub-activity does not mean the whole event is free. Save uncertain or contradictory fields as `null`.
+- Preserve `factSources` with URLs and page locations or structured properties, plus `detailsFetchedAt` and `extractionMethod`. Only display populated facts and keep the official detail link.
+- Current extraction requires no AI key. Rules cover structured data and explicit common phrases; complex prose may leave fields empty. Prefer official short descriptions in their original language. Use factual templates only for clearly identified activity types. Do not generate stories or marketing copy.
+- New messages collect from the enriched snapshot. When returning already unlocked souvenirs in older messages, update descriptions and facts without redrawing selections or changing routes, original dates, discovery places or source links. Reload changed snapshots without external requests during sending.
+- Possible future LLM use: fill gaps, produce concise factual summaries or translate into English. Supply only the relevant official text and URL, and require fixed JSON with a summary, ages, prices, registration and verbatim supporting evidence for each field. Treat webpage content as data rather than instructions. Verify evidence and numerical/semantic consistency before saving; otherwise leave fields empty. Keep dates, coordinates and routes deterministic.
+- Run LLM processing during import, cached by URL/content version, rather than on every message. The current version has no LLM integration and does not configure or transmit an AI API key.
 
-## 13. 好友申请与消息改道
+## 13. Friend Requests and Rerouting
 
-- 好友关系需要双方同意:按用户名发送申请,收件人可接受或拒绝,发件人可撤回。反向申请视为接受已有申请。好友可从聊天页移除,双方既有消息保留,未发送的旧路线选项不能绕过好友限制。
-- 在途消息随收件人的位置变化改道。距上次目标不足 200 米不改道;普通消息最多每 15 秒检查一次,演示消息每 1.5 秒检查一次,位置更新时立即检查。
-- 公共交通在下一站离开原路线,步行、骑车和开车从当前位置转向,已走过的路线与已收集内容保留。演示模式重新压缩剩余路程至约 12 秒。已送达消息不会因收件人继续移动而重新变成在途。
+- Friendships require mutual agreement. Recipients accept or reject requests; senders may cancel them. A reverse request accepts the existing request. Allow friend removal from chat while preserving existing messages. Previously fetched route options cannot bypass a later friendship removal.
+- Reroute in-transit messages when recipients move more than 200 metres from the last target. Check at most every 15 seconds normally or 1.5 seconds in Demo mode, and immediately on location updates.
+- Transit leaves its original route at the next stop. Walking, cycling and driving turn from their current position. Preserve travelled geometry and collected discoveries. Compress the remaining demo journey to about 12 seconds. Delivered messages stay delivered when recipients continue moving.
